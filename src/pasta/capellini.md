@@ -6,7 +6,8 @@ yta: slät
 koktid: [3, 5]
 saser: [olivolja, tomater, ost]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien, text: Italien (omstridd region)}
 alias: [änglahår, capelli d'angelo]
 
 intro: Hårfina trådar, en tredjedel så tjocka som spaghetti, ofta rullade i små nystan. Mjuka och lätta i munnen, och de förlåter ingenting.

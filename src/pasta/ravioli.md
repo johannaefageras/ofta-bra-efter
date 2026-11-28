@@ -6,7 +6,8 @@ yta: slät
 koktid: [3, 5]
 saser: [tomater, ost, smör, kött]
 deg: färsk
-region: 
+region:
+ursprung: {plats: Italien}
 alias: []
 
 intro: Fyrkantiga kuddar av två tunna lager deg med fyllning emellan, ofta med tandade kanter. Mjuka och tunna runt kanten, fylliga i mitten.

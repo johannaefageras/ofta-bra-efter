@@ -17,6 +17,7 @@ layout: layouts/base.njk
 {%- set homemade = (collections.recipes | recipesById([grundrecept]))[0] if deg == 'färsk' or deg == 'båda' -%}
 {%- set neighbours = collections.pastas | pastaNeighbours(slug) -%}
 {%- set ground = collections.pastas | pastaGround(slug) -%}
+{%- set originPlace = ursprung.plats or region -%}
   <main id="main" class="wrap recipe-page pasta-page">
     <a class="text-button recipe-page-back" href="{{ base }}{{ back.path }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ back.label }}</a>
     <article class="pasta-view" data-pasta-view="{{ slug }}">
@@ -42,6 +43,10 @@ layout: layouts/base.njk
           <div>
             <dt><img src="{{ base }}assets/icons/{{ pastaDoughs[deg].icon }}.svg" alt="" width="44" height="44">Deg</dt>
             <dd>{{ pastaDoughs[deg].label | capitalize }}</dd>
+          </div>
+          <div>
+            <dt><img src="{{ base }}assets/icons/{{ originPlace | pastaRegionFlag }}.svg" alt="" width="44" height="44">Ursprung</dt>
+            <dd>{{ ursprung.text or originPlace or 'Oklart' }}</dd>
           </div>
         </dl>
 

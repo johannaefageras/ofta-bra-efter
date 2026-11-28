@@ -5220,10 +5220,6 @@ a.dialog-save {
   font-feature-settings: var(--spot-features);
   color: var(--muted);
 }
-.recipe-facts.pasta-facts {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .pasta-field {
   margin-top: 24px;
 }

@@ -6,7 +6,8 @@ yta: slät
 koktid: [8, 10]
 saser: [ost, grädde, kött, fisk, svamp, sallad]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Toscana}
 alias: [gigli]
 
 intro: Små klockor av en tunn remsa som rullats till en strut med krusig kant. Fast i spetsen, mjukare i den tunna kanten.

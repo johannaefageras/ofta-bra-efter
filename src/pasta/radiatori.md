@@ -6,7 +6,8 @@ yta: räfflad
 koktid: [8, 11]
 saser: [ost, grädde, kött, kyckling, sallad]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [element]
 
 intro: Korta, knubbiga bitar med tätt veckade lameller runt en kärna, som ett gammaldags värmeelement. Fasta i kärnan, tunnare och mjukare i flänsarna.

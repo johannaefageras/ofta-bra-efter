@@ -6,7 +6,8 @@ yta: slät
 koktid: [7, 9]
 saser: [ost, smör, kött]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [makaroner, gomiti, chifferi]
 
 intro: Korta, tunna rör med en böj, det som i Sverige heter makaroner. Mjuka och snabbkokta, byggda för barn och bråttom.

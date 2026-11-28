@@ -6,7 +6,8 @@ yta: räfflad
 koktid: [7, 9]
 saser: [olivolja, tomater, ost, kött, sallad]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [korkskruvar, cellentani]
 
 intro: Ihåliga, räfflade rör vridna till en korkskruv. Tjockare och segare än vanliga makaroner, och de studsar lite på gaffeln.

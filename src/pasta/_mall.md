@@ -10,7 +10,7 @@
 # src/assets/covers/pasta/<slug>.svg (ca 1672 × 941).
 # Själva mallen byggs inte (eleventy.config.js hoppar över den).
 #
-# Alla fält är obligatoriska utom region, alias och recept.
+# Alla fält är obligatoriska utom region, ursprung, alias och recept.
 # Testet: går det inte att fylla i för makaroner är det inte ett fält.
 # ─────────────────────────────────────────────────────────────
 namn: ""
@@ -30,6 +30,9 @@ saser: []
 deg: torkad
 # Region på svenska (Kampanien, Puglia, Ligurien …). Tomt om det inte går att säga.
 region: ""
+# Om region är tom: visa ett bredare ursprung i faktarutan med `plats` för flaggan
+# och valfri `text` för en precisering, t.ex. {plats: Italien, text: Italien (omstridd region)}.
+ursprung: {}
 # Andra namn, svenska eller italienska. Söks på. Tomt är ok.
 alias: []
 

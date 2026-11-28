@@ -6,7 +6,8 @@ yta: slät
 koktid: [9, 11]
 saser: [tomater, ost, kött, svamp, sallad]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [risoni, kritharaki]
 
 intro: Små platta korn av pasta, stora som riskorn och formade ungefär som dem. Mjuka och lite krämiga när de kokat, och de beter sig mer som ris än som pasta.

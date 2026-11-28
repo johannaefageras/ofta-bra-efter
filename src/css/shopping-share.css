@@ -9,6 +9,10 @@
 }
 .shopping-share-tools .text-button {
   color: var(--ink-soft);
+  text-decoration: none;
+}
+.shopping-share-tools .text-button > span {
+  text-decoration: underline;
 }
 .ingredients > .shopping-department,
 .shopping-copy-items.ingredients > .shopping-department {

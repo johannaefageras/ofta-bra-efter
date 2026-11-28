@@ -47,24 +47,9 @@ scripts: [pasta.js]
 {%- for form in choices.forms %}{% set formOptions = (formOptions.push({value: form, label: form | capitalize, icon: 'pasta/' + pastaForms[form]}), formOptions) %}{% endfor -%}
 {%- set doughOptions = [] -%}
 {%- for dough in choices.doughs %}{% set doughOptions = (doughOptions.push({value: dough, label: pastaDoughs[dough].label | capitalize, icon: pastaDoughs[dough].icon}), doughOptions) %}{% endfor -%}
-{%- set regionFlags = {
-  'Emilia-Romagna': 'flag-it-emilia-romagna',
-  'Kampanien': 'flag-it-campania',
-  'Lazio': 'flag-it-lazio',
-  'Ligurien': 'flag-it-liguria',
-  'Lombardiet': 'flag-it-lombardy',
-  'Piemonte': 'flag-it-piedmont',
-  'Puglia': 'flag-it-puglia',
-  'Sardinien': 'flag-it-sardinia',
-  'Sicilien': 'flag-it-sicily',
-  'Sydtyrolen': 'flag-it-south-tyrol',
-  'Toscana': 'flag-it-tuscany',
-  'USA': 'flag-us'
-} -%}
 {%- set regionOptions = [] -%}
 {%- for region in choices.regions -%}
-{%- set icon = regionFlags[region] or 'flag-it' -%}
-{%- set regionOptions = (regionOptions.push({value: region, label: region, icon: icon}), regionOptions) -%}
+{%- set regionOptions = (regionOptions.push({value: region, label: region, icon: region | pastaRegionFlag}), regionOptions) -%}
 {%- endfor -%}
   <main id="main" class="wrap archive-page pasta-index">
     <section class="greeting archive-greeting" aria-labelledby="pasta-index-title">

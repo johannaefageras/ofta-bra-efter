@@ -43,7 +43,7 @@ import {makePhotos} from './tools/photos.mjs';
 import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
-import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
+import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
 
 const recipes = api => api.getFilteredByGlob('src/recept/*.md')
   .sort((a, b) => parseInt(a.fileSlug, 10) - parseInt(b.fileSlug, 10));
@@ -118,6 +118,7 @@ export default function (eleventyConfig) {
   // as there, the sorts a page names in bytMot, the sorts before and after one of the same form, the
   // ground behind a sort's cover, and the cooking time as it is shown. `items` is collections.pastas.
   eleventyConfig.addFilter('pastaChoices', pastaChoices);
+  eleventyConfig.addFilter('pastaRegionFlag', pastaRegionFlag);
   eleventyConfig.addFilter('filterDoughs', filterDoughs);
   eleventyConfig.addFilter('pastasBySlug', pastasBySlug);
   eleventyConfig.addFilter('pastaNeighbours', pastaNeighbours);

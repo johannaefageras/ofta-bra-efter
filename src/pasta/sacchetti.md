@@ -6,7 +6,8 @@ yta: slät
 koktid: [4, 6]
 saser: [ost, smör]
 deg: färsk
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [fagottini]
 
 intro: Små runda eller fyrkantiga degbitar med fyllning, ihopsamlade upptill som en snörpåse. Tunna och mjuka runt fyllningen, tjockare och sega i knuten.

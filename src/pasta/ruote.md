@@ -6,7 +6,8 @@ yta: slät
 koktid: [10, 12]
 saser: [olivolja, tomater, kött, sallad]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [hjul, rotelle, wagon wheels]
 
 intro: Små hjul med nav, ekrar och en ring runt om. Fasta i navet och ringen, tunnare i ekrarna, så varje bit har tre olika tuggor.

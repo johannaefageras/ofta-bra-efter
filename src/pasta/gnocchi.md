@@ -6,7 +6,8 @@ yta: räfflad
 koktid: [2, 4]
 saser: [tomater, ost, smör]
 deg: potatis
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [potatisgnocchi]
 
 intro: Små kuddar av potatis och mjöl med räfflor på ena sidan och en grop på den andra. Mjuka och lätta när de är rätt gjorda, sega och tunga när de inte är det.

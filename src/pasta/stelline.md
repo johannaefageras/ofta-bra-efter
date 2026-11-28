@@ -6,7 +6,8 @@ yta: slät
 koktid: [5, 7]
 saser: [ost, smör, kyckling]
 deg: torkad
-region: 
+region:
+ursprung: {plats: Italien}
 alias: [stjärnor, pastina]
 
 intro: Pyttesmå stjärnor med ett hål i mitten, mindre än en lillfingernagel. Mjuka och nästan försvinnande i en sked buljong.
