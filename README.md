@@ -6,7 +6,7 @@
 
 Enter ingredients, find matching recipes, save favourites and plan the week. The archive also includes drinks, baking, pantry recipes and **Mer än mat**: home spa, cleaning, pet treats and gardening ideas for things left over.
 
-Three collections gather parts of it: **Pasta** (pasta sorts), **Tårtor** (the world's best-known cakes) and **Scrollstopp**, baking, desserts and drinks for teenagers. Every Scrollstopp recipe has a portrait image with the site's address that visitors can save and post on TikTok.
+Four collections gather parts of it: **Pasta** (pasta sorts), **Örter** (herbs, and the small recipes that use up the bunch wilting in the fridge), **Tårtor** (the world's best-known cakes) and **Scrollstopp**, baking, desserts and drinks for teenagers. Every Scrollstopp recipe has a portrait image with the site's address that visitors can save and post on TikTok.
 
 Recipes help while you cook. Steps can be checked off, and times in the instructions (from 30 seconds to 2 hours) start timers that stay at the bottom of every page until dismissed. The screen stays on from the first step or timer until the recipe is done, unless you turn that off. Checked steps and ingredients are kept on the device for 12 hours. Timers are kept until they are dismissed or an hour after they finish.
 
@@ -95,6 +95,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 | [src/pages/](src/pages/) | Page templates, listing pages, sitemap and generated browser-data templates. |
 | [src/recept/](src/recept/) | One Markdown file per archive recipe. |
 | [src/pasta/](src/pasta/) | One Markdown file per pasta sort, listed on `pastasorter.html`. |
+| [src/orter/](src/orter/) | One Markdown file per herb, listed on `orter.html`. |
 | [src/_includes/](src/_includes/) | Shared layouts, recipe cards, account navigation and shopping-list markup. |
 | [src/_data/](src/_data/) | Site settings, Supabase settings and the food catalogue. |
 | [src/js/](src/js/) | Browser behaviour and the shared taxonomy in `recipes.js`. |
@@ -184,6 +185,16 @@ The script optionally reads `SUPABASE_SECRET_KEY` from the local, ignored `.env`
 3. `bytMot` names other sorts by slug, and the optional `recept` names archive recipes by file name. Run `npm test`: it reports unknown values, missing drawings or covers and links to sorts or recipes that don't exist.
 
 The allowed forms, sauces and doughs are in [lib/pasta.js](lib/pasta.js). Fresh sorts link to the recipe named `grundrecept` in [src/pasta/pasta.11tydata.js](src/pasta/pasta.11tydata.js).
+
+## Add or edit herbs
+
+`orter.html` lists the herbs as cards with a filter, built like `pastasorter.html`, and a card opens the herb in a dialog. Each herb also has its own page, `orter/<slug>.html`, which the dialog shows. It ends with cards to the recipes in its `recept`, small ones such as an örtsalt or a vinägrett first, and those recipes' pages link back to the herb. Under the herbs, `orter.html` lists the recipes that more than one herb names, the most shared first.
+
+1. Copy [src/orter/_mall.md](src/orter/_mall.md) to `src/orter/<slug>.md`. The template explains every field; the build skips the template itself. How the text is written, and the values each herb has, are in the writing prompt, `docs/orter/skrivprompt.md`, which stays local (`docs/` is ignored by Git).
+2. Put the bouquet for its card in `src/assets/icons/orter/<slug>.svg`, upright at about 3:4, and the cover of scattered leaves for its page in `src/assets/covers/orter/<slug>.svg`, 1536 × 864. The file names must match the Markdown file's.
+3. `bytMot` names other herbs by slug, and `recept` and the optional `odla` name archive recipes by file name. Run `npm test`: it reports unknown values, missing or stray drawings and covers, and links to herbs or recipes that don't exist.
+
+The allowed values, with their labels and icons, are in [lib/orter.js](lib/orter.js): `typ` (mjuk, shown as "i på slutet", or hård, "i från början"), `smak`, `frysa`, `hitta` and `passar`. The cards take pink, lavender and butter in turn, as the drawings are green, and the cover in the dialog takes its card's.
 
 ## Add or edit cakes
 

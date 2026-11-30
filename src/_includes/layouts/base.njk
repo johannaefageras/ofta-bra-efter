@@ -47,12 +47,14 @@
         </details>
 {%- endmacro -%}
 {#- The "Samlingar" menu in the footer, built like "Recept" above and opening upwards beside it: the
-    pasta sorts (src/pages/pastasorter.njk), the cakes (src/pages/tartor.njk) and Scrollstopp
-    (src/pages/scrollstopp.njk). The word is marked as the current page on all three and on a pasta
-    sort's own page; the cakes' and Scrollstopp's recipes are in the archive, so their pages are not. -#}
+    pasta sorts (src/pages/pastasorter.njk), the herbs (src/pages/orter.njk), the cakes
+    (src/pages/tartor.njk) and Scrollstopp (src/pages/scrollstopp.njk). The word is marked as the
+    current page on all four and on a pasta sort's or a herb's own page; the cakes' and Scrollstopp's
+    recipes are in the archive, so their pages are not. -#}
 {%- macro collectionsMenu(base, url) %}
         {%- set entries = [
           {path: 'pastasorter.html', key: 'pasta', icon: 'spaghetti', label: 'Pasta', note: 'Sorter, såser och rester', current: url == '/pastasorter.html' or url.startsWith('/pasta/')},
+          {path: 'orter.html', key: 'herbs', icon: 'windowsill-herbs', label: 'Örter', note: 'Knippet som slokar i kylen', current: url == '/orter.html' or url.startsWith('/orter/')},
           {path: 'tartor.html', key: 'cakes', icon: 'birthday-cake', label: 'Tårtor', note: 'Världens mest kända tårtor', current: url == '/tartor.html'},
           {path: 'scrollstopp.html', key: 'scrollstopp', icon: 'camera', label: 'Scrollstopp', note: 'Bak att visa upp', current: url == '/scrollstopp.html'}
         ] %}
@@ -262,7 +264,7 @@
   {#- Cooking along on any recipe (step checks, timers, screen-on), and the timer tray on every page. #}
   <script src="{{ base }}js/cooking-times.js"></script>
   <script src="{{ base }}js/cooking.js"></script>
-  {#- Paging for long card grids (category, type and tag pages, Pasta, Tårtor, Mer än mat, the recipe book). #}
+  {#- Paging for long card grids (category, type and tag pages, Pasta, Örter, Tårtor, Mer än mat, the recipe book). #}
   <script src="{{ base }}js/load-more.js"></script>
   {#- "Spara bilden" on Scrollstopp recipes, on any page the recipe dialog can open. #}
   <script src="{{ base }}js/tiktok-save.js"></script>

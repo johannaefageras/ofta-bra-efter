@@ -1,0 +1,134 @@
+---
+layout: layouts/base.njk
+---
+{#- The page of one herb, for the Markdown files in src/orter/ (orter.11tydata.js; _mall.md explains
+    the fields), built like a pasta sort's (layouts/pasta.njk). The dialog on orter.html fetches this
+    page and shows its .ort-view (src/js/orter.js), so everything that belongs in both places goes inside
+    the article, with links written relative to this page. The links to the herbs before and after,
+    under the article, are for this page only.
+    The article starts with the herb's cover, scattered leaves from assets/covers/orter/<slug>.svg, on
+    the same ground as its card on orter.html. The bouquet is the card's.
+    In the article, recipe links open the recipe dialog like the recipe cards do (data-open, app.js),
+    and the "Byt mot" links open that herb in the herb dialog (data-ort). A dish links to the list
+    filtered on it. The page ends with cards to the recipes in `recept`, the small ones that use the
+    herb up first. -#}
+{%- set slug = page.fileSlug -%}
+{%- set swaps = collections.herbs | herbsBySlug(bytMot) -%}
+{%- set useIn = collections.recipes | recipesById(recept) -%}
+{%- set grow = (collections.recipes | recipesById([odla]))[0] if odla -%}
+{%- set neighbours = collections.herbs | herbNeighbours(slug) -%}
+{%- set ground = collections.herbs | herbGround(slug) -%}
+{%- set taste = smak[0] -%}
+  <main id="main" class="wrap recipe-page ort-page">
+    <a class="text-button recipe-page-back" href="{{ base }}{{ back.path }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ back.label }}</a>
+    <article class="ort-view" data-ort-view="{{ slug }}">
+      <div class="dialog-top ort-view-art" data-ground="{{ ground }}">
+        <img src="{{ base }}assets/covers/orter/{{ slug }}.svg" alt="{{ bildAlt }}" width="1536" height="864" fetchpriority="high">
+      </div>
+      <div class="dialog-main">
+        <p class="dialog-kicker"><span class="mini-badge">{{ site.name | upper | escape }} · ÖRT</span><span class="ort-latin" lang="la">{{ latin }}</span></p>
+        <h1 id="ort-title" class="recipe-heading">{{ namn }}</h1>
+        {%- if alias.length %}
+        <p class="pasta-alias">Även {{ alias | join(', ') }}</p>
+        {%- endif %}
+        <p class="dialog-intro">{{ intro }}</p>
+        <dl class="recipe-facts pasta-facts">
+          <div>
+            <dt><img src="{{ base }}assets/icons/{{ herbTypes[typ].icon }}.svg" alt="" width="44" height="44">Typ</dt>
+            <dd>{{ herbTypes[typ].label | capitalize }}, {{ herbTypes[typ].when }}</dd>
+          </div>
+          <div>
+            <dt><img src="{{ base }}assets/icons/{{ herbTastes[taste] }}.svg" alt="" width="44" height="44">Smak</dt>
+            <dd>{{ taste | capitalize }}</dd>
+          </div>
+          <div>
+            <dt><img src="{{ base }}assets/icons/{{ herbKeeps[frysa].icon }}.svg" alt="" width="44" height="44">Spara</dt>
+            <dd>{{ herbKeeps[frysa].label | capitalize }}</dd>
+          </div>
+          <div>
+            <dt><img src="{{ base }}assets/icons/{{ herbFinds[hitta].icon }}.svg" alt="" width="44" height="44">Hitta</dt>
+            <dd>{{ {hitta: hitta, sasong: sasong} | herbFind | keepRanges }}</dd>
+          </div>
+        </dl>
+
+        <section class="pasta-field">
+          <h2>Namnet</h2>
+          <p>{{ namnet }}</p>
+        </section>
+        <section class="pasta-field">
+          <h2>Kniv och värme</h2>
+          <p>{{ knivOchVarme }}</p>
+        </section>
+        <section class="pasta-field">
+          <h2>Passar till</h2>
+          <p>{{ passarTill }}</p>
+          <ul class="recipe-tags" aria-label="Fler örter som passar till">
+            {%- for dish in passar %}
+            <li><a href="{{ base }}orter.html?passar={{ dish | urlencode }}">{{ dish | capitalize }}</a></li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- if swaps.length %}
+        <section class="pasta-field">
+          <h2>Byt mot</h2>
+          <ul class="pasta-links pasta-swaps ort-swaps">
+            {%- for item in swaps %}
+            <li><a href="{{ base }}orter/{{ item.fileSlug }}.html" data-ort="{{ item.fileSlug }}"><img src="{{ base }}assets/icons/orter/{{ item.fileSlug }}.svg" alt="" width="40" height="40">{{ item.data.namn }}</a></li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- endif %}
+        <section class="pasta-field">
+          <h2>Håll den fräsch</h2>
+          <p>{{ hallFrasch }}</p>
+          <p class="ort-keep"><img src="{{ base }}assets/icons/{{ herbKeeps[frysa].icon }}.svg" alt="" width="28" height="28"><span><b>Spara längre.</b> {{ herbKeeps[frysa].how }}</span></p>
+        </section>
+        {%- if braAttVeta %}
+        <p class="recipe-tip"><b>Bra att veta.</b> {{ braAttVeta }}</p>
+        {%- endif %}
+        <section class="pasta-field pasta-rest">
+          <h2>Rädda en rest</h2>
+          <p>{{ raddaEnRest }}</p>
+        </section>
+        {%- if content | trim %}
+        <div class="pasta-more">
+{{ content | safe }}
+        </div>
+        {%- endif %}
+        {%- if grow %}
+        <p class="pasta-homemade"><img src="{{ base }}assets/icons/pot-and-trowel.svg" alt="" width="36" height="36"><span>Odla den själv: <a href="{{ base }}recept/{{ grow.fileSlug }}.html" data-open="{{ grow.fileSlug }}">{{ grow.data.title }}</a>.</span></p>
+        {%- endif %}
+        {%- if useIn.length %}
+        <section class="ort-recipes" aria-labelledby="ort-recipes-{{ slug }}">
+          <h2 id="ort-recipes-{{ slug }}">Använd upp den</h2>
+          <ul class="ort-recipe-grid" role="list">
+            {%- for item in useIn %}
+            {%- set card = item.data.recipe.card %}
+            {%- set srcset = card.cardImage | webpSrcset(base) %}
+            <li>
+              <a class="recipe-carousel-card" href="{{ base }}recept/{{ card.id }}.html" data-open="{{ card.id }}">
+                <span class="recipe-carousel-art">
+                  <img src="{{ base }}{{ card.cardImage | webp }}"{% if srcset %} srcset="{{ srcset }}" sizes="(min-width: 700px) 220px, 50vw"{% endif %} alt="" width="600" height="338" loading="lazy" decoding="async">
+                  {%- if card.timeLabel %}<span class="recipe-carousel-time">{{ card.timeLabel }}</span>{% endif %}
+                </span>
+                <span class="recipe-carousel-title">{{ card.title }}</span>
+              </a>
+            </li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- endif %}
+      </div>
+    </article>
+    {%- if neighbours.previous or neighbours.next %}
+
+    <nav class="pasta-neighbours" aria-label="Fler örter">
+      {%- if neighbours.previous %}
+      <a class="text-button" href="{{ base }}orter/{{ neighbours.previous.fileSlug }}.html" rel="prev"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ neighbours.previous.data.namn }}</a>
+      {%- endif %}
+      {%- if neighbours.next %}
+      <a class="text-button pasta-next" href="{{ base }}orter/{{ neighbours.next.fileSlug }}.html" rel="next">{{ neighbours.next.data.namn }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      {%- endif %}
+    </nav>
+    {%- endif %}
+  </main>

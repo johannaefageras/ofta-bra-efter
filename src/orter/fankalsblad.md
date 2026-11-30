@@ -7,7 +7,7 @@ alias: [fänkålsblast, finocchio]
 typ: mjuk
 smak: [anis]
 frysa: hackad
-hitta: grönsaken
+hitta: grönsaker
 sasong: ""
 passar: [fisk, skaldjur, sallad, soppa]
 

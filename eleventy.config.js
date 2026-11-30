@@ -11,8 +11,11 @@
 //                      see guider/guider.11tydata.js
 //   pasta/             the pasta sorts, one Markdown file each, listed on pastasorter.html: see
 //                      pasta/pasta.11tydata.js and pasta/_mall.md
+//   orter/             the herbs, one Markdown file each, listed on orter.html: see
+//                      orter/orter.11tydata.js and orter/_mall.md
 //                      The cakes on tartor.html are recipes in recept/ with a `tarta` block: see lib/cakes.js
-//   _includes/layouts/ base.njk (every page shares it), recipe.njk, listing.njk, guide.njk and pasta.njk
+//   _includes/layouts/ base.njk (every page shares it), recipe.njk, listing.njk, guide.njk, pasta.njk
+//                      and ort.njk
 //   _includes/         snippets the layouts include, e.g. recipe-card.njk
 //   _data/             foods.json (the ingredient list, divided between two files: lib/foods.js), site.js (the site's address) and ai.js (the
 //                      Supabase project behind the fridge photo and the new recipes)
@@ -30,6 +33,7 @@
 //   recipeTypes        Mat, Hemmaspa, Hushåll & rengöring and Husdjur, for typ/<slug>.html (src/pages/typ.njk)
 //   recipeTags         every tag, for tagg/<slug>.html (src/pages/tagg.njk)
 //   pastas             every pasta sort, A–Ö by name (lib/pasta.js)
+//   herbs              every herb, A–Ö by name (lib/orter.js)
 //   cakes              the recipes on tartor.html, by their number there (lib/cakes.js)
 //   scrollstopp        the recipes on scrollstopp.html, by their number there (lib/scrollstopp.js)
 // Eleventy also makes a collection per tag from the recipes' `tags`, e.g. collections.Vegan.
@@ -46,6 +50,7 @@ import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
 import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
+import {dishes as herbDishes, finds as herbFinds, herbChoices, herbFind, herbGround, herbNeighbours, herbsBySlug, herbsUsing, keeps as herbKeeps, sharedHerbRecipes, sortHerbs, tastes as herbTastes, types as herbTypes} from './lib/orter.js';
 
 const recipes = api => api.getFilteredByGlob('src/recept/*.md')
   .sort((a, b) => parseInt(a.fileSlug, 10) - parseInt(b.fileSlug, 10));
@@ -59,8 +64,9 @@ export default function (eleventyConfig) {
   if (!ai.accounts) {
     for (const page of accountPages) eleventyConfig.ignores.add(`src/pages/${page}.njk`);
   }
-  // The template for a new pasta sort, not a sort of its own.
+  // The templates for a new pasta sort and a new herb, not ones of their own.
   eleventyConfig.ignores.add('src/pasta/_mall.md');
+  eleventyConfig.ignores.add('src/orter/_mall.md');
 
   // Copied to _site/ as they are, except the recipe photos' PNG originals: the pages use their copies
   // (tools/photos.mjs, below), and the originals are several MB each. A photo in another format has
@@ -97,6 +103,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection('recipeTypes', api => recipeListings(recipes(api)).types);
   eleventyConfig.addCollection('recipeTags', api => recipeListings(recipes(api)).tags);
   eleventyConfig.addCollection('pastas', api => sortPastas(api.getFilteredByGlob('src/pasta/*.md')));
+  eleventyConfig.addCollection('herbs', api => sortHerbs(api.getFilteredByGlob('src/orter/*.md')));
   eleventyConfig.addCollection('cakes', api => sortCakes(recipes(api)));
   eleventyConfig.addCollection('scrollstopp', api => sortScrollstopp(recipes(api)));
 
@@ -137,6 +144,23 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData('pastaDoughs', doughs);
   // The fresh-pasta recipe's id, for the link in pastasorter.html's intro.
   eleventyConfig.addGlobalData('pastaGrundrecept', freshPastaRecipe);
+
+  // For the herbs (lib/orter.js): the index page's filter choices, the herbs a page names in bytMot,
+  // the herbs before and after one, the ground behind a herb's drawings, where it is found as its page
+  // writes it, on a recipe's page the herbs that link to it, and on orter.html the recipes several
+  // herbs share. `items` is collections.herbs. Then the values with their labels and icons.
+  eleventyConfig.addFilter('herbChoices', herbChoices);
+  eleventyConfig.addFilter('herbsBySlug', herbsBySlug);
+  eleventyConfig.addFilter('herbNeighbours', herbNeighbours);
+  eleventyConfig.addFilter('herbGround', herbGround);
+  eleventyConfig.addFilter('herbFind', herbFind);
+  eleventyConfig.addFilter('herbsUsing', herbsUsing);
+  eleventyConfig.addFilter('sharedHerbRecipes', sharedHerbRecipes);
+  eleventyConfig.addGlobalData('herbTypes', herbTypes);
+  eleventyConfig.addGlobalData('herbTastes', herbTastes);
+  eleventyConfig.addGlobalData('herbFinds', herbFinds);
+  eleventyConfig.addGlobalData('herbKeeps', herbKeeps);
+  eleventyConfig.addGlobalData('herbDishes', herbDishes);
 
   // For the cakes (lib/cakes.js): tartor.html's filter choices, the region a cake's origin belongs to,
   // on a base recipe's page the cakes built with it, and on a cake's page the cakes before and after

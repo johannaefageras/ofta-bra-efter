@@ -1,0 +1,137 @@
+---
+layout: layouts/base.njk
+permalink: orter.html
+title: Örter
+description: "Från basilika till vinterkyndel: hur örterna skiljer sig åt, hur de ska hanteras och vad du gör med knippet som slokar i kylen."
+back: {path: receptarkiv.html, label: Till receptarkivet}
+archivePicker: true
+scripts: [orter.js]
+---
+{#- The herbs in src/orter/, A–Ö as cards (ort-card.njk), laid out like pastasorter.html and built
+    from the same parts: the search with the menus beside it, a row of filter buttons, the count with a
+    menu on the right, and the cards. Without JavaScript the filter stays hidden and the cards are links
+    to the herbs' pages. With it (src/js/orter.js) the filter narrows the cards, and a card opens its
+    herb in the dialog at the end, which shows the herb's page.
+    The choices are the values the herbs have (herbChoices in lib/orter.js). Their field names, typ,
+    smak, hitta and passar, are also the query string (orter.html?passar=fisk) and the cards' data
+    attributes.
+    Under the herbs, the recipes several of them share (sharedHerbRecipes), as recipe cards. -#}
+{%- from 'ort-card.njk' import herbCard with context -%}
+{%- from 'recipe-card.njk' import recipeCard -%}
+{%- set choices = collections.herbs | herbChoices -%}
+{%- set shared = collections.herbs | sharedHerbRecipes(collections.recipes) -%}
+{#- A menu like the archive's category menu (.meal-picker), as on pastasorter.html: a <details> whose
+    options are buttons, the chosen one pressed. orter.js makes them choose; `name` is the filter field. -#}
+{%- macro picker(name, label, allLabel, allIcon, options, inResults = false) %}
+          {% if inResults -%}
+          <div id="ort-{{ name }}-field" class="archive-sort" hidden>
+          {%- else -%}
+          <div class="archive-category">
+            <p class="filter-label" id="ort-{{ name }}-label">{{ label }}</p>
+          {%- endif %}
+            <details{% if inResults %} id="ort-{{ name }}"{% endif %} class="meal-picker" data-picker="{{ name }}">
+              <summary aria-labelledby="{% if not inResults %}ort-{{ name }}-label {% endif %}ort-{{ name }}-value">
+                <img src="assets/icons/{{ allIcon }}.svg" alt="" width="24" height="24">
+                <span id="ort-{{ name }}-value">{{ allLabel }}</span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </summary>
+              <div class="meal-picker-options" role="group"{% if inResults %} aria-label="{{ label }}"{% else %} aria-labelledby="ort-{{ name }}-label"{% endif %}>
+                <button type="button" tabindex="-1" data-value="" aria-pressed="true"><img src="assets/icons/{{ allIcon }}.svg" alt="" width="24" height="24"><span>{{ allLabel }}</span><img src="assets/icons/check-mark.svg" alt="" width="16" height="16"></button>
+                {%- for option in options %}
+                <button type="button" tabindex="-1" data-value="{{ option.value }}" aria-pressed="false"><img src="assets/icons/{{ option.icon }}.svg" alt="" width="24" height="24"><span>{{ option.label }}</span><img src="assets/icons/check-mark.svg" alt="" width="16" height="16"></button>
+                {%- endfor %}
+              </div>
+            </details>
+          </div>
+{%- endmacro -%}
+{%- set tasteOptions = [] -%}
+{%- for taste in choices.tastes %}{% set tasteOptions = (tasteOptions.push({value: taste, label: taste | capitalize, icon: herbTastes[taste]}), tasteOptions) %}{% endfor -%}
+{%- set typeOptions = [] -%}
+{%- for type in choices.types %}{% set typeOptions = (typeOptions.push({value: type, label: (herbTypes[type].label | capitalize) + ', ' + herbTypes[type].when, icon: herbTypes[type].icon}), typeOptions) %}{% endfor -%}
+{%- set findOptions = [] -%}
+{%- for find in choices.finds %}{% set findOptions = (findOptions.push({value: find, label: herbFinds[find].label | capitalize, icon: herbFinds[find].icon}), findOptions) %}{% endfor -%}
+  <main id="main" class="wrap archive-page pasta-index ort-index">
+    <section class="greeting archive-greeting" aria-labelledby="ort-index-title">
+      <div>
+        <a class="text-button archive-back" href="{{ back.path }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ back.label }}</a>
+        <h1 id="ort-index-title"><span class="marker">Örter.</span></h1>
+        <p class="greeting-intro">Hur de skiljer sig åt, hur de ska hanteras och vad du gör med knippet som slokar i kylen. {{ collections.herbs.length }} örter, från mjuka blad som ska i på slutet till träiga kvistar som tål grytan från början.</p>
+      </div>
+      <div class="greeting-aside ort-bouquets" aria-hidden="true">
+        <img src="assets/icons/orter/lavendel.svg" alt="" width="300" height="400">
+        <img src="assets/icons/orter/basilika.svg" alt="" width="300" height="400">
+        <img src="assets/icons/orter/krondill.svg" alt="" width="300" height="400">
+      </div>
+    </section>
+
+    <section class="recipes-section archive-recipes pasta-list ort-list" aria-labelledby="ort-list-title">
+      <h2 id="ort-list-title" class="eyebrow">Hitta en ört</h2>
+      <form id="ort-filter" class="archive-controls pasta-controls" role="search" aria-labelledby="ort-list-title" hidden>
+        <div class="archive-search">
+          <label for="ort-search">Sök på namn</label>
+          <div class="archive-search-field">
+            <img src="assets/icons/magnifying-glass.svg" alt="" width="23" height="23">
+            <input id="ort-search" name="q" type="search" placeholder="T.ex. persilja, estragon eller Mentha" autocomplete="off">
+          </div>
+        </div>
+        <details class="archive-filter-panel">
+          <summary>
+            <img src="assets/icons/filter-funnel.svg" alt="" width="18" height="18">
+            <span>Filter</span>
+            <span class="archive-filter-count" hidden>0</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </summary>
+          <div class="archive-filter-panel-body">
+            {{- picker('smak', 'Smak', 'Alla smaker', 'herbs', tasteOptions) }}
+            {{- picker('typ', 'Typ', 'Mjuka och hårda', 'cooking-pot', typeOptions) }}
+            <div class="archive-filters">
+              <p class="filter-label" id="ort-passar-label">Passar till</p>
+              <div class="archive-quick-filters" role="group" aria-labelledby="ort-passar-label">
+                {%- for dish in choices.dishes %}
+                <button class="food-filter" type="button" data-passar="{{ dish }}" aria-pressed="false"><img src="assets/icons/{{ herbDishes[dish] }}.svg" alt="" width="22" height="22">{{ dish | capitalize }}</button>
+                {%- endfor %}
+              </div>
+            </div>
+          </div>
+        </details>
+      </form>
+      <div class="archive-results-row">
+        <p id="ort-count" class="meta archive-results" role="status">{{ collections.herbs.length }} örter</p>
+        <button id="ort-reset" class="text-button pasta-reset" type="button" data-ort-clear hidden>Rensa filtren</button>
+        {{- picker('hitta', 'Hitta', 'Alla ställen', 'shopping-basket', findOptions, true) }}
+      </div>
+      <div id="ort-grid" class="recipe-grid pasta-grid ort-grid" data-load-more="örter" data-random-order>
+        {%- for herb in collections.herbs %}
+        {{ herbCard(herb, '') }}
+        {%- endfor %}
+      </div>
+      <div id="ort-empty" class="empty-saved" hidden>
+        <img src="assets/icons/book-search.svg" width="52" height="52" alt="">
+        <h3>Inga träffar.</h3>
+        <p>Ingen ört passar alla valen. Prova en annan kombination.</p>
+        <button class="text-button" type="button" data-ort-clear>Rensa filtren</button>
+      </div>
+    </section>
+    {%- if shared.length %}
+
+    <section class="recipes-section archive-recipes ort-shared" aria-labelledby="ort-shared-title">
+      <h2 id="ort-shared-title" class="eyebrow">Ett recept, flera örter</h2>
+      <p class="cake-leftovers-intro">Ett örtsalt, en vinägrett eller en sirap tar hand om det som blir över av de flesta örter. De här recepten står på mer än en örts sida, de mest delade först.</p>
+      <div class="recipe-grid" data-load-more="recept">
+        {%- for item in shared %}
+        {{ recipeCard(item.data.recipe.card, '') }}
+        {%- endfor %}
+      </div>
+    </section>
+    {%- endif %}
+  </main>
+
+  <dialog id="ort-dialog" class="pasta-dialog ort-dialog" aria-labelledby="ort-title">
+    <div class="pasta-dialog-bar">
+      <button class="pasta-dialog-step" type="button" data-step="-1" aria-label="Föregående ört"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+      <button class="pasta-dialog-step pasta-next" type="button" data-step="1" aria-label="Nästa ört"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+      <a class="text-button pasta-dialog-page" href="#">Egen sida <i class="fas fa-arrow-up-right" aria-hidden="true"></i></a>
+      <button class="dialog-close" type="button" aria-label="Stäng"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div id="ort-dialog-content"></div>
+  </dialog>

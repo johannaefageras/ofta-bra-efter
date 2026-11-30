@@ -7,7 +7,7 @@ alias: [sellerilöv, celery leaves]
 typ: mjuk
 smak: [selleri]
 frysa: torka
-hitta: grönsaken
+hitta: grönsaker
 sasong: ""
 passar: [soppa, sallad, fisk, kyckling]
 

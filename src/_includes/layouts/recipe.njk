@@ -182,6 +182,19 @@ layout: layouts/base.njk
           </ul>
         </section>
         {%- endif %}
+        {#- A recipe a herb's page links to, under `recept` or `odla` (lib/orter.js), lists those herbs,
+            each with its bouquet, like the pasta sorts above. #}
+        {%- set herbsWith = collections.herbs | herbsUsing(recipe.id) %}
+        {%- if herbsWith.length %}
+        <section class="recipe-pastas recipe-herbs" aria-labelledby="herbs-heading">
+          <h2 id="herbs-heading">{{ 'Läs om örten' if herbsWith.length == 1 else 'Läs om örterna' }}</h2>
+          <ul class="pasta-links pasta-swaps ort-swaps">
+            {%- for item in herbsWith %}
+            <li><a href="{{ base }}orter/{{ item.fileSlug }}.html"><img src="{{ base }}assets/icons/orter/{{ item.fileSlug }}.svg" alt="" width="40" height="40">{{ item.data.namn }}</a></li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- endif %}
         {%- for section in recipe.extraSections %}
         <section class="recipe-extra">
           <h2>{{ section.title }}</h2>

@@ -243,9 +243,12 @@ test('long card grids ask to be paged, and the page is ready for it', () => {
   assert.match(read('css/kitchen.css'), /\.paged-grids \.recipe-grid\[data-load-more\]:not\(\[data-paging\]\) > :nth-child\(n \+ 13\)/);
   assert.match(read('js/app.js'), /querySelectorAll\("\[data-load-more\]"\)\.forEach\(\(grid\) => pagedGrid\(grid\)\.update\(\)\)/);
   assert.match(read('pages/pastasorter.njk'), /id="pasta-grid" class="recipe-grid pasta-grid" data-load-more="sorter"/);
+  assert.match(read('pages/orter.njk'), /id="ort-grid" class="recipe-grid pasta-grid ort-grid" data-load-more="örter"/);
+  assert.match(read('pages/orter.njk'), /ort-shared[\s\S]*class="recipe-grid" data-load-more="recept"/);
   assert.match(read('pages/tartor.njk'), /id="cake-grid" class="recipe-grid" data-load-more="tårtor"/);
   assert.match(read('pages/tartor.njk'), /cake-leftovers[\s\S]*class="recipe-grid" data-load-more="recept"/);
   assert.match(read('js/pasta.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
+  assert.match(read('js/orter.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
   assert.match(read('js/tartor.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
 });
 

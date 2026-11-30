@@ -3727,6 +3727,9 @@ dialog > .cook-tray {
 .nav-menu-panel [data-collection="pasta"] {
   --menu-tint: var(--butter);
 }
+.nav-menu-panel [data-collection="herbs"] {
+  --menu-tint: var(--sage);
+}
 .nav-menu-panel [data-collection="cakes"] {
   --menu-tint: var(--pink-light);
 }
@@ -5319,6 +5322,220 @@ a.dialog-save {
 }
 .pasta-neighbours .pasta-next {
   margin-inline-start: auto;
+}
+
+
+/* Herbs: orter.html (pages/orter.njk) lists them as cards (ort-card.njk), and a card opens its herb
+   in a dialog (src/js/orter.js) that shows the herb's page, orter/<slug>.html (layouts/ort.njk). Both
+   are built like the pasta sorts' above and share their rules (.pasta-index, .pasta-list, .pasta-grid,
+   .pasta-dialog-bar, .pasta-facts, .pasta-field, .pasta-swaps); these are what differ. */
+
+/* Three bouquets beside the greeting, fanned out from one point like a bunch held in a hand, about
+   as tall as the pasta bouquet on pastasorter.html. */
+.ort-index .greeting-aside.ort-bouquets {
+  position: relative;
+  width: clamp(118px, 12.5vw, 150px);
+  height: clamp(120px, 13vw, 160px);
+  margin-right: 16px;
+  padding: 0;
+}
+.ort-bouquets > img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 58%;
+  height: auto;
+  transform-origin: 50% 100%;
+}
+.ort-bouquets > img:nth-child(1) {
+  transform: translateX(-50%) rotate(-20deg);
+}
+.ort-bouquets > img:nth-child(2) {
+  z-index: 1;
+  transform: translateX(-50%);
+}
+.ort-bouquets > img:nth-child(3) {
+  transform: translateX(-50%) rotate(20deg);
+}
+
+/* Two menus beside the search, Smak and Typ, like Form and Deg on pastasorter.html. Typ's options
+   are longer ("Hård, i från början"), so its menu takes the wider column. */
+@media (min-width: 900px) {
+  .ort-list .archive-controls.pasta-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 230px) minmax(0, 290px);
+  }
+}
+
+/* The drawings are green, so the cards take pink, lavender and butter in turn, not the archive's
+   grounds, and the cover in the dialog takes its card's (orter.js; on a herb's own page, herbGround in
+   lib/orter.js). The bouquets stand upright, so the ground is 4:3 like the cakes', and the drawing
+   ends above the corner box saying when the herb goes in. */
+.archive-card-art.ort-card-art {
+  aspect-ratio: 4 / 3;
+}
+.ort-card:nth-child(3n + 1) .ort-card-art {
+  background: var(--pink);
+}
+.ort-card:nth-child(3n + 2) .ort-card-art,
+.dialog-top.ort-view-art[data-ground="lavender"] {
+  background: var(--lavender);
+}
+.ort-card:nth-child(3n + 3) .ort-card-art,
+.dialog-top.ort-view-art[data-ground="butter"] {
+  background: var(--butter);
+}
+.ort-card-art > img {
+  position: absolute;
+  inset: 7% 12% 17%;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  transform: rotate(-4deg);
+  transition: transform 0.2s ease;
+}
+.ort-card:nth-child(even) .ort-card-art > img {
+  transform: rotate(4deg);
+}
+.ort-card:hover .ort-card-art > img {
+  transform: rotate(0deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ort-card-art > img {
+    transition: none;
+  }
+}
+.ort-card .archive-meal-type img {
+  object-fit: contain;
+}
+
+/* A herb, on its own page and in the dialog: the cover of scattered leaves on its card's ground, cut
+   to a band like a pasta sort's. */
+.recipe-page .ort-view {
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dialog-top.ort-view-art {
+  display: block;
+  height: auto;
+  background: var(--pink);
+}
+.dialog-top.ort-view-art > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1536 / 864;
+  max-height: 280px;
+  object-fit: cover;
+  transform: none;
+}
+.ort-view .recipe-heading {
+  margin: 13px 0 14px;
+  font-size: clamp(30px, 3.6vw, 40px);
+  line-height: var(--leading-display-lg);
+  letter-spacing: var(--track-display-lg);
+}
+.ort-view .pasta-field > h2,
+.ort-recipes > h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--track-label);
+  line-height: 1.3;
+  text-transform: uppercase;
+  font-feature-settings: var(--caps-features);
+  color: var(--muted);
+}
+.ort-view .recipe-tip {
+  margin-top: 26px;
+}
+/* The Latin name beside the badge, in italics as botanical names are written. */
+.ort-latin {
+  font-style: italic;
+}
+/* Under "Håll den fräsch": how to keep it longer (`frysa`), with the same icon as the box above. */
+.pasta-field .ort-keep {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ort-keep img {
+  flex-shrink: 0;
+  margin-top: 1px;
+  object-fit: contain;
+}
+/* The bouquets stand upright, so they get the height of the box and less of its width. */
+.ort-swaps img {
+  width: 32px;
+}
+
+/* "Använd upp den": the recipes the herb names, last on its page, as the home page's short recipe
+   cards (.recipe-carousel-card), three across where they fit and two on a phone. */
+.ort-recipes {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.ort-recipes > h2 {
+  margin-bottom: 12px;
+}
+.ort-recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 40%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ort-recipe-grid .recipe-carousel-title {
+  font-size: 16px;
+}
+/* On a phone two cards across leave no room for a long time ("1 tim 40 min–2 tim 10 min"), so each
+   card is a row: the photo on the left, the title beside it and the time under the title. The photo's
+   box steps aside (display: contents), so the photo and the time take their places in the card. */
+@media (max-width: 519px) {
+  .ort-recipe-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ort-recipe-grid .recipe-carousel-card {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .ort-recipe-grid .recipe-carousel-art {
+    display: contents;
+  }
+  .ort-recipe-grid .recipe-carousel-art > img {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-height: 87px;
+  }
+  .ort-recipe-grid .recipe-carousel-title {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 10px 12px 6px;
+  }
+  .ort-recipe-grid .recipe-carousel-time {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: end;
+    margin: 0 12px 10px;
+  }
+}
+
+/* "Ett recept, flera örter" under the herbs, placed like the cakes' "Rester i finkläder" below. */
+.ort-shared {
+  margin-top: 56px;
+}
+@media (max-width: 699px) {
+  .ort-shared {
+    margin-top: 40px;
+  }
 }
 
 
