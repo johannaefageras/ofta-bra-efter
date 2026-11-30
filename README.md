@@ -105,6 +105,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 | [supabase/](supabase/) | Database migrations, Edge Functions, photo references and auth-email templates. |
 | [tools/](tools/) | Data generation, recipe promotion and backend test helpers. |
 | [test/](test/) | Automated tests. |
+| [.github/workflows/](.github/workflows/) | The GitHub Actions check that runs the tests on every push. |
 | [design/](design/) | Design source files, outside the published site. |
 | `_site/` | Generated website. Ignored by Git; do not edit it directly. |
 | `.cache/recipe-photos/` | WebP copies and sharing JPEGs of the recipe photos, made before every build and copied into `_site/assets/recipes/` in place of the PNG originals. Ignored by Git. |
@@ -310,7 +311,7 @@ npm run build
 npm test
 ```
 
-Tests cover ingredient matching, recipe parsing, preferences, shopping-list grouping and sync, offline behaviour and account-dependent builds. The stand-ins in [tools/standin/](tools/standin/) check the Edge Functions, database policies, shared shopping lists and account pages without the real backend; each file's opening comment says how to run it. Automated checks do not replace testing real sign-ins, fridge photos and generated recipes against the configured backend.
+Tests cover ingredient matching, recipe parsing, preferences, shopping-list grouping and sync, offline behaviour and account-dependent builds. GitHub Actions runs `npm test` on every push to any branch ([.github/workflows/test.yml](.github/workflows/test.yml)) and marks the commit with a green or red check. It keeps the photo copies from `.cache/` between runs, so only new or changed photos are made again; a change to a photo, the Scrollstopp stamp or either photo script saves a fresh copy of the cache. The stand-ins in [tools/standin/](tools/standin/) check the Edge Functions, database policies, shared shopping lists and account pages without the real backend; each file's opening comment says how to run it. Automated checks do not replace testing real sign-ins, fridge photos and generated recipes against the configured backend.
 
 If a preview stays stale after changing `lib/` or `eleventy.config.js`, restart `npm start`. For stale CSS or browser scripts, reload without the browser cache.
 

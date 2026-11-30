@@ -1,0 +1,65 @@
+# Runs the test suite on every push, so a broken build shows as a red check on the commit.
+# Uses the built-in settings (src/_data/ai.js), as `npm test` does locally; the publishable key there
+# is public, so no secrets are needed.
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+# A newer push to the same branch makes the running check pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The photo copies every build makes first (tools/photos.mjs, tools/scrollstopp-images.mjs) take
+      # minutes from scratch, so they are kept between runs. A newer key is saved whenever a photo,
+      # the stamp or one of the two scripts changes; the latest older one is restored meanwhile.
+      - name: Restore the photo copies
+        id: photos
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache
+          key: photos-${{ hashFiles('src/assets/recipes/**', 'src/assets/scrollstopp/**', 'design/scrollstopp-stamp.png', 'tools/photos.mjs', 'tools/scrollstopp-images.mjs') }}
+          restore-keys: photos-
+
+      # Both scripts skip a copy that is newer than its inputs, but the checkout dates every file now.
+      # Inputs that are the same as when the copies were made (photo-inputs.sha256, written below) are
+      # dated back, so only the copies of new and changed photos are made again.
+      - name: Date back the unchanged photo inputs
+        if: steps.photos.outputs.cache-matched-key != ''
+        run: |
+          { sha256sum --check .cache/photo-inputs.sha256 2>/dev/null || true; } \
+            | sed -n 's/: OK$//p' \
+            | xargs -r -d '\n' touch -d '2000-01-01T00:00:00Z'
+
+      - run: npm ci
+
+      - name: Make the photo copies
+        run: |
+          npm run photos
+          node tools/scrollstopp-images.mjs
+          sha256sum src/assets/recipes/* src/assets/scrollstopp/* design/scrollstopp-stamp.png \
+            tools/photos.mjs tools/scrollstopp-images.mjs > .cache/photo-inputs.sha256
+
+      # Saved before the tests, so a failing test doesn't throw the copies away.
+      - name: Save the photo copies
+        if: steps.photos.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .cache
+          key: ${{ steps.photos.outputs.cache-primary-key }}
+
+      - run: npm test

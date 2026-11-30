@@ -10,14 +10,14 @@ Items have ids (F = fix first, T = technical, S/M/B = small, medium and big feat
 
 **Stack.**
 
-| Layer | What |
-| --- | --- |
-| Static site | Eleventy 3, Nunjucks, Markdown, built from `src/` into `_site/` |
-| Browser code | Plain JavaScript in `src/js/`, copied as-is. No bundler, no framework, no minification |
-| Shared helpers | `lib/` (ES modules used by the build, the tests and, via passthrough copy, the browser) |
-| Backend | Supabase: Postgres with RLS, Auth (email, Google, SMS), Storage, six Edge Functions in `supabase/functions/` |
-| AI | Claude for fridge-photo recognition and recipe writing, OpenAI for recipe photos |
-| Tests | `node --test`, 40 files in `test/`, plus stand-in backend checks in `tools/standin/` |
+| Layer          | What                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Static site    | Eleventy 3, Nunjucks, Markdown, built from `src/` into `_site/`                                              |
+| Browser code   | Plain JavaScript in `src/js/`, copied as-is. No bundler, no framework, no minification                       |
+| Shared helpers | `lib/` (ES modules used by the build, the tests and, via passthrough copy, the browser)                      |
+| Backend        | Supabase: Postgres with RLS, Auth (email, Google, SMS), Storage, six Edge Functions in `supabase/functions/` |
+| AI             | Claude for fridge-photo recognition and recipe writing, OpenAI for recipe photos                             |
+| Tests          | `node --test`, 40 files in `test/`, plus stand-in backend checks in `tools/standin/`                         |
 
 **Commands.** `npm start` (local server on 8080), `npm run build`, `npm test`, `npm run supabase-data`, `npm run promote -- "<uuid>"`. Node 24.
 
@@ -100,25 +100,20 @@ Small jobs that remove real costs or loose ends.
 
 **Done when.** A push shows a green or red check.
 
-### F8. Housekeeping
-
-- `skrivprompt.md` in the project root is untracked and identical to `docs/orter/skrivprompt.md`. Keep one.
-- Several recent commits have the message `..`. Not a bug, but they make `git log` harder to use for the next reader.
-
 ## 3. Technical improvements
 
 ### T1. Page weight
 
 **Problem.** Every page loads these, unminified and without fingerprinted names:
 
-| File | Size |
-| --- | --- |
+| File                   | Size   |
+| ---------------------- | ------ |
 | `data/recipe-index.js` | 449 KB |
-| `css/kitchen.css` | 133 KB |
-| `js/app.js` | 87 KB |
-| `js/cooking.js` | 34 KB |
-| `css/styles.css` | 27 KB |
-| `js/recipes.js` | 20 KB |
+| `css/kitchen.css`      | 133 KB |
+| `js/app.js`            | 87 KB  |
+| `js/cooking.js`        | 34 KB  |
+| `css/styles.css`       | 27 KB  |
+| `js/recipes.js`        | 20 KB  |
 
 The home page adds `data/foods.js` (121 KB), `food-icons.js` (49 KB) and more. Compression at the host will reduce the transfer, but the browser still parses all of it on every page.
 
