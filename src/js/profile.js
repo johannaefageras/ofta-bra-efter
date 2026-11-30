@@ -1,4 +1,4 @@
-// profil.html and konto.html, for a signed-in visitor (HANDOFF.md, "Konton och receptbok"). A module,
+// profil.html and konto.html, for a signed-in visitor (README.md, "Supabase and AI features"). A module,
 // after account.js, using its window.restfestAccount and the plain scripts' globals ($, assetUrl,
 // dietTags, impliedTags, recipeTagLabels, faIcon, escapeHtml, showToast).
 //

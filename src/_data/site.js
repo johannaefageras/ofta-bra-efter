@@ -3,7 +3,8 @@
 // After editing: run `npm run build`, then upload the contents of _site/.
 
 // Public website address. Used for the sitemap, canonical links and share images.
-const url = "https://www.oftabraefter.se";
+// The apex is the host that answers; Netlify sends www.oftabraefter.se there with a redirect.
+const url = "https://oftabraefter.se";
 
 // Site name: the header, footer, page-title suffix and sharing previews.
 const name = "Ofta bra efter";

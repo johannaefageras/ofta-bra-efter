@@ -1,7 +1,7 @@
 ---js
 // integritet.html: what the site stores about a visitor, where, and how to have it deleted. Linked
 // from the footer and the sign-up form. Built only when the site has accounts (accountPages in
-// eleventy.config.js); HANDOFF.md, "Konton och receptbok". The owner approves the text.
+// eleventy.config.js); README.md, "Supabase and AI features". The owner approves the text.
 // Keep it true: when what the site stores or sends changes, this page changes with it.
 const layout = 'layouts/base.njk';
 const title = 'Integritet';
@@ -33,7 +33,7 @@ const stored = [
       <section class="privacy-card privacy-guest" aria-labelledby="privacy-guest-title">
         <h2 id="privacy-guest-title">Utan konto</h2>
         <p>Du behöver inget konto för att använda sidan. Din kyllista, din inköpslista, din veckoplan och recepten du har sparat med hjärtat ligger i din egen webbläsare och skickas inte till oss. De försvinner om du rensar webbläsarens data.</p>
-        <p>Väljer du att dela en inköpslista sparas en fristående kopia hos Supabase för att ge den en kort länk. Kopian innehåller listans namn, varor, mängder och anteckningar. Alla med länken kan öppna den utan konto. Kopian har ingen koppling till ditt konto och ligger kvar även om du raderar kontot. Avbockningar sparas bara i mottagarens webbläsare.</p>
+        <p>Väljer du att dela en inköpslista sparas en fristående kopia hos Supabase för att ge den en kort länk. Kopian innehåller listans namn, varor, mängder och anteckningar. Alla med länken kan öppna den utan konto. Kopian har ingen koppling till ditt konto och ligger kvar även om du raderar kontot. Den raderas när ingen har öppnat länken på ett år. Avbockningar sparas bara i mottagarens webbläsare.</p>
         <img class="privacy-art" src="assets/icons/house.svg" alt="" width="96" height="96">
       </section>
 
@@ -63,7 +63,7 @@ const stored = [
         <ul class="privacy-list">
           <li><img src="assets/icons/camera.svg" alt="" width="44" height="44"><p>Foton du tar av kylen skickas till Anthropic, som läser av vilka råvaror som syns. Vi sparar inte bilderna, och Anthropic raderar dem inom 30 dagar.</p></li>
           <li><img src="assets/icons/magic-wand.svg" alt="" width="44" height="44"><p>När du ber oss hitta på ett recept skickas din kyllista till Anthropic, som skriver receptet. Är du inloggad skickas dina preferenser med. En beskrivning av rätten skickas sedan till OpenAI, som gör bilden. Varken ditt namn eller din e-postadress skickas med.</p></li>
-          <li><img src="assets/icons/document.svg" alt="" width="44" height="44"><p>Ett recept vi har hittat på får en egen sida, som alla med länken kan öppna. Sidan säger inte vem som bad om receptet.</p></li>
+          <li><img src="assets/icons/document.svg" alt="" width="44" height="44"><p>Ett recept vi har hittat på får en egen sida, som alla med länken kan öppna. Sidan säger inte vem som bad om receptet. Har ingen sparat receptet i sin receptsamling raderas det, med bilden, efter 30 dagar.</p></li>
           <li><img src="assets/icons/hourglass.svg" alt="" width="44" height="44"><p>För att tjänsten inte ska överbelastas räknar vi hur många foton och recept som begärs per dag. Det gör vi med en anonym kod i stället för din IP-adress. Koden går inte att spåra tillbaka till dig och raderas inom två dagar.</p></li>
         </ul>
       </section>
@@ -77,7 +77,7 @@ const stored = [
 
       <section class="privacy-card privacy-delete" aria-labelledby="privacy-delete-title">
         <h2 id="privacy-delete-title">Ta bort dina uppgifter</h2>
-        <p>Under <a href="konto.html">Konto</a> kan du ta bort ditt konto. Då raderas din inloggning, din profil, din receptsamling och din inköpslista direkt. Recept du har hittat på ligger kvar på sina sidor, men utan koppling till dig.</p>
+        <p>Under <a href="konto.html">Konto</a> kan du ta bort ditt konto. Då raderas din inloggning, din profil, din receptsamling och din inköpslista direkt. Recept du har hittat på ligger kvar på sina sidor, men utan koppling till dig. Har ingen annan sparat dem raderas de 30 dagar efter att de gjordes.</p>
       </section>
       {%- if site.contact %}
 

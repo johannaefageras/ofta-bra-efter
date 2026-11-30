@@ -1,5 +1,5 @@
-// Accounts: who is signed in, the header's state, and the Supabase library (HANDOFF.md, "Konton och
-// receptbok"). A module on every page, loaded after the plain scripts, so it can use their globals
+// Accounts: who is signed in, the header's state, and the Supabase library (README.md, "Supabase and
+// AI features"). A module on every page, loaded after the plain scripts, so it can use their globals
 // (assetUrl, savedKey, refreshSavedRecipes …). Without <meta name="restfest-account"> the site has no
 // accounts, and this does nothing.
 //
@@ -272,7 +272,7 @@ async function signOut(notice) {
 
 // A sign-in in the address on a page that can't take it: the mail link or Google came back to the
 // site's front page because the page that asked isn't in Supabase's list of allowed addresses
-// (HANDOFF.md, setup step 2). Pass it on to the page that can, instead of leaving it unused.
+// (README.md, "Set up the backend", step 8). Pass it on to the page that can, instead of leaving it unused.
 const arrival = meta && !signedIn() ? signInPage(location.hash) : null;
 if (arrival && !/\/(logga-in|nytt-losenord)\.html$/.test(location.pathname)) {
   location.replace(assetUrl(arrival) + location.hash);

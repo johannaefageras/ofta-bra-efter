@@ -2,7 +2,7 @@
 // one request, what receptbok.html fetches, the header's count, ?spara=1, the lock between tabs,
 // problems tied to their fields, the e-mail step behind its button, and sign-in by text message,
 // including a number added on konto.html.
-// HANDOFF.md, "Konton och receptbok".
+// README.md, "Supabase and AI features".
 //
 // It is a function for the Playwright tool (browser_run_code_unsafe with this file), not a script
 // for node. First start the two servers, as tools/standin/server.mjs says at its top:

@@ -355,7 +355,7 @@ async function load() {
   } catch (error) {
     showMessage(
       error.status === 404
-        ? `<p>Receptet finns inte, eller har tagits bort.</p><p>${homeLink}</p>`
+        ? `<p>Receptet finns inte, eller har tagits bort. Recept som ingen har sparat tas bort efter 30 dagar.</p><p>${homeLink}</p>`
         : `<p>${escapeHtml(error.message)} Ladda om sidan för att försöka igen.</p>`,
     );
     return;

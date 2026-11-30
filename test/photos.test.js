@@ -1,17 +1,21 @@
-// The WebP copies of the recipe photos (tools/photos.mjs), made here in a temporary folder.
+// The WebP copies and the sharing JPEG of the recipe photos (tools/photos.mjs), made here in a
+// temporary folder.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
+import sharp from 'sharp';
 import {makePhotos} from '../tools/photos.mjs';
 
 const originals = new URL('../src/assets/recipes/', import.meta.url);
 const [first, second] = readdirSync(originals)
   .filter(name => name.endsWith('.png'))
   .map(name => readFileSync(new URL(name, originals)));
-const copyNames = ['photo-600.webp', 'photo-1200.webp', 'photo-1600.webp'];
+// A cake slice, 4:3 where the other photos are 16:9.
+const slice = readFileSync(new URL(readdirSync(originals).find(name => name.endsWith('-bit.png')), originals));
+const copyNames = ['photo-600.webp', 'photo-1200.webp', 'photo-1600.webp', 'photo-share.jpg'];
 
 function folders(t) {
   const root = mkdtempSync(join(tmpdir(), 'ofta-photos-'));
@@ -80,4 +84,29 @@ test('a replaced photo gets new copies every time, in the same process', async t
   writeFileSync(photo, first);
   await makePhotos({input, output});
   assert.deepEqual(copies(), copiesOfFirst, 'back to the first photo');
+});
+
+test('the sharing copy is a 1200 × 675 JPEG, also from a photo that is not 16:9', async t => {
+  for (const original of [first, slice]) {
+    const {input, output, photo} = folders(t);
+    writeFileSync(photo, original);
+    await makePhotos({input, output});
+
+    const {format, width, height} = await sharp(join(output, 'photo-share.jpg')).metadata();
+    assert.deepEqual({format, width, height}, {format: 'jpeg', width: 1200, height: 675});
+  }
+});
+
+test('a missing sharing copy is made without remaking the WebP copies', async t => {
+  const {input, output, photo} = folders(t);
+  writeFileSync(photo, first);
+  await makePhotos({input, output});
+  const webps = copyNames.filter(name => name.endsWith('.webp'));
+  const times = () => webps.map(name => statSync(join(output, name)).mtimeMs);
+  const before = times();
+  rmSync(join(output, 'photo-share.jpg'));
+
+  assert.deepEqual(await makePhotos({input, output}), {made: 1, upToDate: 0});
+  assert.ok(statSync(join(output, 'photo-share.jpg')).size > 0);
+  assert.deepEqual(times(), before);
 });

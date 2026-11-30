@@ -1,7 +1,7 @@
 "use strict";
 
 // The fridge photo and "Hitta på ett recept" on the home page. Both call the Supabase Edge Functions in
-// supabase/functions/ (HANDOFF.md, "Kylfoto och nya recept"). Until their address is set in
+// supabase/functions/ (README.md, "Supabase and AI features"). Until their address is set in
 // src/_data/ai.js the page has neither, there's no <meta name="restfest-ai">, and this does nothing.
 (() => {
   const api = document.querySelector('meta[name="restfest-ai"]')?.content;

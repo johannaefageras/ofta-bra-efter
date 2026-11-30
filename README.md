@@ -62,7 +62,7 @@ Edit [src/_data/site.js](src/_data/site.js), then rebuild and publish the site.
 | `contact` | Email link under **Frågor** on the privacy page. An empty string hides it. |
 | `socialLinks` | Optional `{ label, url }` entries shown in the footer. An empty list hides them. |
 
-Page front matter can override `title`, `description` and `socialImage`. Page titles get ` · <site name>` automatically; set `titleSuffix: ''` to omit it. Recipe pages use their own titles and descriptions, with a dedicated sharing card when one exists and their recipe photo otherwise.
+Page front matter can override `title`, `description` and `socialImage`. Page titles get ` · <site name>` automatically; set `titleSuffix: ''` to omit it. Recipe pages use their own titles and descriptions, with a dedicated sharing card when one exists and a 1200 × 675 JPEG copy of their recipe photo otherwise.
 
 ### Social preview images
 
@@ -78,7 +78,7 @@ The default is [1200x630/startsida.png](src/assets/social/1200x630/startsida.png
 
 [src/_data/socialImages.js](src/_data/socialImages.js) maps landscape cards to pages by filename: `receptarkiv.png` → `/receptarkiv.html`, `kategori-soppor.png` → `/kategori/soppor.html`, and `typ-odling.png` → `/typ/odling.html`. Its aliases handle the home page, the shorter household filename and the two recipe cards for Rödbetspytt and Bolognese. Add an alias there when a card's filename differs from its page address. New recipe cards can use `recept-<full-recipe-id>.png` to match automatically.
 
-The branded recipe cards are selected; alternative `*-foto.png` exports stay available without being selected. A page's explicit `socialImage` overrides the automatic selection. Recipe structured data continues to use the original dish photo.
+The branded recipe cards are selected; alternative `*-foto.png` exports stay available without being selected. A page's explicit `socialImage` overrides the automatic selection. Recipe structured data uses the same JPEG copy of the dish photo, not the branded card.
 
 Every page receives Open Graph and Twitter metadata. Indexable pages also receive canonical links. When `url` is set, each build generates `sitemap.xml` and a `robots.txt` reference to it. The sitemap includes public recipe, category, type and tag pages and excludes pages marked `noindex`.
 
@@ -106,7 +106,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 | [test/](test/) | Automated tests. |
 | [design/](design/) | Design source files, outside the published site. |
 | `_site/` | Generated website. Ignored by Git; do not edit it directly. |
-| `.cache/recipe-photos/` | WebP copies of the recipe photos, made before every build and copied into `_site/assets/recipes/`. Ignored by Git. |
+| `.cache/recipe-photos/` | WebP copies and sharing JPEGs of the recipe photos, made before every build and copied into `_site/assets/recipes/` in place of the PNG originals. Ignored by Git. |
 | `.cache/scrollstopp/` | The stamped TikTok images and their WebP copies, made before every build and copied into `_site/assets/scrollstopp/`. Ignored by Git. |
 
 [eleventy.config.js](eleventy.config.js) defines collections, copied assets and the `src/` → `_site/` build. Templates set explicit permalinks, so the `pages/` folder does not appear in public URLs.
@@ -115,7 +115,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 
 1. Copy a similar recipe in `src/recept/` and give a new recipe the next unused numeric filename prefix, followed by a short slug.
 2. Edit its YAML front matter: title, publication date (`YYYY-MM-DD`), description, image paths, alt text, categories, tags, time label and ingredients. Set `time` to a number of minutes when applicable.
-3. Put its photos in `src/assets/recipes/`. Both `image` and `cardImage` are paths relative to `src/` and must point to existing files; they can use the same photo. PNG photos get the WebP copies the pages show, 600, 1200 and 1600 px wide ([tools/photos.mjs](tools/photos.mjs)); other formats are used as they are. The copies are made when the site is built, also while `npm start` is running and when a photo is replaced.
+3. Put its photos in `src/assets/recipes/`. Both `image` and `cardImage` are paths relative to `src/` and must point to existing files; they can use the same photo. PNG photos get the WebP copies the pages show, 600, 1200 and 1600 px wide, and a 1200 × 675 JPEG, cropped to 16:9 from the middle, for link previews and structured data ([tools/photos.mjs](tools/photos.mjs), [lib/share-photo.js](lib/share-photo.js)). Only the copies are published; the PNG originals stay out of `_site/`, though `npm start` still serves them. Other formats are published and used as they are, also when shared. The copies are made when the site is built, also while `npm start` is running and when a photo is replaced.
 4. Write the instructions as numbered Markdown steps. Optional `###` headings group steps; `##` headings introduce extra sections with bullet lists. A paragraph starting with bold text becomes a tip.
 5. Preview the page, regenerate Supabase data if needed, then run the build and tests.
 
@@ -246,6 +246,9 @@ Supabase Edge Functions provide:
 | `recipe-image` | Generates its recipe photo. |
 | `delete-account` | Deletes the signed-in visitor's account and associated data. |
 | `shopping-copy` | Stores and returns the snapshots behind shared shopping-list links. |
+| `clean-up` | Removes recipe photos that no generated recipe uses any more. Run every night by the database, not by visitors. |
+
+Nothing a visitor leaves without an account is kept for ever. A shared shopping list is deleted once no one has opened its link for 12 months. A generated recipe is deleted, with its photo, 30 days after it was made, unless someone has it in their recipe book or it has been added to the archive (`promoted_as`). Every night pg_cron runs `clean_up()` for the tables and then calls `clean-up` for the photos, which only the Storage API can remove ([the migration](supabase/migrations/20261130120000_retention.sql)). The privacy page states the same periods; change them in both places. To see how the last runs went, query `cron.job_run_details` in the SQL editor, and `net._http_response` for the function's answers.
 
 Provider credentials belong in Supabase secrets, not browser files. The publishable browser key is public; access is controlled by database policies and function checks. Database migrations, authentication redirects, Google sign-in, sign-in by text message and email delivery need separate backend setup, described below.
 
@@ -255,17 +258,18 @@ The project is already set up; these steps are for a new Supabase project. Run t
 
 1. Create a Supabase project (region Stockholm, `eu-north-1`) and note its reference, the `abcd…` in `https://abcd….supabase.co`.
 2. Run `npx supabase login`, then `npx supabase link --project-ref <reference>`.
-3. Run `npx supabase db push` to apply [supabase/migrations/](supabase/migrations/): the tables, database functions and photo bucket.
-4. Set the secrets: `npx supabase secrets set ANTHROPIC_API_KEY=… OPENAI_API_KEY=… RATE_LIMIT_SALT=$(openssl rand -hex 24) ALLOWED_ORIGINS=https://oftabraefter.se,http://localhost:8080`.
+3. Run `npx supabase db push` to apply [supabase/migrations/](supabase/migrations/): the tables, database functions, photo bucket and nightly clean-up.
+4. Make a clean-up secret with `openssl rand -hex 24`; it is used twice. Set the secrets: `npx supabase secrets set ANTHROPIC_API_KEY=… OPENAI_API_KEY=… RATE_LIMIT_SALT=$(openssl rand -hex 24) ALLOWED_ORIGINS=https://oftabraefter.se,http://localhost:8080 CLEANUP_SECRET=<the clean-up secret>`.
 5. Run `npx supabase functions deploy` to deploy all the functions. Add `--use-api` if it asks for Docker.
-6. Put the project URL and the publishable key (`sb_publishable_…`, under Project Settings → API keys) in [src/_data/ai.js](src/_data/ai.js). Never put a secret key there.
-7. Under Authentication → URL Configuration, set the Site URL to the site's address, and add `http://localhost:8080/**` and the public address followed by `/**` to the redirect list.
-8. Under Authentication → Sign In / Providers → Email, set the minimum password length to 8 and keep "Confirm email" on. The site checks for 8 characters; Supabase's default is 6.
-9. Paste the three mail templates from [supabase/templates/](supabase/templates/); [its README](supabase/templates/README.md) says which goes where.
-10. For Google sign-in, create a Web application OAuth client in Google Cloud Console, using the redirect address shown on Supabase's Google provider page, and enter its ID and secret on that page.
-11. For sign-in by text message, put an SMS-capable Swedish mobile number in a Twilio Messaging Service, and under Messaging → Settings → Geo permissions in Twilio allow Sweden only. In Supabase, under Authentication → Sign In / Providers → Phone, choose Twilio and enter the Account SID, the Auth Token and the Messaging Service SID (`MG…`); the SMS text can say `Din kod till Ofta bra efter: {{ .Code }}`. The site only accepts Swedish mobile numbers. Every code is a paid text that anyone can ask for, so set the SMS limit under Authentication → Rate Limits, turn off auto-recharge in Twilio and add a usage alert there.
-12. Before real visitors arrive, connect a mail service under Authentication → Emails → SMTP Settings. Supabase's built-in sender only delivers to the project's own team, a few mails an hour.
-13. Set monthly spending limits in the Anthropic Console and on OpenAI's platform. The daily caps limit the volume; the spending limits are the hard stop.
+6. In the SQL editor, give the nightly clean-up the project's address and the same secret: `select vault.create_secret('https://<reference>.supabase.co', 'project_url'); select vault.create_secret('<the clean-up secret>', 'cleanup_secret');`. Without them the photos stay; the tables are still cleaned.
+7. Put the project URL and the publishable key (`sb_publishable_…`, under Project Settings → API keys) in [src/_data/ai.js](src/_data/ai.js). Never put a secret key there.
+8. Under Authentication → URL Configuration, set the Site URL to the site's address, `https://oftabraefter.se`, and add `http://localhost:8080/**` and the public address followed by `/**` to the redirect list.
+9. Under Authentication → Sign In / Providers → Email, set the minimum password length to 8 and keep "Confirm email" on. The site checks for 8 characters; Supabase's default is 6.
+10. Paste the three mail templates from [supabase/templates/](supabase/templates/); [its README](supabase/templates/README.md) says which goes where.
+11. For Google sign-in, create a Web application OAuth client in Google Cloud Console, using the redirect address shown on Supabase's Google provider page, and enter its ID and secret on that page.
+12. For sign-in by text message, put an SMS-capable Swedish mobile number in a Twilio Messaging Service, and under Messaging → Settings → Geo permissions in Twilio allow Sweden only. In Supabase, under Authentication → Sign In / Providers → Phone, choose Twilio and enter the Account SID, the Auth Token and the Messaging Service SID (`MG…`); the SMS text can say `Din kod till Ofta bra efter: {{ .Code }}`. The site only accepts Swedish mobile numbers. Every code is a paid text that anyone can ask for, so set the SMS limit under Authentication → Rate Limits, turn off auto-recharge in Twilio and add a usage alert there.
+13. Before real visitors arrive, connect a mail service under Authentication → Emails → SMTP Settings. Supabase's built-in sender only delivers to the project's own team, a few mails an hour.
+14. Set monthly spending limits in the Anthropic Console and on OpenAI's platform. The daily caps limit the volume; the spending limits are the hard stop.
 
 Optional secrets change how the functions behave without a new deploy. They are explained where they are read, in `supabase/functions/_shared/`:
 
@@ -308,6 +312,8 @@ Build the site and upload **the contents of `_site/`** to the web root. For a ho
 | Node.js | `24` |
 | Build command | `npm run build` |
 | Publish directory | `_site` |
+
+The live site is on Netlify, at `https://oftabraefter.se`. Netlify redirects `www.oftabraefter.se` there, so the apex is the one host that serves pages. Keep it the same in three places: `url` in [src/_data/site.js](src/_data/site.js) (canonical links, `og:url`, the sitemap and sharing-image addresses), the `ALLOWED_ORIGINS` secret (the Edge Functions refuse other origins) and the Supabase Auth Site URL. Saved recipes, the pantry and the shopping list live in the browser per host, so a second host serving pages would also give visitors two sets of them.
 
 Preserve the generated directories and `.html` URLs. The frontend is static; it does not need an application server or a catch-all SPA rewrite. Backend changes require their own Supabase migration or function deployment and are not published by the Eleventy build.
 

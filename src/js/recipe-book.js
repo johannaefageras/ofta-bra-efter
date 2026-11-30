@@ -1,4 +1,4 @@
-// receptbok.html: the signed-in visitor's recipe book (HANDOFF.md, "Konton och receptbok"). A module,
+// receptbok.html: the signed-in visitor's recipe book (README.md, "Supabase and AI features"). A module,
 // after account.js, using its window.restfestAccount and the plain scripts' globals (archiveCard,
 // recipes, saved, mealTypes, showToast …).
 //

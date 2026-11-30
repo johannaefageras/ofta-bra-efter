@@ -1,4 +1,4 @@
-# Supabase CLI settings for Ofta bra efter's AI features. Setup and deploy steps: HANDOFF.md, "Kylfoto och nya recept".
+# Supabase CLI settings for Ofta bra efter's AI features. Setup and deploy steps: README.md, "Set up the backend".
 project_id = "restfest"
 
 # The functions are public: visitors call them without signing in, and the daily caps in
@@ -22,4 +22,8 @@ verify_jwt = false
 # Needs a sign-in, which the function checks itself (_shared/auth.ts), like generate-recipe does for
 # its optional one.
 [functions.delete-account]
+verify_jwt = false
+
+# Called by pg_cron, which sends CLEANUP_SECRET; the function checks it itself.
+[functions.clean-up]
 verify_jwt = false

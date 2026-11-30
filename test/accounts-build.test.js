@@ -354,17 +354,17 @@ test("with a publishable key every page gets the account button and the account 
 });
 
 // Here as it needs a build too, and builds that run at the same time would write the same copies.
-test("a build by itself brings the WebP copies of the recipe photos up to date", (t) => {
+test("a build by itself brings the copies of the recipe photos up to date, and leaves out the originals", (t) => {
   const site = build("");
   t.after(() => rmSync(site.out, { recursive: true, force: true }));
   const photos = join(root, "src/assets/recipes");
   const outdated = readdirSync(photos)
     .filter((name) => name.endsWith(".png"))
     .flatMap((name) =>
-      [600, 1200, 1600].map((width) => [
-        name,
-        name.replace(/\.png$/, `-${width}.webp`),
-      ]),
+      [
+        ...[600, 1200, 1600].map((width) => name.replace(/\.png$/, `-${width}.webp`)),
+        name.replace(/\.png$/, "-share.jpg"),
+      ].map((copy) => [name, copy]),
     )
     .filter(
       ([photo, copy]) =>
@@ -374,6 +374,40 @@ test("a build by itself brings the WebP copies of the recipe photos up to date",
     )
     .map(([, copy]) => copy);
   assert.deepEqual(outdated, []);
+  // The pages use the copies; the PNG originals, several MB each, stay out of _site/.
+  const published = readdirSync(join(site.out, "assets/recipes"));
+  assert.deepEqual(published.filter((name) => name.endsWith(".png")), []);
+});
+
+// Here as it needs a build too. Link previews and search engines get the 1200 × 675 JPEG copy of a
+// recipe photo (lib/share-photo.js), never an original, which can be several MB.
+test("no page's head points at an original recipe photo", (t) => {
+  const site = build("");
+  t.after(() => rmSync(site.out, { recursive: true, force: true }));
+  const pages = (dir) =>
+    readdirSync(join(site.out, dir), { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory()
+        ? entry.name === "assets" ? [] : pages(join(dir, entry.name))
+        : entry.name.endsWith(".html") ? [join(dir, entry.name)] : [],
+    );
+  const withOriginals = pages("").filter((page) =>
+    /assets\/recipes\/[^"'\s]+\.png/.test(site.read(page).split("</head>")[0]),
+  );
+  assert.deepEqual(withOriginals, []);
+
+  // A recipe without a card of its own shares its photo's copy, with its size, in both places.
+  const head = site.read("recept/29-shakshuka.html").split("</head>")[0];
+  const copy = /assets\/recipes\/29-shakshuka-share\.jpg/;
+  for (const tag of ["og:image", "twitter:image"])
+    assert.match(head.match(new RegExp(`"${tag}" content="([^"]+)"`))[1], copy, tag);
+  assert.ok(head.includes('<meta property="og:image:width" content="1200">'));
+  assert.ok(head.includes('<meta property="og:image:height" content="675">'));
+  assert.ok(head.includes('<meta property="og:image:type" content="image/jpeg">'));
+  const recipe = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, json]) => JSON.parse(json))
+    .find((data) => data["@type"] === "Recipe");
+  assert.match(recipe.image[0].url, copy);
+  assert.deepEqual([recipe.image[0].width, recipe.image[0].height], [1200, 675]);
 });
 
 // Here as it needs a build too. headingBreaks() in src/js/recipes.js marks where a loanword compound

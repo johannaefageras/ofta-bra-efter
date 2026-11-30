@@ -20,6 +20,7 @@ await db.exec(`
   create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now());
   grant usage on schema public, auth to anon, authenticated, service_role;
   -- Supabase's default privileges: new tables and functions in public are open to all three roles.
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -288,6 +289,59 @@ r = await db.query(`select (select count(*) from public.shopping_list_items wher
 check('deleting the account removes its shopping list and operation receipts', Number(r.rows[0].items) === 0 && Number(r.rows[0].operations) === 0, r.rows[0]);
 r = await db.query(`select (select count(*) from public.recipe_book_operations where user_id = '${A}') operations, (select count(*) from public.recipe_book_removed where user_id = '${A}') removed, (select count(*) from public.generated_recipe_save_queue where user_id = '${A}') queued`);
 check('account deletion clears book receipts, removals and pending auto-saves', Object.values(r.rows[0]).every(value => Number(value) === 0), r.rows[0]);
+
+// Retention (supabase/migrations/…_retention.sql): what clean_up() deletes and keeps, which photos
+// orphaned_recipe_images() hands the clean-up function, and that only the server can run them.
+const C = '33333333-3333-4333-8333-333333333333';
+const gen = n => `e0000000-0000-4000-8000-00000000000${n}`;
+const code = letter => letter.repeat(22);
+await db.exec(`
+  insert into auth.users values ('${C}', '{}');
+  insert into public.generated_recipes (id, recipe, created_at, image_path, promoted_as) values
+    ('${gen(1)}', '{"title": "Old"}', now() - interval '31 days', '${gen(1)}.jpg', null),
+    ('${gen(2)}', '{"title": "Old, saved"}', now() - interval '31 days', '${gen(2)}.jpg', null),
+    ('${gen(3)}', '{"title": "Old, waiting to be saved"}', now() - interval '31 days', null, null),
+    ('${gen(4)}', '{"title": "Old, in the archive"}', now() - interval '31 days', null, '400-arkiv'),
+    ('${gen(5)}', '{"title": "New"}', now() - interval '29 days', null, null);
+  insert into public.saved_generated_recipes (user_id, recipe_id) values ('${C}', '${gen(2)}');
+  insert into public.generated_recipe_save_queue (user_id, recipe_id) values ('${C}', '${gen(3)}');
+  insert into public.shopping_copies (code, snapshot, created_at, last_opened_at) values
+    ('${code('a')}', '{"t": "Never opened"}', now() - interval '13 months', null),
+    ('${code('b')}', '{"t": "Opened lately"}', now() - interval '13 months', now() - interval '2 months'),
+    ('${code('c')}', '{"t": "New"}', now() - interval '1 month', null);
+  insert into storage.objects (bucket_id, name, created_at) values
+    ('recipe-images', '${gen(1)}.jpg', now() - interval '31 days'),
+    ('recipe-images', '${gen(2)}.jpg', now() - interval '31 days'),
+    ('recipe-images', 'lost.jpg', now() - interval '2 days'),
+    ('recipe-images', 'uploading.jpg', now() - interval '2 hours'),
+    ('another-bucket', 'other.jpg', now() - interval '31 days');
+`);
+for (const role of ['anon', 'authenticated']) {
+  for (const sql of [`select public.open_shopping_copy('${code('c')}')`, 'select public.clean_up()',
+    'select public.orphaned_recipe_images()', 'select public.request_photo_clean_up()']) {
+    r = await as(role, role === 'authenticated' ? C : null, sql);
+    check(`${role} cannot run ${sql.match(/public\.(\w+)/)[1]}`, denied(r), r);
+  }
+}
+r = await as('service_role', null, `select public.open_shopping_copy('${code('c')}') as s`);
+const opened = (await db.query(`select last_opened_at from shopping_copies where code = '${code('c')}'`)).rows[0].last_opened_at;
+check('opening a shared list returns it and notes when', r?.[0]?.s?.t === 'New' && opened !== null, { r, opened });
+await as('service_role', null, `select public.open_shopping_copy('${code('c')}')`);
+r = (await db.query(`select last_opened_at from shopping_copies where code = '${code('c')}'`)).rows[0].last_opened_at;
+check('opening it again the same day writes nothing', r?.getTime() === opened?.getTime(), { r, opened });
+r = await as('service_role', null, `select public.open_shopping_copy('${code('z')}') as s`);
+check('an unknown code returns nothing', Array.isArray(r) && r[0].s === null, r);
+
+r = await as('service_role', null, 'select public.clean_up() as n');
+check('clean_up deletes one list and one recipe here', JSON.stringify(r?.[0]?.n) === '{"shopping_copies":1,"generated_recipes":1}', r);
+r = await db.query(`select code from shopping_copies where code in ('${code('a')}', '${code('b')}', '${code('c')}') order by code`);
+check('a list no one has opened for a year goes; one opened lately, or new, stays', JSON.stringify(r.rows.map(row => row.code[0])) === '["b","c"]', r.rows);
+r = await db.query(`select recipe ->> 'title' as title from generated_recipes where id::text like 'e0000000%' order by id`);
+check('an old unsaved recipe goes; saved, waiting, archived and new ones stay', JSON.stringify(r.rows.map(row => row.title)) === '["Old, saved","Old, waiting to be saved","Old, in the archive","New"]', r.rows);
+r = await as('service_role', null, 'select public.orphaned_recipe_images() as names');
+check('the photos to remove: the deleted recipe\'s and an older stray, oldest first', JSON.stringify(r?.[0]?.names) === `["${gen(1)}.jpg","lost.jpg"]`, r);
+r = await as('service_role', null, 'select public.orphaned_recipe_images(1) as names');
+check('orphaned_recipe_images keeps to its limit', JSON.stringify(r?.[0]?.names) === `["${gen(1)}.jpg"]`, r);
 
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);

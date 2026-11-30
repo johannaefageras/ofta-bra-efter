@@ -8,7 +8,7 @@
 //
 // Run it after changing src/_data/foods.json, the tags or categories in src/js/recipes.js, the recipes in
 // src/recept/ (their ingredient keys, and the examples below) or the photos in supabase/style/, then
-// deploy the functions again (HANDOFF.md).
+// deploy the functions again (README.md, "Keep generated backend data in sync").
 
 import fs from 'node:fs';
 import yaml from 'js-yaml';

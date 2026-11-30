@@ -63,7 +63,7 @@ export function recipeId(value: unknown): string {
 
 export function env(name: string, fallback?: string): string {
   const value = Deno.env.get(name) ?? fallback;
-  if (value == null || value === '') throw new Error(`The secret ${name} is not set. See HANDOFF.md, "Kylfoto och nya recept".`);
+  if (value == null || value === '') throw new Error(`The secret ${name} is not set. See README.md, "Set up the backend".`);
   return value;
 }
 

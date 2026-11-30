@@ -1,6 +1,6 @@
 # Mail texts
 
-The three mails Supabase Auth sends for the accounts, in Swedish (HANDOFF.md, "Konton och receptbok").
+The three mails Supabase Auth sends for the accounts, in Swedish ([README.md](../../README.md#set-up-the-backend), step 10).
 Supabase's own defaults are in English.
 
 They are pasted into the Supabase dashboard by hand: Authentication → Emails → Templates. Don't apply

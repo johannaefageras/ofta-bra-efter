@@ -17,8 +17,9 @@
 //   _data/             foods.json (the ingredient list, divided between two files: lib/foods.js), site.js (the site's address) and ai.js (the
 //                      Supabase project behind the fridge photo and the new recipes)
 //   css/, js/          stylesheets and browser scripts, copied as they are to css/ and js/
-//   assets/            fonts, icons and photos, copied as they are. The recipe photos also get WebP
-//                      copies, made by tools/photos.mjs in .cache/recipe-photos/ before every build
+//   assets/            fonts, icons and photos, copied as they are. The recipe photos get WebP copies
+//                      and a JPEG for sharing instead, made by tools/photos.mjs in .cache/recipe-photos/
+//                      before every build; their PNG originals stay out of _site/
 //
 // src/recept/recept.11tydata.js gives the recipes their layout (_includes/layouts/recipe.njk) and
 // address, and lib/recipes.js works out the rest.
@@ -40,6 +41,7 @@ import ai from './src/_data/ai.js';
 import {shoppingDepartmentNames} from './lib/shopping-departments.js';
 import {pageStructuredData} from './lib/metadata.js';
 import {makePhotos} from './tools/photos.mjs';
+import {sharePhoto} from './lib/share-photo.js';
 import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
@@ -48,7 +50,7 @@ import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices
 const recipes = api => api.getFilteredByGlob('src/recept/*.md')
   .sort((a, b) => parseInt(a.fileSlug, 10) - parseInt(b.fileSlug, 10));
 
-// Sign-in, the recipe book and the pages around them (HANDOFF.md, "Konton och receptbok").
+// Sign-in, the recipe book and the pages around them (README.md, "Supabase and AI features").
 const accountPages = ['logga-in', 'nytt-losenord', 'receptbok', 'profil', 'konto', 'integritet'];
 
 export default function (eleventyConfig) {
@@ -60,8 +62,10 @@ export default function (eleventyConfig) {
   // The template for a new pasta sort, not a sort of its own.
   eleventyConfig.ignores.add('src/pasta/_mall.md');
 
-  // Copied to _site/ as they are.
-  eleventyConfig.addPassthroughCopy('src/assets');
+  // Copied to _site/ as they are, except the recipe photos' PNG originals: the pages use their copies
+  // (tools/photos.mjs, below), and the originals are several MB each. A photo in another format has
+  // no copies and is published as it is. The local server serves src/ directly and still has them.
+  eleventyConfig.addPassthroughCopy('src/assets', {filter: path => !/^recipes\/[^/]+\.png$/.test(path)});
   eleventyConfig.addPassthroughCopy('src/css');
   eleventyConfig.addPassthroughCopy('src/js');
   // The quantity parser the build uses, for the new-recipe page (src/js/new-recipe.js), which marks
@@ -176,6 +180,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter('webpSrcset', (image, base = '') => isPhoto(image)
     ? photoWidths.map(width => `${base}${webp(image, width)} ${width}w`).join(', ')
     : '');
+  // The 1200 × 675 JPEG copy a recipe page shares when it has no card of its own (lib/share-photo.js),
+  // as {path, width, height, type, alt} like site.socialImage. `recipe.image | sharePhoto(recipe.alt)`.
+  eleventyConfig.addFilter('sharePhoto', sharePhoto);
 }
 
 export const config = {

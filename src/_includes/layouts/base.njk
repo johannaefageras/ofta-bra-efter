@@ -13,8 +13,9 @@
                            the foods the recipes use, in data/recipe-index.js
       noindex              true keeps search engines away, e.g. on nytt-recept.html
       recipe               set on recipe pages, with structured data and a photo fallback for sharing
+                           (the photo's 1200 × 675 JPEG copy, lib/share-photo.js)
     The address of the AI functions (_data/ai.js) goes in <meta name="restfest-ai"> once it's set.
-    Accounts (ai.accounts, HANDOFF.md "Konton och receptbok") add <meta name="restfest-account">, the
+    Accounts (ai.accounts, README.md "Supabase and AI features") add <meta name="restfest-account">, the
     account button and js/account.js. The pages are built signed out; a small script in the head adds
     the class signed-in to <html> before the first paint, and elements with the class when-signed-in
     or when-signed-out show in that state only (kitchen.css). -#}
@@ -23,7 +24,7 @@
 {%- set pageDescription = description or site.description -%}
 {%- set shareTitle = recipe.title or pageTitle -%}
 {%- set pageSocialImage = socialImages[page.url] -%}
-{%- set shareImage = socialImage or (site.socialImage if isHome else pageSocialImage) or ({path: recipe.image, alt: recipe.alt} if recipe else site.socialImage) -%}
+{%- set shareImage = socialImage or (site.socialImage if isHome else pageSocialImage) or ((recipe.image | sharePhoto(recipe.alt)) if recipe else site.socialImage) -%}
 {%- set shareImageAlt = shareImage.alt or shareTitle -%}
 {%- set shareImageUrl = site.absolute(shareImage.path) if shareImage.path else null -%}
 {%- set canonicalUrl = site.absolute(page.url) if not noindex else null -%}

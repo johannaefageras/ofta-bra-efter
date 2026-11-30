@@ -24,6 +24,14 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     capCalls++;
     return json(!capped);
   }
+  // Reading a copy goes through open_shopping_copy, which also notes the day it was opened, so that
+  // copies no one opens are deleted after a year (supabase/migrations/…_retention.sql).
+  if (url.pathname === '/rest/v1/rpc/open_shopping_copy') {
+    const { p_code: code } = await req.json();
+    assert.match(code, /^[A-Za-z0-9_-]{22}$/, 'every read must ask for exactly one random code');
+    reads.push(code);
+    return json(rows.has(code) ? rows.get(code) : null);
+  }
   assert.equal(url.pathname, '/rest/v1/shopping_copies');
   if (req.method === 'POST') {
     const row = await req.json();
@@ -32,12 +40,7 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     rows.set(row.code, row.snapshot);
     return new Response(null, { status: 201 });
   }
-  assert.equal(req.method, 'GET');
-  assert.equal(url.searchParams.get('select'), 'snapshot');
-  const code = url.searchParams.get('code')?.replace(/^eq\./, '') ?? '';
-  assert.match(code, /^[A-Za-z0-9_-]{22}$/, 'every read must select exactly one random code');
-  reads.push(code);
-  return json(rows.has(code) ? [{ snapshot: rows.get(code) }] : []);
+  throw new Error(`Unexpected ${req.method} ${url.pathname}: copies are only added, and read through open_shopping_copy`);
 };
 await import('../../supabase/functions/shopping-copy/index.ts');
 const copy = { v: 1, id: crypto.randomUUID(), t: '  Till helgen  ', i: [['2 l mjölk 🥛', 'Laktosfri', 'Hemligt recept']] };
@@ -53,6 +56,7 @@ Deno.test('public creation stores only validated display data and public reads r
   const result = await handler(new Request(`http://edge.test/shopping-copy?code=${code}`));
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), { ...copy, t: 'Till helgen', i: [['2 l mjölk 🥛', 'Laktosfri', '']] });
+  assert.equal(reads.at(-1), code, 'the read went through open_shopping_copy');
   const second = await post(copy);
   assert.notEqual((await second.json()).code, code, 'each copy gets a fresh random capability');
 });

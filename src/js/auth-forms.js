@@ -1,5 +1,5 @@
 // logga-in.html and nytt-losenord.html: signing in, creating an account, signing in with a code sent
-// by text, asking for and choosing a new password (HANDOFF.md, "Konton och receptbok"). A module,
+// by text, asking for and choosing a new password (README.md, "Supabase and AI features"). A module,
 // after account.js, which gives it the Supabase client (window.restfestAccount) and the plain
 // scripts' globals ($, assetUrl).
 //

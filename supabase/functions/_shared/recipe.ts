@@ -3,7 +3,7 @@
 import {data} from './data.ts';
 import {photoClosing, photoOpening} from './photo-prompt.ts';
 
-// What Claude answers with. The fields follow a recipe file's front matter (HANDOFF.md, "Recipes"),
+// What Claude answers with. The fields follow a recipe file's front matter (README.md, "Add or edit recipes"),
 // flattened so that the schema has no optional fields: an empty string or list means "none".
 export interface RecipeDraft {
   title: string;

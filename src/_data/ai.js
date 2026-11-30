@@ -1,5 +1,5 @@
 // The Supabase project behind the fridge photo, the new recipes and the accounts (supabase/,
-// HANDOFF.md, "Kylfoto och nya recept" and "Konton och receptbok"), e.g.
+// README.md, "Supabase and AI features" and "Set up the backend"), e.g.
 // 'https://abcdefghijklmnop.supabase.co'. While it's empty the site has no photo button, no
 // "Hitta på ett recept" and no accounts, and works as before.
 const supabaseUrl = process.env.RESTFEST_SUPABASE_URL ?? 'https://yatffwoobcsrxcxplecd.supabase.co';

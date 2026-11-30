@@ -1,5 +1,5 @@
 -- Accounts: a profile with preferences for each signed-in visitor, and their recipe book.
--- Sign-in itself is Supabase Auth (auth.users). HANDOFF.md, "Konton och receptbok".
+-- Sign-in itself is Supabase Auth (auth.users). README.md, "Supabase and AI features".
 --
 -- Unlike the tables in …_ai_recipes.sql, these three are read and written from the browser with the
 -- visitor's own sign-in (src/js/account.js), so each has row level security policies: a visitor

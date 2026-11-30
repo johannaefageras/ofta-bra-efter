@@ -1,6 +1,6 @@
 // A stand-in for the Supabase project, for trying the site's account features in a browser without
 // touching the real one: Auth, the three account tables, my_generated_recipes and the Edge Functions,
-// all in memory and nothing like complete: just what the site calls. HANDOFF.md, "Konton och receptbok".
+// all in memory and nothing like complete: just what the site calls. README.md, "Supabase and AI features".
 //
 //   node tools/standin/server.mjs [port]        (default 54399)
 //   RESTFEST_SUPABASE_URL=http://localhost:54399 RESTFEST_PUBLISHABLE_KEY=sb_publishable_test \
