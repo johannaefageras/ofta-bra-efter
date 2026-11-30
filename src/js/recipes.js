@@ -574,10 +574,13 @@ const foods = {
 };
 
 // From src/_data/foods.json, which is a whole grocery list (lib/foods.js). collectionFoods, in
-// data/recipe-index.js, are the foods the recipes use. The rest come in data/foods.js as moreFoods,
+// data/recipe-index.js, are the foods the recipes use, as {key: [name, group, …other words]} in the
+// order of foods.json (packFoods in lib/foods.js). The rest come in data/foods.js as moreFoods,
 // {group: {key: [name, …other words]}}, which only the pages that match typed or photographed foods
 // load: the home page and the new-recipe page. The build loads all of foods.json as collectionFoods.
-Object.assign(foods, collectionFoods);
+for (const [key, [name, group, ...aliases]] of Object.entries(collectionFoods)) {
+  foods[key] = { name, group, aliases };
+}
 if (typeof moreFoods !== "undefined") {
   for (const [group, entries] of Object.entries(moreFoods)) {
     for (const [key, [name, ...aliases]] of Object.entries(entries)) {

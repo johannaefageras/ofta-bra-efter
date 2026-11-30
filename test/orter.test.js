@@ -121,7 +121,7 @@ test('a herb has its neighbours A–Ö and the ground its card had before the sh
 test('the grounds are the same in the page, the dialog and the stylesheet', () => {
   const script = readFileSync(src('js/orter.js'), 'utf8');
   assert.match(script, /const grounds = \["pink", "lavender", "butter"\]/);
-  const css = readFileSync(src('css/kitchen.css'), 'utf8');
+  const css = readFileSync(src('css/lists.css'), 'utf8');
   assert.match(css, /\.ort-card:nth-child\(3n \+ 1\) \.ort-card-art \{\s*background: var\(--pink\)/);
   assert.match(css, /\.ort-card:nth-child\(3n \+ 2\) \.ort-card-art,/);
   assert.match(css, /\.ort-card:nth-child\(3n \+ 3\) \.ort-card-art,/);

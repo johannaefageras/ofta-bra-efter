@@ -240,7 +240,7 @@ test('long card grids ask to be paged, and the page is ready for it', () => {
   const base = read('_includes/layouts/base.njk');
   assert.match(base, /<head>\s*<script>document\.documentElement\.classList\.add\('paged-grids'\)/);
   assert.ok(base.indexOf('js/load-more.js') < base.indexOf('js/app.js'));
-  assert.match(read('css/kitchen.css'), /\.paged-grids \.recipe-grid\[data-load-more\]:not\(\[data-paging\]\) > :nth-child\(n \+ 13\)/);
+  assert.match(read('css/lists.css'), /\.paged-grids \.recipe-grid\[data-load-more\]:not\(\[data-paging\]\) > :nth-child\(n \+ 13\)/);
   assert.match(read('js/app.js'), /querySelectorAll\("\[data-load-more\]"\)\.forEach\(\(grid\) => pagedGrid\(grid\)\.update\(\)\)/);
   assert.match(read('pages/pastasorter.njk'), /id="pasta-grid" class="recipe-grid pasta-grid" data-load-more="sorter"/);
   assert.match(read('pages/orter.njk'), /id="ort-grid" class="recipe-grid pasta-grid ort-grid" data-load-more="örter"/);
@@ -276,13 +276,13 @@ test('if the pager never takes over, every card shows once the page has loaded',
 });
 
 test('the faded row counts only cards, not the spacers, when it decides how many copies fit', () => {
-  const css = readFileSync(new URL('../src/css/kitchen.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/css/lists.css', import.meta.url), 'utf8');
   const rules = [...css.matchAll(/\.archive-preview[^{]*> :nth-child\(([^)]*)\)/g)].map(match => match[1]);
   assert.deepEqual(rules, ['n + 4 of .archive-card', 'n + 3 of .archive-card', 'n + 2 of .archive-card', '4 of .archive-card']);
 });
 
 test('the recipe book flattens only its own grid, so its faded row keeps the gap above it', () => {
-  const css = readFileSync(new URL('../src/css/kitchen.css', import.meta.url), 'utf8');
+  const css = ['kitchen', 'lists', 'account'].map(name => readFileSync(new URL(`../src/css/${name}.css`, import.meta.url), 'utf8')).join('\n');
   assert.match(css, /\.book-page \[data-book-grid\] \{\s*margin-top: 0;\s*padding-top: 0;\s*border-top: 0;/);
   assert.doesNotMatch(css, /\.book-page \.recipe-grid \{/);
 });

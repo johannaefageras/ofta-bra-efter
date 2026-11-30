@@ -1,6 +1,6 @@
 // Offline account pages and visited public recipes. Private API responses stay in per-user browser
 // storage; this worker never caches authentication or API traffic.
-const cacheName = "ofta-bra-efter-account-v26";
+const cacheName = "ofta-bra-efter-account-v27";
 const base = self.registration.scope;
 const files = [
   "inkopslista.html",
@@ -12,9 +12,12 @@ const files = [
   "css/styles.css",
   "css/dark.css",
   "css/kitchen.css",
+  "css/lists.css",
+  "css/account.css",
   "css/shopping-share.css",
   "css/icons.css",
   "data/recipe-index.js",
+  "data/recipe-details.js",
   "data/foods.js",
   "data/shopping-departments.js",
   "js/shopping-departments.js",

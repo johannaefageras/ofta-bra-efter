@@ -8,9 +8,16 @@
       scripts              extra scripts from js/ after app.js, e.g. [kitchen.js] on the home page
       archivePicker        loads the shared archive dropdown script before app.js
       modules              extra scripts from js/ loaded as modules, after the others, e.g. [new-recipe.js]
+      stylesheets          the page family's sheets from css/ after kitchen.css, e.g. [lists.css]: home.css,
+                           lists.css, account.css and guides.css, always linked in that order (the top of
+                           css/kitchen.css says which pages use which). Layouts set it for their pages
       allFoods             true also loads data/foods.js, the whole food list, where typed or photographed
                            foods are matched: the home page and nytt-recept.html. Other pages get only
                            the foods the recipes use, in data/recipe-index.js
+      recipeDetails        true also loads data/recipe-details.js, the recipes' descriptions, photos, tags,
+                           times and ingredients, where recipes are listed, matched or searched: the home
+                           page, the archive, mer-an-mat.html and the recipe book. Other pages get each
+                           recipe's id, title and categories only, from data/recipe-index.js
       noindex              true keeps search engines away, e.g. on nytt-recept.html
       recipe               set on recipe pages, with structured data and a photo fallback for sharing
                            (the photo's 1200 × 675 JPEG copy, lib/share-photo.js)
@@ -154,6 +161,11 @@
   </script>
   <link rel="stylesheet" href="{{ base }}css/icons.css">
   <link rel="stylesheet" href="{{ base }}css/kitchen.css">
+  {%- for sheet in ['home.css', 'lists.css', 'account.css', 'guides.css'] %}
+  {%- if sheet in (stylesheets or []) %}
+  <link rel="stylesheet" href="{{ base }}css/{{ sheet }}">
+  {%- endif %}
+  {%- endfor %}
   <link rel="stylesheet" href="{{ base }}css/shopping-share.css">
   {%- if searchStructuredData %}
   <script type="application/ld+json">{{ searchStructuredData | safe }}</script>
@@ -253,6 +265,9 @@
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="{{ base }}data/recipe-index.js"></script>
+  {%- if recipeDetails %}
+  <script src="{{ base }}data/recipe-details.js"></script>
+  {%- endif %}
   {%- if allFoods %}
   {#- The whole food list, for pages that match typed or photographed foods (lib/foods.js). #}
   <script src="{{ base }}data/foods.js"></script>

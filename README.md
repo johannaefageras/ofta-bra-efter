@@ -39,8 +39,8 @@ The `20261118120000_shopping_copies.sql` migration and `shopping-copy` Edge Func
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Starts the local Eleventy server. |
-| `npm run build` | Deletes `_site/` and builds a fresh copy of the website there. |
+| `npm start` | Starts the local Eleventy server. Its scripts and stylesheets stay readable. |
+| `npm run build` | Deletes `_site/` and builds a fresh copy of the website there, with the scripts, stylesheets and data files in `js/`, `css/` and `data/` minified by esbuild ([tools/minify.mjs](tools/minify.mjs)). |
 | `npm test` | Runs the Node test suite, including builds with and without accounts. |
 | `npm run photos` | Makes WebP copies of the recipe photos in `.cache/recipe-photos/`, skipping photos that already have up-to-date copies. Every build does this first, also while `npm start` is running, so it is rarely needed by itself. |
 | `npm run supabase-data` | Regenerates the ingredient, taxonomy, example-recipe and style-reference data used by the Edge Functions. |
@@ -99,7 +99,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 | [src/_includes/](src/_includes/) | Shared layouts, recipe cards, account navigation and shopping-list markup. |
 | [src/_data/](src/_data/) | Site settings, Supabase settings and the food catalogue. |
 | [src/js/](src/js/) | Browser behaviour and the shared taxonomy in `recipes.js`. |
-| [src/css/](src/css/) | Fonts, design tokens, page styles, dark theme and UI icons. |
+| [src/css/](src/css/) | Fonts, design tokens, page styles, dark theme and UI icons. `kitchen.css` is on every page; `home.css`, `lists.css`, `account.css` and `guides.css` only on the pages that list them in `stylesheets` (the top of `kitchen.css` says which). |
 | [src/assets/](src/assets/) | Recipe photos, Scrollstopp's TikTok images, illustrations, icons, fonts and the sharing image. |
 | [lib/](lib/) | Build-time recipe validation and parsing, plus helpers shared with browser code. |
 | [supabase/](supabase/) | Database migrations, Edge Functions, photo references and auth-email templates. |
@@ -158,6 +158,8 @@ ingredients:
 **Keep existing recipe filenames unchanged.** Their IDs are used in public URLs, saved recipes and shopping lists.
 
 Ingredient keys come from [src/_data/foods.json](src/_data/foods.json), with browser aliases and additions in [src/js/recipes.js](src/js/recipes.js). That script also defines `mealTypes`, `recipeTagLabels` and diet rules. [lib/taxonomy.js](lib/taxonomy.js) loads the same definitions for the build and supplies type-page details.
+
+The browser gets the recipes in two files. `data/recipe-index.js`, on every page, has each recipe's id, title and categories and the foods the recipes use. `data/recipe-details.js` adds descriptions, photos, tags, times and ingredients on the pages that list, match or search recipes: those set `recipeDetails: true` (the home page, the archive, Mer än mat and the recipe book). A new page that does that needs the flag too; [test/page-weight.test.js](test/page-weight.test.js) checks it, keeps a recipe page under 250 KB of scripts and styles, and checks that every page links the stylesheets its classes need.
 
 `pantryKeys` identifies the main ingredients used for fridge matching. Ingredient entries can have a `key`, `basic: true` for assumed pantry staples, `tool: true` for equipment whose amount should not scale, or `note: true` for a note line. Ingredients can be a plain list or titled groups. Yield information belongs in `facts`, which also supplies the recipe page's information boxes.
 

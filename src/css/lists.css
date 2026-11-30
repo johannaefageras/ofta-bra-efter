@@ -1,0 +1,1490 @@
+/* Recipe cards, card grids and the pages built from them, after kitchen.css: see the top of that file. */
+
+/* The archive's card in short: the photo with its time, and the title. The title is 18px, too small
+   for Fala, so it is Spot Grotesk Bold, as headings below Fala's 22px are and as the week's cards
+   (.match-item) are on phones: three lines at most. */
+.recipe-carousel-card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.recipe-carousel-card:hover {
+  border-color: var(--ink);
+}
+.recipe-carousel-card:hover .recipe-carousel-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recipe-carousel-card:focus-visible {
+  outline-offset: -3px;
+}
+.recipe-carousel-art {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--well);
+}
+.recipe-carousel-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.recipe-carousel-title {
+  display: block;
+  padding: 12px 14px 14px;
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.featured-time,
+.archive-time,
+.recipe-carousel-time {
+  position: absolute;
+  bottom: 11px;
+  right: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-family: var(--font-label);
+  font-size: var(--text-tag);
+  font-weight: var(--font-weight-medium);
+}
+
+.featured-art .favorite,
+.archive-card-art .favorite {
+  right: 12px;
+  top: 11px;
+  width: 40px;
+  height: 40px;
+  border-color: var(--ink);
+}
+
+.featured-art .favorite[aria-pressed="true"],
+.archive-card-art .favorite[aria-pressed="true"] {
+  background: var(--pink);
+}
+
+.favorite .fa-heart {
+  font-size: 22px;
+}
+
+.archive-page .archive-workspace {
+  display: block;
+}
+.archive-search {
+  max-width: 650px;
+}
+
+.greeting-intro a,
+.archive-elsewhere a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.archive-elsewhere {
+  margin-top: 4px;
+}
+
+/* "Visar 120 recept" on the left, "Sortera" on the right, on the line above the cards.
+   The row takes over the count's own margin. */
+.archive-results-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 4px 0 9px;
+}
+
+.archive-results-row .archive-results {
+  margin: 0;
+}
+
+.archive-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  font-size: var(--text-small);
+}
+
+/* Below 700px the menu's border would nearly touch the Filter button above it. */
+@media (max-width: 699px) {
+  .archive-results-row {
+    margin-top: 10px;
+  }
+}
+
+/* Tighten the results row on phones so "Bäst matchning" fits beside the count. */
+@media (max-width: 519px) {
+  .archive-results-row {
+    column-gap: 10px;
+  }
+}
+
+/* The category, type and tag pages: kategori/, typ/ and tagg/ (src/_includes/layouts/listing.njk). */
+.listing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 28px;
+}
+
+/* The same idea as the archive filters: on a phone the 17 categories are one row you open. */
+.listing-links-panel > summary {
+  list-style: none;
+}
+.listing-links-panel > summary::-webkit-details-marker {
+  display: none;
+}
+.listing-links-current {
+  color: var(--muted);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 699px) {
+  .listing-links-panel {
+    margin-bottom: 22px;
+  }
+  .listing-links-panel > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 0;
+    padding: 8px 12px;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-button);
+    background: var(--surface);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+  }
+
+  .listing-links-panel > summary .fa-chevron-down {
+    margin-inline-start: auto;
+  }
+  .listing-links-panel:not([open]) > .listing-links {
+    display: none;
+  }
+  .listing-links-panel[open] > .listing-links {
+    display: flex;
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+  .listing-links {
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 700px) {
+  /* The summary is gone here, so the closed <details> must still show its links. Browsers hide a
+     closed body through ::details-content (content-visibility: hidden), which a display rule on the
+     child cannot override. Keep this rule on its own: a browser that doesn't know the pseudo-element
+     drops the whole rule. */
+  .listing-links-panel > summary {
+    display: none;
+  }
+  .listing-links-panel::details-content {
+    content-visibility: visible;
+  }
+  .listing-links-panel:not([open]) > .listing-links {
+    display: flex;
+  }
+}
+
+.listing-links .food-filter[aria-current="page"] {
+  background: var(--green);
+  border-color: var(--ink);
+}
+
+/* mer-an-mat.html */
+.more-section {
+  padding-bottom: 40px;
+}
+
+.more-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+}
+
+/* The heading links to the type page, e.g. typ/hemmaspa.html. The label and arrow share one span so the
+   arrow stays after the last word when the label wraps. */
+.more-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.more-heading a:hover {
+  text-decoration-line: underline;
+}
+/* Inline, not inline-block like other icons, so the &nbsp; before it keeps it on the last word's line. */
+.more-heading-arrow {
+  display: inline;
+  font-size: 0.7em;
+  vertical-align: 0.1em;
+}
+.more-heading img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.more-intro {
+  margin: 6px 0 4px;
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+.archive-controls {
+  display: grid;
+  gap: 15px;
+}
+
+.archive-category,
+.archive-filters {
+  display: grid;
+  gap: 9px;
+}
+
+.archive-filters {
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+
+/* On a phone the category, diet and quick filters sit behind one control so the
+   recipes start on the first screen. The count is how many of those are on. */
+.archive-filter-panel > summary {
+  list-style: none;
+}
+.archive-filter-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.archive-filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: var(--green);
+  font: var(--font-weight-medium) var(--text-tag)/1 var(--font-label);
+  font-feature-settings: var(--spot-features);
+}
+
+@media (max-width: 699px) {
+  .archive-filter-panel > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-button);
+    background: var(--surface);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+  }
+
+  .archive-filter-panel > summary .fa-chevron-down {
+    margin-inline-start: auto;
+  }
+  /* Author display beats the browser's closed-<details> rule, so hide the body explicitly. */
+  .archive-filter-panel:not([open]) > .archive-filter-panel-body {
+    display: none;
+  }
+  .archive-filter-panel[open] > .archive-filter-panel-body {
+    display: grid;
+    gap: 12px;
+    padding-top: 12px;
+  }
+  .archive-filters {
+    margin: 0;
+  }
+  .archive-page .archive-category .meal-picker {
+    width: 100%;
+  }
+}
+
+@media (min-width: 700px) {
+  /* No summary here, so the filters show with the <details> closed. Browsers hide a closed body
+     through ::details-content (content-visibility: hidden), which a display rule on the child cannot
+     override, so the pseudo-element itself is made visible. Search, category and the other filters stack. */
+  .archive-filter-panel > summary {
+    display: none;
+  }
+  .archive-filter-panel::details-content {
+    content-visibility: visible;
+  }
+}
+
+@media (min-width: 900px) {
+  /* The category sits to the right of the search, and the other filters span the full row below.
+     The panel's wrappers step aside (display: contents) so the category and the other filters become
+     items of this grid. A browser that keeps the ::details-content box gets it across both columns,
+     which is the stacked layout above. */
+  .archive-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    align-items: end;
+    row-gap: 0;
+  }
+  .archive-recipes .archive-search {
+    max-width: none;
+  }
+
+  .archive-filter-panel,
+  .archive-filter-panel::details-content,
+  .archive-filter-panel-body {
+    display: contents;
+  }
+  .archive-filter-panel::details-content {
+    grid-column: 1 / -1;
+  }
+  .archive-filters {
+    grid-column: 1 / -1;
+  }
+  .archive-category .meal-picker > summary {
+    min-height: 46px;
+  }
+}
+
+.meal-picker {
+  position: relative;
+  width: min(100%, 320px);
+}
+
+.meal-picker > summary,
+.meal-picker-options > button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 7px 12px;
+  color: var(--ink);
+  text-align: left;
+  font-size: var(--text-small);
+}
+
+.meal-picker > summary {
+  list-style: none;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+}
+
+.meal-picker > summary::-webkit-details-marker {
+  display: none;
+}
+.meal-picker > summary:hover,
+.meal-picker[open] > summary {
+  border-color: var(--ink);
+}
+.meal-picker > summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.meal-picker > summary > .fa-chevron-down {
+  justify-self: center;
+  font-size: 14px;
+}
+
+.meal-picker-options {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 5px) 0 auto;
+  max-height: min(360px, 48dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.meal-picker-options > button {
+  width: 100%;
+  background: var(--surface);
+}
+
+.meal-picker-options > button:not([hidden]) ~ button {
+  border-top: 1px solid var(--rule);
+}
+.meal-picker-options > button:hover {
+  background: var(--well);
+}
+.meal-picker-options > button[aria-pressed="true"] {
+  background: var(--green-pale);
+  font-weight: var(--font-weight-medium);
+}
+.meal-picker-options > button:focus-visible {
+  outline-offset: -3px;
+}
+.meal-picker-options > button[aria-pressed="false"] > img:last-child {
+  visibility: hidden;
+}
+
+/* The menus beside the archive counts open along the trigger's right edge. */
+.archive-sort > .meal-picker {
+  width: max-content;
+  white-space: nowrap;
+}
+.archive-sort > .meal-picker > summary {
+  min-height: 40px;
+  padding-block: 6px;
+}
+.archive-sort .meal-picker-options {
+  inset-inline-start: auto;
+  width: max-content;
+  min-width: 100%;
+}
+.archive-sort .meal-picker img:first-child {
+  object-fit: contain;
+}
+@media (max-width: 519px) {
+  #archive-sort > summary {
+    grid-template-columns: 22px minmax(0, 1fr) 12px;
+    gap: 3px;
+    padding-inline: 7px;
+    font-size: var(--text-ui);
+  }
+  #archive-sort > summary > img {
+    width: 22px;
+    height: 22px;
+  }
+  #archive-sort > summary > .fa-chevron-down {
+    font-size: 12px;
+  }
+}
+@media (max-width: 699px) {
+  .archive-quick-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .archive-quick-filters .food-filter {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 4px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  .archive-recipes .archive-quick-filters .food-filter {
+    font-size: 13px;
+  }
+}
+@media (min-width: 700px) and (max-width: 849px) {
+  .pasta-list .archive-quick-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1199px) {
+  #archive-filter-panel .archive-quick-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 519px) {
+  #archive-filter-panel .archive-quick-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #archive-filter-panel .archive-quick-filters > .food-filter {
+    flex-direction: row;
+    min-height: 44px;
+  }
+}
+#saved-filter[aria-pressed="true"] {
+  background: var(--pink);
+}
+#quick-filter[aria-pressed="true"] {
+  background: var(--lavender);
+}
+#budget-filter[aria-pressed="true"],
+.food-filter[data-difficulty-filter="Medelsvårt"][aria-pressed="true"] {
+  background: var(--yellow);
+}
+.food-filter[data-difficulty-filter="Avancerat"][aria-pressed="true"] {
+  background: #f59a2e;
+}
+.food-filter[data-difficulty-filter="Mästerkock"][aria-pressed="true"] {
+  background: var(--red);
+  color: #fff;
+}
+
+.archive-advanced-filters {
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+.archive-advanced-filters > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+}
+.archive-advanced-filters:hover,
+.archive-advanced-filters[open] {
+  border-color: var(--ink);
+}
+.archive-advanced-filters > summary > .fa-chevron-down {
+  margin-inline-start: auto;
+}
+.archive-advanced-filters:not([open]) > .archive-advanced-filter-groups {
+  display: none;
+}
+.archive-advanced-filter-groups {
+  display: grid;
+  gap: 18px;
+  padding: 14px 12px 16px;
+  border-top: 1px solid var(--rule);
+}
+.archive-advanced-filter-groups .filter-label {
+  margin-bottom: 8px;
+}
+.archive-diet-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.archive-diet-filters .food-filter {
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 82px;
+  padding: 8px 3px;
+  font-size: clamp(12px, 3.5vw, 14px);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 699px) {
+  .archive-advanced-filter-groups .food-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .archive-advanced-filter-groups .food-filters .food-filter {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 7px;
+    font-size: clamp(13px, 3.5vw, 15px);
+    text-align: start;
+  }
+  .archive-advanced-filter-groups .food-filters img {
+    flex: none;
+  }
+}
+@media (max-width: 360px) {
+  .archive-advanced-filter-groups {
+    padding-inline: 8px;
+  }
+  .archive-diet-filters {
+    gap: 6px;
+  }
+  .archive-diet-filters .food-filter {
+    padding-inline: 1px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1049px) {
+  .archive-diet-filters .food-filter {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 58px;
+    padding: 5px 10px;
+  }
+}
+@media (min-width: 900px) {
+  .archive-advanced-filter-groups {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px;
+  }
+  .archive-diet-group {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1050px) {
+  .archive-diet-filters {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+
+.filter-label {
+  font: var(--font-weight-medium) var(--text-label)/1.3 var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  font-feature-settings: var(--caps-features);
+}
+/* Long card grids (data-load-more, js/load-more.js): cards past the current depth are left out. Until the
+   script takes over, CSS shows the first 12 (loadMorePageSize), so the page doesn't jump as it loads. */
+.recipe-grid > [data-paged-out] {
+  display: none !important;
+}
+.paged-grids .recipe-grid[data-load-more]:not([data-paging]) > :nth-child(n + 13) {
+  display: none;
+}
+/* The faded row holds up to four copies, for the four-across pasta grid; three-across grids show three.
+   Counted among the cards only: the hidden spacers that line the copies up with their cards don't count. */
+.archive-preview > :nth-child(n + 4 of .archive-card) {
+  display: none;
+}
+@media (min-width: 421px) and (max-width: 899px) {
+  .archive-preview > :nth-child(n + 3 of .archive-card) {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .archive-preview > :nth-child(n + 2 of .archive-card) {
+    display: none;
+  }
+}
+
+.archive-card {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.archive-card:hover {
+  border-color: var(--ink);
+}
+
+.archive-card-art {
+  display: grid;
+  place-items: center;
+  min-height: 132px;
+  position: relative;
+  background: var(--butter);
+  border-bottom: 1px solid var(--line);
+}
+.archive-card:nth-child(4n + 3) .archive-card-art {
+  background: var(--pink);
+}
+.archive-card:nth-child(4n + 4) .archive-card-art {
+  background: var(--lavender);
+}
+.archive-card-art > img {
+  object-fit: contain;
+  transform: rotate(-6deg);
+}
+
+.archive-card-body {
+  flex: 1;
+  padding: 14px 15px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.archive-card-body h3 {
+  font-size: 22px;
+  line-height: var(--leading-display-sm);
+}
+.archive-card-body > .archive-meal-type {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 5px;
+  font: var(--font-weight-body) var(--text-meta) var(--font-label);
+  font-feature-settings: var(--spot-features);
+}
+.archive-card-body > p {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 7px 0 10px;
+}
+.archive-match {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: var(--font-weight-medium) var(--text-tag)/1.4 var(--font-label);
+  font-feature-settings: var(--spot-features);
+}
+.archive-card-body .ingredient-chips {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 699px) {
+  .archive-card-art {
+    min-height: 109px;
+  }
+  .archive-card-art > img {
+    width: 59px;
+    height: 59px;
+  }
+  .archive-card-art .favorite {
+    width: 33px;
+    height: 33px;
+    right: 7px;
+    top: 7px;
+  }
+  .archive-card-art .favorite .fa-heart {
+    font-size: 19px;
+  }
+  .archive-time {
+    bottom: 6px;
+    right: 6px;
+  }
+  .archive-card-body {
+    padding: 11px 10px 8px;
+  }
+}
+
+.archive-tag-filter > label {
+  display: block;
+}
+.archive-tag-filter > p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.tag-picker {
+  position: relative;
+}
+
+.tag-picker-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 46px;
+  padding: 5px 9px;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  cursor: text;
+}
+
+.tag-picker-field > img {
+  flex: none;
+  margin-inline: 2px 3px;
+  pointer-events: none;
+}
+
+.tag-picker-field > input {
+  flex: 1 1 174px;
+  min-width: 0;
+  padding: 5px 2px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: var(--text-base);
+}
+
+.tag-picker-field > input::placeholder {
+  color: var(--muted);
+}
+
+.tag-picker-pill {
+  max-width: 100%;
+  min-height: 36px;
+  border-color: var(--ink);
+  background: var(--lavender);
+  text-align: left;
+}
+
+.tag-picker-pill:hover {
+  background: var(--lavender-light);
+}
+.tag-picker-pill > .fa-xmark {
+  font-size: 12px;
+}
+
+.tag-picker-suggestions,
+.tag-picker-empty {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 5px) 0 auto;
+  margin: 0;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  box-shadow: 0 4px 12px var(--shadow);
+  font-size: var(--text-small);
+}
+
+.tag-picker-suggestions {
+  max-height: min(225px, 38vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  list-style: none;
+}
+
+.tag-picker-suggestions > li {
+  padding: 8px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tag-picker-suggestions > li:hover,
+.tag-picker-suggestions > li[aria-selected="true"] {
+  background: var(--lavender-pale);
+}
+.tag-picker-empty {
+  padding: 9px 12px;
+  color: var(--muted);
+}
+.tag-picker-empty:empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Recipe collection */
+.archive-card-art {
+  aspect-ratio: 16 / 9;
+}
+
+.archive-card-art.has-photo > img,
+.featured-art.has-photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+
+.archive-card-body > .archive-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+/* So do the herb shelf and the dog bowl, a little. */
+.recipe-facts dt > img[src$="/windowsill-herbs.svg"],
+.recipe-facts dt > img[src$="/dog-food.svg"] {
+  width: 56px;
+}
+
+@media (max-width: 699px) {
+  .recipe-facts dt > img[src$="/windowsill-herbs.svg"],
+  .recipe-facts dt > img[src$="/dog-food.svg"] {
+    width: 46px;
+  }
+}
+/* The underline of a hovered or current link belongs to the word, not to the chevron beside it. */
+.nav-menu > summary.nav-link:is(:hover, .is-current) {
+  text-decoration-line: none;
+}
+.nav-menu > summary.is-current > span {
+  text-decoration: underline var(--yellow) 3px;
+  text-underline-offset: 6px;
+}
+
+/* Pasta sorts: pastasorter.html (pages/pastasorter.njk) lists them as cards (pasta-card.njk), and a
+   card opens its sort in a dialog (src/js/pasta.js) that shows the sort's page, pasta/<slug>.html
+   (layouts/pasta.njk). The list is built from the archive's parts (.archive-controls, .meal-picker,
+   .archive-quick-filters, .archive-results-row, .recipe-grid, .archive-card), and the sort from the
+   recipe's (.dialog-top, .dialog-main, .dialog-kicker, .recipe-facts, .recipe-tags, .recipe-tip). */
+
+.pasta-index .greeting-aside {
+  align-self: center;
+  margin-top: 0;
+}
+
+.pasta-index .greeting-aside > img {
+  width: auto;
+  height: clamp(120px, 13vw, 160px);
+}
+
+/* Two menus beside the search, Form and Deg, where the archive has one; the sauces are the row of
+   buttons below them. */
+@media (min-width: 900px) {
+  .archive-controls.pasta-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px) minmax(0, 260px);
+  }
+}
+
+/* The count, "Rensa filtren" beside it when something is chosen, and the region menu on the right. */
+.pasta-list .archive-results-row {
+  justify-content: flex-start;
+}
+.pasta-reset {
+  min-height: 0;
+  padding-block: 4px;
+  font-size: var(--text-ui);
+}
+
+/* Four cards across on wide screens: they hold less than a recipe card. */
+.archive-page .recipe-grid.pasta-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 56px;
+}
+@media (max-width: 1099px) {
+  .archive-page .recipe-grid.pasta-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899px) {
+  .archive-page .recipe-grid.pasta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .archive-page .recipe-grid.pasta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* With more sorts to load (load-more.js), the faded row sits right under the cards and the space
+   goes under the button instead. Four across, the faded row shows four. */
+.archive-page .recipe-grid.pasta-grid:has(+ .archive-more:not([hidden])) {
+  padding-bottom: 0;
+}
+.recipe-grid.pasta-grid + .archive-more {
+  margin-bottom: 44px;
+}
+.archive-page .archive-preview.pasta-grid {
+  padding-bottom: 0;
+}
+@media (min-width: 1100px) {
+  .archive-preview.pasta-grid > :nth-child(4 of .archive-card) {
+    display: flex;
+  }
+}
+
+/* The drawings are yellow, so their grounds are pink, lavender and sage, not the archive's butter. */
+.pasta-card:nth-child(3n + 1) .pasta-card-art {
+  background: var(--pink);
+}
+.pasta-card:nth-child(3n + 2) .pasta-card-art {
+  background: var(--lavender);
+}
+.pasta-card:nth-child(3n + 3) .pasta-card-art {
+  background: var(--sage);
+}
+/* Placed, not in the flow, like the guide cards' drawings, so every card's ground keeps the archive's
+   16:9 whatever the drawing's proportions. The cakes' cards on tartor.html place theirs the same way. */
+.pasta-card-art > img,
+.cake-card-art > img {
+  position: absolute;
+  inset: 11% 12%;
+  width: 76%;
+  height: 78%;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+.pasta-card:nth-child(even) .pasta-card-art > img,
+.cake-card:nth-child(even) .cake-card-art > img {
+  transform: rotate(5deg);
+}
+.pasta-card:hover .pasta-card-art > img,
+.cake-card:hover .cake-card-art > img {
+  transform: rotate(0deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pasta-card-art > img,
+  .cake-card-art > img {
+    transition: none;
+  }
+}
+.pasta-card .archive-meal-type img {
+  object-fit: contain;
+}
+
+/* The dialog: a bar that stays at the top while the sort scrolls, with the arrows to the sorts before
+   and after, the link to the sort's own page and the close button. */
+.pasta-dialog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--line);
+}
+.pasta-dialog-bar .dialog-close {
+  position: static;
+}
+.pasta-dialog-step {
+  min-width: 38px;
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+.pasta-dialog-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pasta-dialog-page {
+  min-height: 38px;
+  margin-inline-start: auto;
+  padding-block: 0;
+  font-size: var(--text-ui);
+}
+/* A sort, on its own page (framed like a recipe's page) and in the dialog. It opens with its cover, a
+   wide pattern of the pasta across the whole width, on its card's ground (data-ground, from
+   pastaGround in lib/pasta.js), cut to a band like a recipe's photo (.dialog-top.has-photo). */
+.recipe-page .pasta-view {
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dialog-top.pasta-view-art {
+  display: block;
+  height: auto;
+  background: var(--pink);
+}
+.pasta-view-art[data-ground="lavender"] {
+  background: var(--lavender);
+}
+.pasta-view-art[data-ground="sage"] {
+  background: var(--sage);
+}
+.dialog-top.pasta-view-art > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1672 / 941;
+  max-height: 280px;
+  object-fit: cover;
+  transform: none;
+}
+.pasta-view .recipe-heading {
+  margin: 13px 0 14px;
+  font-size: clamp(30px, 3.6vw, 40px);
+  line-height: var(--leading-display-lg);
+  letter-spacing: var(--track-display-lg);
+}
+.pasta-alias {
+  margin: -6px 0 14px;
+  font: var(--font-weight-body) var(--text-meta) / 1.4 var(--font-label);
+  font-feature-settings: var(--spot-features);
+  color: var(--muted);
+}
+.pasta-field {
+  margin-top: 24px;
+}
+/* The field names, as eyebrows. .dialog-main h2 would make them recipe titles. */
+.pasta-view .pasta-field > h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--track-label);
+  line-height: 1.3;
+  text-transform: uppercase;
+  font-feature-settings: var(--caps-features);
+  color: var(--muted);
+}
+.pasta-field p,
+.pasta-more p {
+  max-width: 680px;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.pasta-more p {
+  margin-top: 12px;
+}
+.pasta-field .recipe-tags {
+  margin-top: 10px;
+}
+
+/* Rädda en rest is what the site is for, so it gets a ground of its own. */
+.pasta-view .recipe-tip {
+  margin-top: 26px;
+}
+.pasta-field.pasta-rest {
+  padding: 14px 16px 15px;
+  background: var(--green-pale);
+  border-radius: var(--radius-card);
+}
+
+.pasta-homemade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+.pasta-homemade img {
+  flex-shrink: 0;
+}
+
+/* Under a sort's own page: the sorts before and after with the same form. */
+.pasta-neighbours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 14px;
+}
+.pasta-neighbours .pasta-next {
+  margin-inline-start: auto;
+}
+
+
+/* Herbs: orter.html (pages/orter.njk) lists them as cards (ort-card.njk), and a card opens its herb
+   in a dialog (src/js/orter.js) that shows the herb's page, orter/<slug>.html (layouts/ort.njk). Both
+   are built like the pasta sorts' above and share their rules (.pasta-index, .pasta-list, .pasta-grid,
+   .pasta-dialog-bar, .pasta-facts, .pasta-field, .pasta-swaps); these are what differ. */
+
+/* Three bouquets beside the greeting, fanned out from one point like a bunch held in a hand, about
+   as tall as the pasta bouquet on pastasorter.html. */
+.ort-index .greeting-aside.ort-bouquets {
+  position: relative;
+  width: clamp(118px, 12.5vw, 150px);
+  height: clamp(120px, 13vw, 160px);
+  margin-right: 16px;
+  padding: 0;
+}
+.ort-bouquets > img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 58%;
+  height: auto;
+  transform-origin: 50% 100%;
+}
+.ort-bouquets > img:nth-child(1) {
+  transform: translateX(-50%) rotate(-20deg);
+}
+.ort-bouquets > img:nth-child(2) {
+  z-index: 1;
+  transform: translateX(-50%);
+}
+.ort-bouquets > img:nth-child(3) {
+  transform: translateX(-50%) rotate(20deg);
+}
+
+/* Two menus beside the search, Smak and Typ, like Form and Deg on pastasorter.html. Typ's options
+   are longer ("Hård, i från början"), so its menu takes the wider column. */
+@media (min-width: 900px) {
+  .ort-list .archive-controls.pasta-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 230px) minmax(0, 290px);
+  }
+}
+
+/* The drawings are green, so the cards take pink, lavender and butter in turn, not the archive's
+   grounds, and the cover in the dialog takes its card's (orter.js; on a herb's own page, herbGround in
+   lib/orter.js). The bouquets stand upright, so the ground is 4:3 like the cakes', and the drawing
+   ends above the corner box saying when the herb goes in. */
+.archive-card-art.ort-card-art {
+  aspect-ratio: 4 / 3;
+}
+.ort-card:nth-child(3n + 1) .ort-card-art {
+  background: var(--pink);
+}
+.ort-card:nth-child(3n + 2) .ort-card-art,
+.dialog-top.ort-view-art[data-ground="lavender"] {
+  background: var(--lavender);
+}
+.ort-card:nth-child(3n + 3) .ort-card-art,
+.dialog-top.ort-view-art[data-ground="butter"] {
+  background: var(--butter);
+}
+.ort-card-art > img {
+  position: absolute;
+  inset: 7% 12% 17%;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  transform: rotate(-4deg);
+  transition: transform 0.2s ease;
+}
+.ort-card:nth-child(even) .ort-card-art > img {
+  transform: rotate(4deg);
+}
+.ort-card:hover .ort-card-art > img {
+  transform: rotate(0deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ort-card-art > img {
+    transition: none;
+  }
+}
+.ort-card .archive-meal-type img {
+  object-fit: contain;
+}
+
+/* A herb, on its own page and in the dialog: the cover of scattered leaves on its card's ground, cut
+   to a band like a pasta sort's. */
+.recipe-page .ort-view {
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dialog-top.ort-view-art {
+  display: block;
+  height: auto;
+  background: var(--pink);
+}
+.dialog-top.ort-view-art > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1536 / 864;
+  max-height: 280px;
+  object-fit: cover;
+  transform: none;
+}
+.ort-view .recipe-heading {
+  margin: 13px 0 14px;
+  font-size: clamp(30px, 3.6vw, 40px);
+  line-height: var(--leading-display-lg);
+  letter-spacing: var(--track-display-lg);
+}
+.ort-view .pasta-field > h2,
+.ort-recipes > h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--track-label);
+  line-height: 1.3;
+  text-transform: uppercase;
+  font-feature-settings: var(--caps-features);
+  color: var(--muted);
+}
+.ort-view .recipe-tip {
+  margin-top: 26px;
+}
+/* The Latin name beside the badge, in italics as botanical names are written. */
+.ort-latin {
+  font-style: italic;
+}
+/* Under "Håll den fräsch": how to keep it longer (`frysa`), with the same icon as the box above. */
+.pasta-field .ort-keep {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ort-keep img {
+  flex-shrink: 0;
+  margin-top: 1px;
+  object-fit: contain;
+}
+
+/* "Använd upp den": the recipes the herb names, last on its page, as the home page's short recipe
+   cards (.recipe-carousel-card), three across where they fit and two on a phone. */
+.ort-recipes {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.ort-recipes > h2 {
+  margin-bottom: 12px;
+}
+.ort-recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 40%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ort-recipe-grid .recipe-carousel-title {
+  font-size: 16px;
+}
+/* On a phone two cards across leave no room for a long time ("1 tim 40 min–2 tim 10 min"), so each
+   card is a row: the photo on the left, the title beside it and the time under the title. The photo's
+   box steps aside (display: contents), so the photo and the time take their places in the card. */
+@media (max-width: 519px) {
+  .ort-recipe-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ort-recipe-grid .recipe-carousel-card {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .ort-recipe-grid .recipe-carousel-art {
+    display: contents;
+  }
+  .ort-recipe-grid .recipe-carousel-art > img {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-height: 87px;
+  }
+  .ort-recipe-grid .recipe-carousel-title {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 10px 12px 6px;
+  }
+  .ort-recipe-grid .recipe-carousel-time {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: end;
+    margin: 0 12px 10px;
+  }
+}
+
+/* "Ett recept, flera örter" under the herbs, placed like the cakes' "Rester i finkläder" below. */
+.ort-shared {
+  margin-top: 56px;
+}
+@media (max-width: 699px) {
+  .ort-shared {
+    margin-top: 40px;
+  }
+}
+
+
+/* Cakes: tartor.html (pages/tartor.njk) lists the cakes, archive recipes with a `tarta` block
+   (lib/cakes.js), as recipe cards with their number, level and origin (cake-card.njk). A card opens
+   its recipe in the recipe dialog. The page is built like pastasorter.html, from the archive's parts,
+   and shares its results row and reset button (.pasta-list, .pasta-reset). */
+
+.cake-index .greeting-aside {
+  align-self: center;
+  margin-top: 0;
+}
+.cake-index .greeting-aside > img {
+  width: auto;
+  height: clamp(120px, 13vw, 160px);
+}
+
+/* No menu beside the search, so the search takes the whole row; the level and part buttons are the
+   rows below it. */
+@media (min-width: 900px) {
+  .archive-controls.cake-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cake-card .archive-meal-type img {
+  object-fit: contain;
+}
+
+/* The line above a cake's title on its card: the number as a yellow badge (.mini-badge, a little
+   tighter here so the line keeps its height), the level's icon and name, and the origin's flag on the
+   right, no taller than the level's icon. The card's body sets its lines at their own width
+   (align-items: flex-start), so this one is stretched across the card for the flag to reach the edge.
+   An origin written out instead of a flag (Latinamerika) moves to a line of its own on a narrow card. */
+.cake-card .archive-card-body > .archive-meal-type {
+  align-self: stretch;
+  flex-wrap: wrap;
+}
+.cake-number {
+  margin-inline-end: 3px;
+  padding: 3px 6px 2px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cake-flag {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+/* The count and "Rensa filtren" side by side, with the origin menu on the right of the row. On phones
+   the three don't fit on one line, so the count and the button stack and the menu stays beside them. */
+.cake-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+@media (max-width: 519px) {
+  .cake-results {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+/* The link to a base recipe under the greeting: the box a fresh pasta sort has, without its rule,
+   and with the greeting's space below (.archive-page .archive-greeting) between it and "Hitta en tårta". */
+.pasta-homemade.cake-base {
+  margin: 0 0 26px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* "Rester i finkläder": the archive recipes for what the baking leaves over, under the cakes. The
+   space above it is the pasta grid's below (.pasta-grid), so the heading doesn't sit on the last
+   row of cakes. */
+.cake-leftovers {
+  margin-top: 56px;
+}
+@media (max-width: 699px) {
+  .cake-leftovers {
+    margin-top: 40px;
+  }
+}
+.cake-leftovers-intro {
+  max-width: 62ch;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+/* The cakes' drawings on their cards, placed like the pasta sorts' (.pasta-card-art above), on the
+   same three grounds in another order: the cards come in number order, and in this one no cake gets
+   a ground of its own colour (the green Prinsesstårta, Cassata and Matcharulltårta are on pink, the
+   purple Ubetårta on sage). The filter hides cards without moving them, so a cake keeps its ground. */
+.cake-card:nth-child(3n + 1) .cake-card-art {
+  background: var(--lavender);
+}
+.cake-card:nth-child(3n + 2) .cake-card-art {
+  background: var(--sage);
+}
+.cake-card:nth-child(3n + 3) .cake-card-art {
+  background: var(--pink);
+}
+/* A taller ground than the archive's 16:9, so the drawing is bigger and its stand ends above the
+   cooking time in the corner, which is long on some ("5 tim 10 min + över natten"). */
+.archive-card-art.cake-card-art {
+  aspect-ratio: 4 / 3;
+}
+.cake-card-art > img {
+  inset: 6% 12% 19%;
+  height: 75%;
+}
+
+/* scrollstopp.html's cards (scrollstopp-card.njk): the TikTok image in a tall frame, like the thumbnails
+   on a TikTok profile, cropped from the middle of the 9:16 image. */
+.archive-card-art.scrollstopp-card-art {
+  aspect-ratio: 3 / 4;
+}

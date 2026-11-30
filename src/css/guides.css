@@ -1,0 +1,223 @@
+/* The guides (layouts/guide.njk), after kitchen.css and lists.css: see the top of kitchen.css. */
+
+/* Guides: guider/<namn>.html (layouts/guide.njk). The cards are built like the recipe cards, the
+   drawing on a coloured ground with the text below, but they aren't links, so their border doesn't
+   change on hover. A card linked to by its anchor (guider/<namn>.html#<slug>) is outlined. */
+.guide-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-bottom: 36px;
+}
+.guide-jump .food-filter img {
+  width: 24px;
+  height: 24px;
+}
+
+.guide-section {
+  padding-bottom: 44px;
+  scroll-margin-top: 20px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  padding-top: 17px;
+}
+
+.guide-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  scroll-margin-top: 20px;
+}
+.guide-card:target {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px var(--yellow);
+}
+
+.guide-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 18px;
+  background: var(--pink);
+  border-bottom: 1px solid var(--line);
+}
+.guide-card:nth-child(3n + 2) .guide-card-art {
+  background: var(--lavender);
+}
+.guide-card:nth-child(3n + 3) .guide-card-art {
+  background: var(--sage);
+}
+/* Placed, not in the flow, so drawings of different proportions leave every card the same height. */
+.guide-card-art > img {
+  position: absolute;
+  inset: 12% 15%;
+  width: 70%;
+  height: 76%;
+  object-fit: contain;
+  transform: rotate(-6deg);
+}
+.guide-card:nth-child(even) .guide-card-art > img {
+  transform: rotate(5deg);
+}
+/* The card's number, like the time on a recipe card, in the other corner. */
+.guide-card-number {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-family: var(--font-label);
+  font-size: var(--text-tag);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+.guide-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 15px 15px;
+}
+.guide-card-body h3 {
+  font-size: 22px;
+  line-height: var(--leading-display-sm);
+}
+.guide-card-meta {
+  margin-top: -3px;
+  font: var(--font-weight-body) var(--text-meta) / 1.4 var(--font-label);
+  font-feature-settings: var(--spot-features);
+  color: var(--muted);
+}
+.guide-card-text {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.guide-card-fact {
+  padding: 9px 11px;
+  font-size: var(--text-ui);
+  line-height: 1.45;
+  background: var(--cream);
+  border-radius: var(--radius-button);
+}
+/* Pushed to the bottom, so the links line up across a row of cards. */
+.guide-card-recipes {
+  margin-top: auto;
+  padding-top: 4px;
+}
+.guide-card-recipes .eyebrow {
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.guide-card-recipes ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-card-recipes a,
+.guide-article a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-card-recipes a {
+  font-size: var(--text-ui);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.35;
+}
+
+/* The guide's Markdown body, between the cards and the recipes. */
+.guide-article {
+  max-width: 680px;
+  padding-bottom: 36px;
+}
+.guide-article h2 {
+  margin: 0 0 12px;
+}
+.guide-article h2:not(:first-child) {
+  margin-top: 34px;
+}
+.guide-article p,
+.guide-article li {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.guide-article p + p,
+.guide-article ul + p {
+  margin-top: 12px;
+}
+.guide-article ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+.guide-article strong,
+.guide-article a {
+  color: var(--ink);
+}
+
+.guide-recipes {
+  padding-top: 24px;
+  padding-bottom: 56px;
+}
+.guide-recipes > .eyebrow {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 1099px) {
+  .guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 799px) {
+  .guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: one card per row, the drawing in a narrow column beside the text. */
+@media (max-width: 519px) {
+  .guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .guide-card {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+  .guide-card-art {
+    aspect-ratio: auto;
+    place-items: start center;
+    padding: 40px 10px 12px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .guide-card-art > img {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+  .guide-card-number {
+    top: 10px;
+    left: 10px;
+  }
+  .guide-card-body {
+    padding: 12px 12px 13px;
+  }
+}

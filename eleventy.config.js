@@ -19,7 +19,8 @@
 //   _includes/         snippets the layouts include, e.g. recipe-card.njk
 //   _data/             foods.json (the ingredient list, divided between two files: lib/foods.js), site.js (the site's address) and ai.js (the
 //                      Supabase project behind the fridge photo and the new recipes)
-//   css/, js/          stylesheets and browser scripts, copied as they are to css/ and js/
+//   css/, js/          stylesheets and browser scripts, copied to css/ and js/ and minified there by
+//                      `npm run build` (tools/minify.mjs)
 //   assets/            fonts, icons and photos, copied as they are. The recipe photos get WebP copies
 //                      and a JPEG for sharing instead, made by tools/photos.mjs in .cache/recipe-photos/
 //                      before every build; their PNG originals stay out of _site/
@@ -47,6 +48,7 @@ import {pageStructuredData} from './lib/metadata.js';
 import {makePhotos} from './tools/photos.mjs';
 import {sharePhoto} from './lib/share-photo.js';
 import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
+import {minifyAssets} from './tools/minify.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
 import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
@@ -207,6 +209,12 @@ export default function (eleventyConfig) {
   // The 1200 × 675 JPEG copy a recipe page shares when it has no card of its own (lib/share-photo.js),
   // as {path, width, height, type, alt} like site.socialImage. `recipe.image | sharePhoto(recipe.alt)`.
   eleventyConfig.addFilter('sharePhoto', sharePhoto);
+
+  // A build minifies the scripts and stylesheets it wrote (tools/minify.mjs). The local server
+  // (`npm start`) leaves them readable.
+  eleventyConfig.on('eleventy.after', async ({directories, runMode}) => {
+    if (runMode === 'build') await minifyAssets(directories.output);
+  });
 }
 
 export const config = {

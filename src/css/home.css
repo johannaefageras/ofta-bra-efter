@@ -1,0 +1,999 @@
+/* The home page's own styles (src/pages/index.njk), after kitchen.css: see the top of that file. */
+
+/* The home page (src/pages/index.njk): the hero, recipe carousel and three steps. */
+.kitchen-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.6fr);
+  align-items: center;
+  column-gap: clamp(24px, 5vw, 64px);
+  margin-top: clamp(22px, 3.5vw, 40px);
+  padding: clamp(24px, 4vw, 48px) clamp(19px, 4.5vw, 56px);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--lavender);
+}
+.kitchen-hero h1 {
+  margin-top: 12px;
+  /* Two lines beside the bowl, "Vad blir det till" over "middag i kväll?". The longer is about 6.1em
+     wide in Fala and the text column about 47vw, so 5.6vw fits with room to spare. */
+  font-size: clamp(44px, 5.6vw, 72px);
+  line-height: var(--leading-display-lg);
+  letter-spacing: var(--track-display-lg);
+}
+.kitchen-hero-intro {
+  margin-top: 14px;
+  max-width: 520px;
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+.kitchen-hero .button {
+  margin-top: 22px;
+}
+/* Against the right padding, as far in as the text is on the left (the 10px makes up for the tilt), and
+   reaching a little into the top and bottom padding so the bigger bowl doesn't make the block taller. */
+.kitchen-hero-art {
+  justify-self: end;
+  width: min(100%, 300px);
+  margin: -12px 10px -12px 0;
+  transform: rotate(-4deg);
+}
+.kitchen-hero-art img {
+  width: 100%;
+  height: auto;
+}
+
+.recipe-carousel {
+  --carousel-fade: clamp(22px, 3.5vw, 46px);
+  --carousel-inset: clamp(12px, 1.6vw, 20px);
+  margin-top: clamp(24px, 3.5vw, 40px);
+}
+.recipe-carousel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.recipe-carousel-heading h2 {
+  font-size: clamp(24px, 14px + 2.5vw, 34px);
+  letter-spacing: var(--track-display-sm);
+  hyphens: none;
+}
+.recipe-carousel-controls {
+  display: flex;
+  gap: 4px;
+}
+.recipe-carousel-controls .button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  font-size: 14px;
+}
+.recipe-carousel-controls .button:hover {
+  border-color: var(--ink);
+}
+.recipe-carousel-play::before {
+  content: "";
+  border-block: 6px solid transparent;
+  border-left: 9px solid currentColor;
+}
+.recipe-carousel-play[data-playing="true"]::before {
+  width: 10px;
+  height: 12px;
+  border: 0;
+  border-inline: 3px solid currentColor;
+}
+/* The track reaches into the page's side padding by its own inset, so the first card lines up with
+   the heading and the hero. Each side fades only while there are cards beyond it:
+   recipe-carousel.js sets data-past-start and data-at-end as the row scrolls. */
+.recipe-carousel-track {
+  --fade-start: 0px;
+  --fade-end: var(--carousel-fade);
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--carousel-inset));
+  padding: 4px var(--carousel-inset);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--carousel-inset);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+.recipe-carousel-track[data-past-start] {
+  --fade-start: var(--carousel-fade);
+}
+.recipe-carousel-track[data-at-end] {
+  --fade-end: 0px;
+}
+.recipe-carousel-track[data-ready] {
+  scrollbar-width: none;
+}
+.recipe-carousel-track > li {
+  flex: 0 0 clamp(196px, 24%, 236px);
+  scroll-snap-align: start;
+}
+/* The last card: the archive's box on butter, like the archive cards without a photo. */
+.recipe-carousel-more .recipe-carousel-art {
+  display: grid;
+  place-items: center;
+  background: var(--butter);
+}
+.recipe-carousel-more .recipe-carousel-art > img {
+  width: 46%;
+  height: auto;
+  object-fit: contain;
+  transform: rotate(-6deg);
+}
+
+/* The invitation to sign up, after the steps for visitors who aren't signed in: a smaller sibling of
+   the hero, pink as the one card colour the page doesn't use yet. It keeps its colour in the dark theme
+   (css/dark.css). It sits as far below the steps as they sit from each other. */
+.account-invitation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(130px, 19%, 190px);
+  grid-template-areas: "copy art" "actions art";
+  column-gap: clamp(20px, 5vw, 64px);
+  margin-top: clamp(40px, 5vw, 60px);
+  padding: clamp(22px, 3vw, 34px) clamp(19px, 4.5vw, 56px);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--pink);
+}
+.account-invitation-copy {
+  grid-area: copy;
+  align-self: end;
+}
+.account-invitation h2 {
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+}
+.account-invitation p {
+  max-width: 46ch;
+  margin-top: 8px;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+.account-invitation-actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 18px;
+}
+/* The basket stands at the back and the heart leans on it, both tilted the hero's way. The pair
+   reaches a little into the top and bottom padding, as the hero's bowl does. */
+.account-invitation-art {
+  grid-area: art;
+  align-self: center;
+  position: relative;
+  aspect-ratio: 1.12;
+  margin-block: -14px;
+}
+.account-invitation-art img {
+  position: absolute;
+  height: auto;
+}
+.account-invitation-basket {
+  right: 0;
+  top: 0;
+  width: 78%;
+  transform: rotate(6deg);
+}
+.account-invitation-heart {
+  left: 0;
+  bottom: 0;
+  width: 54%;
+  transform: rotate(-12deg);
+}
+/* On phones the art shrinks to sit beside the heading, and the text and buttons take the full width. */
+@media (max-width: 599px) {
+  .account-invitation {
+    grid-template-columns: minmax(0, 1fr) clamp(78px, 24vw, 104px);
+    grid-template-areas: "title art" "text text" "actions actions";
+    align-items: center;
+  }
+  .account-invitation-copy {
+    display: contents;
+  }
+  .account-invitation h2 {
+    grid-area: title;
+  }
+  .account-invitation p {
+    grid-area: text;
+    margin-top: 12px;
+  }
+  .account-invitation-art {
+    margin-block: -6px;
+  }
+  .account-invitation-actions {
+    margin-top: 14px;
+  }
+}
+
+.kitchen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 60px);
+  margin-top: clamp(40px, 5vw, 60px);
+}
+.kitchen-step {
+  min-width: 0;
+  scroll-margin-top: 26px;
+}
+.step-heading > a {
+  min-height: 34px;
+  padding: 5px 0;
+  white-space: nowrap;
+}
+
+/* Step 01: two ways in side by side from 800px (the photo first on narrower screens), and the list they
+   both fill below them. */
+.inventory {
+  display: grid;
+  gap: 16px;
+}
+.inventory-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 800px) {
+  .inventory-inputs.has-photo {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+/* Side by side below about 1060px, "Lägg till det du har" wraps to two lines while the photo card's
+   title may not. Both titles keep room for two lines there, so the texts under them still start level. */
+@media (min-width: 800px) and (max-width: 1099px) {
+  .inventory-inputs.has-photo :is(.add-card, .photo-card) h3 {
+    min-height: 2lh;
+  }
+}
+.add-card .pantry-form {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.pantry-help {
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+.pantry-status {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-button);
+  background: var(--well);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}
+.pantry-status:empty {
+  display: none;
+}
+#pantry-panel {
+  scroll-margin-top: 26px;
+}
+
+.pantry-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0;
+  list-style: none;
+  margin: 14px 0 0;
+}
+
+.pantry-list:empty {
+  display: none;
+}
+
+.pantry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  background: var(--green);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
+  padding: 4px 8px;
+  font-size: var(--text-ui);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.pantry-chip:hover {
+  background: var(--green-strong);
+}
+.pantry-chip img {
+  object-fit: contain;
+  flex: none;
+}
+.pantry-chip .fa-xmark {
+  font-size: 13px;
+}
+.pantry-list li {
+  max-width: 100%;
+}
+
+.pantry-chip.is-unknown {
+  background: var(--surface);
+  border-style: dashed;
+}
+
+.pantry-chip.is-unknown:hover {
+  background: var(--well);
+}
+
+.pantry-chip.is-unknown::before {
+  content: "?";
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--butter);
+  font-family: var(--font-label);
+  font-size: var(--text-tag);
+}
+
+.pantry-unknown {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-left: 3px solid var(--ink);
+  background: var(--cream);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.pantry-suggestion {
+  padding: 0;
+  background: none;
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pantry-suggestion:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The field with the button below it, the same width. */
+.pantry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+/* Drawn like the buttons and cards: a 2px ink line and the same uneven corners as the button under it. */
+.pantry-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-button);
+  padding: 9px 14px;
+  background: var(--surface);
+}
+.pantry-form input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* Chrome draws a grey dropdown arrow in fields with a datalist; the suggestions still show while typing. */
+.pantry-form input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+.pantry-form .button {
+  width: 100%;
+  white-space: nowrap;
+}
+
+@container (min-width: 560px) {
+  .pantry-form {
+    flex-direction: row;
+  }
+  .pantry-form .button {
+    width: auto;
+  }
+}
+
+.pantry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+}
+
+.pantry-footer button {
+  margin-left: auto;
+  white-space: nowrap;
+  min-height: 35px;
+}
+
+.featured-card {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.featured-art {
+  min-height: 201px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--pink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.featured-art > .sticker {
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  z-index: 1;
+}
+
+.featured-plate {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+}
+
+.featured-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(-8deg);
+}
+
+.featured-body {
+  padding: 19px 20px 16px;
+}
+
+.featured-body h3 {
+  font-size: clamp(22px, 2.3vw, 28px);
+  letter-spacing: var(--track-display-sm);
+  line-height: var(--leading-display-sm);
+}
+
+.featured-description {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: var(--text-base);
+}
+
+.match-info {
+  margin: 15px 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  font-size: var(--text-base);
+}
+
+.match-info p + p {
+  margin-top: 5px;
+}
+
+.match-count {
+  display: inline-block;
+  background: var(--green);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: var(--font-label);
+  font-size: var(--text-tag);
+  font-weight: var(--font-weight-medium);
+}
+
+.match-extra {
+  color: var(--muted);
+}
+
+/* Two full sentences, so Spot Grotesk and not the label face that .meta would give it. */
+.featured-note {
+  margin-top: 11px;
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+
+.more-matches {
+  margin-top: 26px;
+}
+.more-matches > h3 {
+  margin-bottom: 11px;
+}
+
+.match-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.match-item:hover {
+  border-color: var(--ink);
+}
+.match-item:focus-within {
+  border-color: var(--blue);
+}
+
+.match-item > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+
+.match-item > div {
+  padding: 12px 14px 14px;
+}
+
+.match-item h4 {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.25;
+}
+
+.match-item-count {
+  margin-top: 8px;
+  font: var(--font-weight-medium) var(--text-tag)/1.4 var(--font-label);
+  font-feature-settings: var(--spot-features);
+}
+
+.match-item-count > span {
+  white-space: nowrap;
+}
+
+.match-item-missing {
+  margin-top: 4px;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+@media (max-width: 699px) {
+  .match-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .match-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .match-item > img {
+    height: 100%;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .match-item > div {
+    padding: 10px 12px;
+  }
+  .match-item h4 {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 900px) {
+  .featured-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
+  }
+
+  .featured-art {
+    border-right: 2px solid var(--ink);
+    border-bottom: 0;
+  }
+
+  .featured-body {
+    padding: 26px clamp(22px, 3vw, 36px);
+  }
+}
+
+@media (max-width: 699px) {
+  /* Phones: one centered column, the bowl on top. */
+  .kitchen-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 24px 18px 28px;
+    text-align: center;
+  }
+  .kitchen-hero-art {
+    order: -1;
+    justify-self: center;
+    width: 135px;
+    margin: 0 0 16px;
+  }
+  /* Under the bowl the text has the card's width, and at 12vw "Vad blir det till" (about 6.1em)
+     still fits on one line, so the title stays two lines on phones from about 340px. */
+  .kitchen-hero h1 {
+    margin-top: 10px;
+    font-size: clamp(36px, 12vw, 52px);
+    text-wrap: balance;
+  }
+  .kitchen-hero-intro {
+    margin-inline: auto;
+    max-width: 36ch;
+    font-size: 18px;
+    text-wrap: balance;
+  }
+  .kitchen-hero .button {
+    margin-top: 20px;
+  }
+  .featured-art {
+    min-height: 178px;
+  }
+  .featured-plate {
+    width: 135px;
+    height: 135px;
+  }
+  .featured-body {
+    padding: 15px;
+  }
+  /* Phones: the description cut to four lines, so "Visa recept" comes within a screen. */
+  .featured-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+}
+
+/* Step 03: four dinners from the fridge, other than tonight's (renderWeek in src/js/kitchen.js). */
+.week-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.week-intro {
+  margin: -4px 0 14px;
+  max-width: 65ch;
+}
+.week-plan .match-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 980px) {
+  .week-plan .match-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 699px) {
+  .week-plan .match-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Phones: the shopping button full width on its own row, "Ny vecka" under it. */
+  .week-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .week-actions .button {
+    order: -1;
+    width: 100%;
+  }
+}
+
+/* "Så funkar det", at the bottom of the home page: each step a centred stack of picture, eyebrow, title
+   and a line of text, and below them a note that links to the archive. Four steps with the fridge photo
+   turned on (.has-photo), three without: one row on wide screens, two by two on tablets (four steps
+   only), one column on phones. */
+.how-section {
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-block: clamp(28px, 4vw, 44px) clamp(32px, 4.5vw, 56px);
+  border-top: 3px solid var(--ink);
+  scroll-margin-top: 25px;
+  text-align: center;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 56px);
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps.has-photo {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 36px);
+}
+.steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+/* The pictures share a height, so the eyebrows under them line up; the width follows each drawing. */
+.steps img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(90px, 8vw, 100px);
+  object-fit: contain;
+}
+.steps .eyebrow {
+  margin-top: 22px;
+}
+.steps h3 {
+  margin-top: 8px;
+  font-size: clamp(24px, 2.2vw, 28px);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+  text-wrap: balance;
+}
+.steps p:not(.eyebrow) {
+  max-width: 22em;
+  margin-top: 8px;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.how-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(36px, 5vw, 56px);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+.how-more img {
+  width: auto;
+  height: 64px;
+}
+.how-more a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.how-more a:hover {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1023px) {
+  .steps.has-photo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px clamp(20px, 4vw, 40px);
+  }
+  .steps.has-photo img {
+    height: 90px;
+  }
+}
+
+@media (max-width: 699px) {
+  .steps,
+  .steps.has-photo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .steps img,
+  .steps.has-photo img {
+    height: 90px;
+  }
+}
+.photo-card-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(100px, 26%, 170px);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "copy art" ". art" "actions art";
+  column-gap: clamp(14px, 3vw, 32px);
+}
+.photo-card-copy {
+  grid-area: copy;
+  min-width: 0;
+}
+.photo-card-art {
+  grid-area: art;
+  align-self: center;
+}
+.photo-card-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(-5deg);
+}
+/* "Fota" and "Välj bilder" share the row, and stack when the card is too narrow for both. */
+.photo-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.photo-actions .button {
+  flex: 1 1 auto;
+}
+/* Alone, "Välj bilder" is the card's main button: where there is no camera to open, and while "Fota"
+   is away during a scan. */
+.photo-actions .button[hidden] ~ .button {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.photo-actions .button[hidden] ~ .button:hover {
+  background: var(--ink-hover);
+}
+/* The Font Awesome icons in the hero button and the two step 01 buttons, a little bigger than the text. */
+:is(.kitchen-hero, .pantry-form, .photo-actions) .button .fas {
+  font-size: 1.15em;
+}
+.photo-actions .button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+@container (max-width: 420px) {
+  .photo-card-body {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    grid-template-areas: "copy art" ". ." "actions actions";
+  }
+}
+
+/* "Fota" on a computer: the webcam's picture as large as the dialog allows, and the button under it. */
+.camera-dialog {
+  max-width: 720px;
+}
+.camera-dialog h2 {
+  margin-top: 0;
+  padding-right: 50px;
+  font-size: 24px;
+}
+.camera-dialog video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--ink);
+}
+.camera-dialog .button {
+  width: 100%;
+  margin-top: 16px;
+}
+.camera-dialog .button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+/* Step 02 before the list matches anything (renderFeaturedRecipe in src/js/kitchen.js). */
+.tonight-empty {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 2px dashed var(--control);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+.tonight-empty > img {
+  flex: none;
+  transform: rotate(-6deg);
+}
+.tonight-empty h3 {
+  font-size: 22px;
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+}
+.tonight-empty p {
+  margin-top: 5px;
+  max-width: 62ch;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.invent-recipe {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 26px;
+  padding: 17px 19px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+.invent-recipe[hidden] {
+  display: none;
+}
+.invent-recipe > img {
+  transform: rotate(-6deg);
+}
+.invent-recipe h3 {
+  margin-top: 5px;
+  font-size: 24px;
+  letter-spacing: var(--track-display-sm);
+  line-height: var(--leading-display-sm);
+}
+.invent-recipe h3 + p {
+  margin-top: 6px;
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+.invent-recipe .button {
+  margin-top: 13px;
+}
+:is(.invent-recipe, .invent-mobile) .button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+.invent-status {
+  margin-top: 9px;
+}
+.invent-status:empty {
+  display: none;
+}
+
+/* The regular action stays in the list. Its mobile counterpart is shown only while the list is
+   on screen and the regular button is out of view (src/js/fridge-ai.js). */
+.invent-mobile {
+  display: none;
+}
+@media (max-width: 799px) {
+  .invent-mobile:not([hidden]) {
+    display: block;
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    padding: 12px max(18px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    border-top: 2px solid var(--ink);
+    background: var(--surface);
+    box-shadow: 0 -4px 12px var(--shadow);
+  }
+  .invent-mobile .button {
+    width: 100%;
+  }
+  .pantry-chip {
+    scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 699px) {
+  .invent-recipe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invent-recipe > img {
+    width: 40px;
+    height: 40px;
+  }
+  .invent-recipe .button {
+    width: 100%;
+  }
+}
