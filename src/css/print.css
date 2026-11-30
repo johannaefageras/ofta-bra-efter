@@ -1,0 +1,193 @@
+/* On paper. layouts/base.njk links this file on every page with media="print", so it costs a screen
+   nothing. The page prints black on white whatever the theme: dark.css applies to screens only
+   (applyTheme in base.njk). The rest is for recipes: the recipe's own page, or a recipe open in the
+   pop-up, which then prints by itself. What is for the screen (the header and footer, buttons, the
+   cooking and shopping tools, links to other pages) stays off the paper. */
+
+@page {
+  margin: 14mm 15mm;
+}
+
+/* Text a size down from the screen's, about 10.5 pt, and black. */
+:root {
+  --text-base: 14px;
+  --text-lead: 15px;
+  --paper: #fff;
+  --surface: #fff;
+  --well: #fff;
+  --ink: #000;
+  --ink-soft: #1a1a1a;
+  --muted: #444;
+}
+
+body {
+  background: #fff;
+  color: #000;
+}
+
+.skip-link,
+.site-header,
+.site-footer,
+.toast,
+.cook-tray-home,
+.cook-tray,
+.dialog-close,
+dialog::backdrop {
+  display: none !important;
+}
+
+/* A recipe open in the pop-up prints instead of the page behind it. */
+body:has(#recipe-dialog[open]) > :not(#recipe-dialog) {
+  display: none !important;
+}
+#recipe-dialog[open] {
+  position: static;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+}
+
+/* The recipe as a plain page: no card around it, and nothing to tap. */
+.wrap.recipe-page {
+  max-width: none;
+  padding: 0;
+}
+.recipe-page .recipe-view {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.recipe-page-back,
+.recipe-actions,
+.recipe-share-status,
+.recipe-share-link,
+.cook-pantry,
+.cook-checklist,
+.cook-shopping,
+.cook-ingredient-actions,
+.cook-steps-note,
+.recipe-tags,
+.recipe-pastas,
+.recipe-tiktok,
+.recipe-measurements,
+.cake-place,
+.recipe-servings-step {
+  display: none !important;
+}
+
+/* The photo as a strip, so the ingredients start on the first page. */
+.dialog-top.has-photo {
+  border: 0;
+}
+.dialog-top.has-photo > img {
+  max-height: 5cm;
+  border-radius: 6px;
+}
+.dialog-main {
+  padding-inline: 0;
+}
+
+/* Closer together than on a screen: a recipe should fit on one or two sheets. */
+.recipe-facts {
+  margin-top: 12px;
+  gap: 6px;
+}
+.recipe-facts > div {
+  padding: 8px 6px;
+}
+.recipe-facts dt > img {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+}
+.recipe-facts dt > img[src$="/cutting-board.svg"] {
+  width: 40px;
+}
+.recipe-section {
+  margin-top: 14px;
+  padding-top: 10px;
+}
+.ingredients li {
+  padding: 4px 0;
+  line-height: 1.35;
+}
+.ingredients input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin-top: calc((1.35em - 14px) / 2);
+}
+.ingredient-group + .ingredient-group {
+  margin-top: 10px;
+}
+.directions li {
+  line-height: 1.45;
+  padding-bottom: 7px;
+}
+.recipe-extra li + li {
+  margin-top: 4px;
+}
+
+/* The address of the recipe's own page, under the title (data-print-url in layouts/recipe.njk). */
+.recipe-heading[data-print-url]::after {
+  content: attr(data-print-url);
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 11pt;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* The portions as a plain number, without the stepper's box. */
+.recipe-servings-stepper {
+  border: 0;
+  padding: 0;
+}
+.recipe-servings-input {
+  width: 4ch;
+  border: 0;
+  padding: 0;
+  text-align: start;
+}
+
+/* Timers and finished steps are for cooking along: on paper a time is text and a step its number. */
+.cook-time {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cook-time .fa-stopwatch {
+  display: none;
+}
+.cook-step.is-done {
+  color: inherit;
+}
+.cook-step.is-done::before {
+  content: counter(recipe-step);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: 16px;
+}
+.cook-step.is-current::before {
+  outline: 0;
+}
+
+/* Keep each part whole, and headings with what follows them. */
+h1,
+h2,
+h3,
+.recipe-section-heading {
+  break-after: avoid;
+}
+.recipe-facts,
+.recipe-tip,
+.ingredient-group,
+.directions li,
+.recipe-extra li {
+  break-inside: avoid;
+}

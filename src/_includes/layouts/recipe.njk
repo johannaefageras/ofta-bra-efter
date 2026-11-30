@@ -20,7 +20,8 @@ layout: layouts/base.njk
       <div class="dialog-main">
         {#- A cake (lib/cakes.js) also says where it comes from, with its flag, as on its card on tartor.html. #}
         <p class="dialog-kicker"><span class="mini-badge">{{ site.name | upper | escape }} · {{ recipe.badge or 'RECEPT' }}</span>{% if not recipe.badge %}<span>{% for category in recipe.categoryLinks %}<a href="{{ base }}{{ category.path }}">{{ category.label }}</a>{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}{% if tarta %}<span class="cake-origin">{% if cakeFlags[tarta.ursprung] %}<img src="{{ base }}assets/icons/flag-{{ cakeFlags[tarta.ursprung] }}.svg" alt="" width="24" height="19">{% endif %}{{ tarta.ursprung }}</span>{% endif %}</p>
-        <h1 id="recipe-title" class="recipe-heading">{{ recipe.title | headingBreaks }}</h1>
+        {#- data-print-url: the page's address, printed under the title (css/print.css). #}
+        <h1 id="recipe-title" data-print-url="{{ recipe.url | replace('https://', '') }}" class="recipe-heading">{{ recipe.title | headingBreaks }}</h1>
         <p class="dialog-intro">{{ recipe.description }}</p>
         {#- An illustrated icon per fact label, from assets/icons/. Nivå uses the difficulty's icon.
             factIcons has the labels every type

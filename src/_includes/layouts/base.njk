@@ -147,14 +147,16 @@
   <link rel="preload" href="{{ base }}assets/fonts/SpotSemi-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ base }}css/fonts.css">
   <link rel="stylesheet" href="{{ base }}css/styles.css">
-  <link rel="stylesheet" href="{{ base }}css/dark.css" media="(prefers-color-scheme: dark)" id="dark-theme">
+  <link rel="stylesheet" href="{{ base }}css/dark.css" media="screen and (prefers-color-scheme: dark)" id="dark-theme">
   {#- The theme: the device's, or the one chosen with the sun/moon button in the header (app.js),
-      saved as restfest-theme. A choice sets when dark.css applies: always ("all") or never
-      ("not all"). Runs here, before the first paint, so the page never flashes the other theme. #}
+      saved as restfest-theme. A choice sets when dark.css applies: on every screen ("screen") or
+      never ("not all"), and never on paper. The browser bar's colour follows the same choice.
+      Runs here, before the first paint, so the page never flashes the other theme. #}
   <script>
     function applyTheme(choice) {
       const media = choice === 'dark' ? 'all' : choice === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
-      document.getElementById('dark-theme').media = media;
+      // dark.css is for screens: on paper the page is light (css/print.css).
+      document.getElementById('dark-theme').media = choice === 'dark' ? 'screen' : choice === 'light' ? media : 'screen and ' + media;
       document.getElementById('dark-theme-color').media = media;
     }
     try { applyTheme(localStorage.getItem('restfest-theme')) } catch {}
@@ -167,6 +169,7 @@
   {%- endif %}
   {%- endfor %}
   <link rel="stylesheet" href="{{ base }}css/shopping-share.css">
+  <link rel="stylesheet" href="{{ base }}css/print.css" media="print">
   {%- if searchStructuredData %}
   <script type="application/ld+json">{{ searchStructuredData | safe }}</script>
   {%- endif %}

@@ -99,7 +99,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 | [src/_includes/](src/_includes/) | Shared layouts, recipe cards, account navigation and shopping-list markup. |
 | [src/_data/](src/_data/) | Site settings, Supabase settings and the food catalogue. |
 | [src/js/](src/js/) | Browser behaviour and the shared taxonomy in `recipes.js`. |
-| [src/css/](src/css/) | Fonts, design tokens, page styles, dark theme and UI icons. `kitchen.css` is on every page; `home.css`, `lists.css`, `account.css` and `guides.css` only on the pages that list them in `stylesheets` (the top of `kitchen.css` says which). |
+| [src/css/](src/css/) | Fonts, design tokens, page styles, dark theme and UI icons. `kitchen.css` is on every page; `home.css`, `lists.css`, `account.css` and `guides.css` only on the pages that list them in `stylesheets` (the top of `kitchen.css` says which). `print.css` is for paper: a recipe prints black on white on one or two pages, without the site's header, buttons and cooking tools. |
 | [src/assets/](src/assets/) | Recipe photos, Scrollstopp's TikTok images, illustrations, icons, fonts and the sharing image. |
 | [lib/](lib/) | Build-time recipe validation and parsing, plus helpers shared with browser code. |
 | [supabase/](supabase/) | Database migrations, Edge Functions, photo references and auth-email templates. |
