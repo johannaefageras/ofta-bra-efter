@@ -32,8 +32,17 @@ async function sha256(text: string): Promise<string> {
 // The visitor, as a hash of their address and today's date: enough to count today's requests, and
 // nothing that can be traced back afterwards. RATE_LIMIT_SALT (any long random text) makes the hash
 // impossible to reverse by trying every address.
+//
+// The address can't be forged. Tested on this project on 2026-12-01 with a throwaway function that
+// echoed the headers: Supabase sits behind Cloudflare, which replaces an x-forwarded-for the caller
+// sends instead of adding to it, so the first entry is always the address the request came from (sent
+// twice, in lower case, as junk or over HTTP/1.1, it made no difference). cf-connecting-ip and
+// sb-forwarded-for carry the same address, and a forged cf-connecting-ip gets the request refused.
+// true-client-ip, forwarded and x-client-ip arrive exactly as the caller wrote them, so never key on
+// those; x-real-ip doesn't arrive at all. If the header is ever missing, every such caller shares the
+// 'unknown' count, which errs on the side of stopping them.
 function visitor(req: Request): Promise<string> {
-  const address = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
+  const address = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
   const day = new Date().toISOString().slice(0, 10);
   return sha256(`${Deno.env.get('RATE_LIMIT_SALT') ?? ''}|${day}|${address}`);
 }
