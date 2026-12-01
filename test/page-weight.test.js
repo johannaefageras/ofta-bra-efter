@@ -106,6 +106,11 @@ test("the build minifies the scripts and stylesheets, and they still run togethe
   assert.match(built, /const \$=/);
   assert.doesNotMatch(readFileSync(join(out, "css/kitchen.css"), "utf8"), /\/\*(?!!)/);
   assert.match(readFileSync(join(out, "data/recipe-index.js"), "utf8"), /Rödbetspytt/, "å, ä and ö stay as they are");
+  // The service worker, at the top of the site, too, with the file list the build filled in.
+  const worker = readFileSync(join(out, "offline-worker.js"), "utf8");
+  assert.doesNotMatch(worker, /^\/\//, "offline-worker.js is minified");
+  assert.doesNotThrow(() => new vm.Script(worker, { filename: "offline-worker.js" }));
+  assert.match(worker, /\bshell=\["offline\.html",/);
   // Every classic script still parses. A module, which the browser checks, is a file whose source in
   // src/js/ or lib/ has an import or export, or a generated data file that exports (data/shopping-departments.js).
   const isModule = (dir, name) => dir === "data"

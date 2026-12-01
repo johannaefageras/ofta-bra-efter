@@ -86,7 +86,13 @@ The home page includes `WebSite` structured data for the site's name, address, d
 
 ### Home-screen icons
 
-[src/assets/apple-touch-icon.png](src/assets/apple-touch-icon.png) is the iPhone home-screen icon. [src/pages/manifest.njk](src/pages/manifest.njk) builds `manifest.webmanifest`, which gives other phones the site's name and `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`. The drawings are [design/app-icon.svg](design/app-icon.svg), [app-icon-touch.svg](design/app-icon-touch.svg) and [app-icon-maskable.svg](design/app-icon-maskable.svg); export them again at the same sizes after changing them. The manifest keeps `"display": "browser"`, so the site opens from the home screen in the browser as usual.
+[src/assets/apple-touch-icon.png](src/assets/apple-touch-icon.png) is the iPhone home-screen icon. [src/pages/manifest.njk](src/pages/manifest.njk) builds `manifest.webmanifest`, which gives other phones the site's name and `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`. The drawings are [design/app-icon.svg](design/app-icon.svg), [app-icon-touch.svg](design/app-icon-touch.svg) and [app-icon-maskable.svg](design/app-icon-maskable.svg); export them again at the same sizes after changing them. The manifest sets `"display": "standalone"`, so from the home screen the site opens as an app of its own, without the browser's address bar. Pages opened before work there without a connection too (below).
+
+### Offline use
+
+Every visitor's browser keeps the pages they open, so a recipe opened once opens again without a connection, cooking along included: checked steps, timers and the screen kept on. [src/js/offline.js](src/js/offline.js) registers [src/offline-worker.js](src/offline-worker.js) on every page. The worker fetches from the network first, and uses its kept copy when the network fails, answers with a server error or takes more than five seconds. A page that was never kept opens `offline.html` ([src/pages/offline.njk](src/pages/offline.njk)) instead, which lists the recipes kept on the device and opens the page asked for once the connection is back.
+
+From the start the worker keeps the offline page and the shopping list, with every file they load. The build finds those files in the built pages and writes the list into the worker ([tools/offline-worker.mjs](tools/offline-worker.mjs)), so no list is kept by hand; to keep another page from the start, add it to `shellPages` there. After that, visits keep up to 100 pages, 200 photos and 200 other files, dropping the oldest. The sign-in and account-settings pages are never kept, and requests to Supabase never pass through the worker. Don't rename the `ofta-bra-efter-visited` cache, or visitors lose the pages they have kept. `test/offline-worker.test.js` and `test/offline.test.js` cover this.
 
 ## Project structure
 
@@ -103,7 +109,7 @@ The home page includes `WebSite` structured data for the site's name, address, d
 | [src/assets/](src/assets/) | Recipe photos, Scrollstopp's TikTok images, illustrations, icons, fonts and the sharing image. |
 | [lib/](lib/) | Build-time recipe validation and parsing, plus helpers shared with browser code. |
 | [supabase/](supabase/) | Database migrations, Edge Functions, photo references and auth-email templates. |
-| [tools/](tools/) | Data generation, recipe promotion and backend test helpers. |
+| [tools/](tools/) | Data generation, recipe promotion, the build's minifying and offline-worker steps, and backend test helpers. |
 | [test/](test/) | Automated tests. |
 | [.github/workflows/](.github/workflows/) | The GitHub Actions check that runs the tests on every push. |
 | [design/](design/) | Design source files, outside the published site. |

@@ -28,7 +28,7 @@ Items have ids (F = fix first, T = technical, S/M/B = small, medium and big feat
 - The photo widths 600, 1200 and 1600 are defined in three places that must agree: `tools/photos.mjs`, the `webp` filters in `eleventy.config.js`, and `photoAttributes()` / `webpUrl()` in `src/js/app.js`.
 - The site must still build and work with accounts disabled (`RESTFEST_SUPABASE_URL='' RESTFEST_PUBLISHABLE_KEY=''`). `test/accounts-build.test.js` checks both builds.
 - After changing the food catalogue, categories, tags or recipe ingredient keys, run `npm run supabase-data` and deploy the affected Edge Functions separately.
-- Any script or stylesheet the offline pages need must be listed in `src/shopping-worker.js`, and its cache name bumped.
+- The offline worker's file list is generated at build time (`tools/offline-worker.mjs`, since T2), so nothing is listed by hand. Don't rename its `ofta-bra-efter-visited` cache: visitors would lose the pages they have kept.
 - Visitor-facing text is Swedish. Code, comments, commit messages and the README are English.
 - The README is the project's documentation and is kept current. Update it with every change that affects how the project is run or edited.
 

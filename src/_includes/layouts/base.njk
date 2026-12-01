@@ -287,6 +287,8 @@
   {#- "Spara bilden" on Scrollstopp recipes, on any page the recipe dialog can open. #}
   <script src="{{ base }}js/tiktok-save.js"></script>
   <script src="{{ base }}js/app.js"></script>
+  {#- Offline use for every visitor: registers offline-worker.js, which keeps the pages opened. #}
+  <script src="{{ base }}js/offline.js"></script>
   {%- for script in scripts %}
   <script src="{{ base }}js/{{ script }}"></script>
   {%- endfor %}

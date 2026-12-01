@@ -102,7 +102,6 @@ export function createRecipeBookAccount({ client, currentUser, show }) {
     publish(sync.items());
     status({ phase: 'loading', pending: storage.pending().length, durable: storage.durable() });
     schedule(0);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register(assetUrl('shopping-worker.js')).catch(() => {});
   }
   function change(change) {
     activate(currentUser());

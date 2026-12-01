@@ -9,7 +9,6 @@ function page({ accounts = true, signedIn = false } = {}) {
   const events = new Map();
   const status = { textContent: '' }, retry = { hidden: false, addEventListener() {} };
   const panel = { hidden: true };
-  const registrations = [];
   let inside = signedIn;
   let state = { phase: 'synced', pending: 0, durable: true };
   const context = {
@@ -18,7 +17,7 @@ function page({ accounts = true, signedIn = false } = {}) {
       querySelector: selector => selector.includes('retry') ? retry : selector.includes('page-list') ? panel : status,
       addEventListener: (name, handler) => events.set(name, handler),
     },
-    navigator: { onLine: true, serviceWorker: { register: async url => { registrations.push(url); } } },
+    navigator: { onLine: true },
     assetUrl: path => `https://example.test/site/${path}`,
     location: { replace() { assert.fail('opening the shopping page must never redirect to sign-in'); } },
   };
@@ -27,7 +26,7 @@ function page({ accounts = true, signedIn = false } = {}) {
     loginUrl() { assert.fail('a guest must not need a login URL to use the shopping page'); },
   };
   vm.runInNewContext(source, context);
-  return { status, retry, panel, registrations,
+  return { status, retry, panel,
     signIn(value) { inside = value; events.get('restfest:account')(); },
     sync(value) { state = value; events.get('restfest:shopping-sync')(); },
   };
@@ -39,7 +38,6 @@ test('the shopping page stays usable without a session, with or without account 
     assert.match(view.status.textContent, /dela en kopia utan att logga in/);
     assert.equal(view.retry.hidden, true);
     assert.equal(view.panel.hidden, false, 'the guest list becomes visible after initialization');
-    assert.deepEqual(view.registrations, []);
     view.sync({ phase: 'waiting', pending: 2, durable: true });
     assert.match(view.status.textContent, /dela en kopia utan att logga in/, 'a stale account sync event cannot replace the guest status');
   }
@@ -48,7 +46,6 @@ test('the shopping page stays usable without a session, with or without account 
 test('the shopping page follows account changes while preserving signed-in sync feedback', () => {
   const view = page({ signedIn: true });
   assert.equal(view.status.textContent, 'Sparat i kontot.');
-  assert.deepEqual(view.registrations, ['https://example.test/site/shopping-worker.js']);
   view.sync({ phase: 'waiting', pending: 1, durable: true });
   assert.equal(view.retry.hidden, false);
   view.signIn(false);

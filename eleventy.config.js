@@ -24,6 +24,8 @@
 //   assets/            fonts, icons and photos, copied as they are. The recipe photos get WebP copies
 //                      and a JPEG for sharing instead, made by tools/photos.mjs in .cache/recipe-photos/
 //                      before every build; their PNG originals stay out of _site/
+//   offline-worker.js  the service worker that keeps pages for offline use, written to the site's root
+//                      with its file list filled in (tools/offline-worker.mjs, at the end of this file)
 //
 // src/recept/recept.11tydata.js gives the recipes their layout (_includes/layouts/recipe.njk) and
 // address, and lib/recipes.js works out the rest.
@@ -49,6 +51,7 @@ import {makePhotos} from './tools/photos.mjs';
 import {sharePhoto} from './lib/share-photo.js';
 import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
 import {minifyAssets} from './tools/minify.mjs';
+import {writeOfflineWorker} from './tools/offline-worker.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
 import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
@@ -92,7 +95,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({'lib/recipe-book-sync.js': 'js/recipe-book-sync.js'});
   if (ai.accounts) {
     eleventyConfig.addPassthroughCopy({'node_modules/@supabase/supabase-js/dist/umd/supabase.js': 'js/vendor/supabase.js'});
-    eleventyConfig.addPassthroughCopy({'src/shopping-worker.js': 'shopping-worker.js'});
   }
 
   // The build reads the categories and tag labels from js/recipes.js (lib/taxonomy.js),
@@ -210,9 +212,11 @@ export default function (eleventyConfig) {
   // as {path, width, height, type, alt} like site.socialImage. `recipe.image | sharePhoto(recipe.alt)`.
   eleventyConfig.addFilter('sharePhoto', sharePhoto);
 
-  // A build minifies the scripts and stylesheets it wrote (tools/minify.mjs). The local server
-  // (`npm start`) leaves them readable.
+  // After every build: offline-worker.js, with the files it keeps from the start found in the built
+  // pages (tools/offline-worker.mjs). Then a build minifies the scripts and stylesheets it wrote
+  // (tools/minify.mjs); the local server (`npm start`) leaves them readable.
   eleventyConfig.on('eleventy.after', async ({directories, runMode}) => {
+    writeOfflineWorker(directories.output);
     if (runMode === 'build') await minifyAssets(directories.output);
   });
 }

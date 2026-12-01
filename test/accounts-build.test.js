@@ -34,6 +34,13 @@ function build(publishableKey) {
   };
 }
 
+// The files offline-worker.js keeps from the start, as the build filled them in (tools/offline-worker.mjs).
+function workerFiles(site) {
+  const list = site.read("offline-worker.js").match(/\bshell\s*=\s*(\[[^\]]*\])/);
+  assert.ok(list, "the built offline worker has its file list");
+  return JSON.parse(list[1]);
+}
+
 const accountPages = [
   "logga-in.html",
   "nytt-losenord.html",
@@ -94,11 +101,19 @@ test("without a publishable key the pages have no trace of accounts", (t) => {
     false,
     "the Supabase library was copied, though no page loads it",
   );
-  assert.equal(
-    site.has("shopping-worker.js"),
-    false,
-    "a site without accounts has no shopping worker",
+  // Offline use is for every visitor, with or without accounts.
+  const offline = workerFiles(site);
+  for (const file of ["offline.html", "inkopslista.html", "js/offline.js", "js/app.js", "manifest.webmanifest"])
+    assert.ok(offline.includes(file), `the offline worker keeps ${file}`);
+  assert.deepEqual(
+    offline.filter((file) => /^js\/.*account|supabase/.test(file)),
+    [],
+    "the offline worker keeps no account scripts",
   );
+  for (const file of offline)
+    assert.ok(site.has(file), `the offline worker's ${file} exists`);
+  assert.match(site.read("offline.html"), /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(site.read("sitemap.xml"), /offline\.html/);
   const copy = site.read("delad-inkopslista.html");
   assert.match(copy, /<meta name="robots" content="noindex">/);
   assert.match(copy, /data-shopping-copy/);
@@ -312,7 +327,6 @@ test("with a publishable key every page gets the account button and the account 
     2,
     "recipe controls are shared by the page and modal",
   );
-  assert.ok(site.has("shopping-worker.js"));
   assert.ok(site.has("js/shopping-sync.js"));
   assert.ok(site.has("js/shopping-account.js"));
   assert.equal(
@@ -322,14 +336,17 @@ test("with a publishable key every page gets the account button and the account 
   );
   assert.ok(site.has("delad-inkopslista.html"));
   assert.ok(site.has("lista/index.html"));
-  const worker = site.read("shopping-worker.js");
-  for (const path of [
-    ...worker.matchAll(/'([^']+\.(?:js|html|css|woff2|svg))'/g),
-  ].map((match) => match[1]))
-    assert.ok(
-      site.has(path),
-      `the shopping worker's offline asset ${path} exists`,
-    );
+  const offline = workerFiles(site);
+  for (const file of [
+    "js/account.js",
+    "js/shopping-account.js",
+    "js/shopping-list.js",
+    "js/shopping-groups.js",
+    "data/shopping-departments.js",
+  ])
+    assert.ok(offline.includes(file), `the offline worker keeps ${file}`);
+  for (const file of offline)
+    assert.ok(site.has(file), `the offline worker's ${file} exists`);
   const privacy = site.read("integritet.html");
   assert.doesNotMatch(
     privacy,

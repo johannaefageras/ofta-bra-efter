@@ -1,0 +1,33 @@
+---js
+// offline.html: offline-worker.js opens it when a visitor without a connection opens a page that
+// this device never kept. js/offline-page.js lists the recipes the device has kept and opens the page
+// asked for when the connection is back. The worker keeps this page from the start, with the files it
+// loads (tools/offline-worker.mjs), so it needs nothing from the network.
+const layout = 'layouts/base.njk';
+const title = 'Ingen uppkoppling';
+const description = 'Sidan finns inte sparad på den här enheten. Recepten du har öppnat finns kvar.';
+const noindex = true;
+const scripts = ['offline-page.js'];
+const stylesheets = ['account.css'];
+const permalink = 'offline.html';
+---
+  <main id="main" class="wrap account-page offline-page">
+    <section class="account-card" aria-labelledby="offline-title">
+      <header class="greeting archive-greeting">
+        <div>
+          <h1 id="offline-title"><span class="marker">Ingen uppkoppling.</span></h1>
+          <p class="greeting-intro">Den här sidan finns inte sparad på enheten. Sidor du har öppnat förut fungerar utan nät, och inköpslistan också.</p>
+        </div>
+        <div class="greeting-aside" aria-hidden="true">
+          <div class="doodle-lineup"><img src="assets/icons/recipe-card-box.svg" alt="" width="60" height="60"></div>
+        </div>
+      </header>
+      <button class="button primary account-wide" type="button" data-offline-retry>Försök igen</button>
+      <section class="offline-kept" aria-labelledby="offline-kept-title">
+        <h2 id="offline-kept-title">Recept du har öppnat</h2>
+        <ul class="offline-recipes" data-offline-recipes hidden></ul>
+        <p class="meta" data-offline-empty hidden>Inga recept är sparade än. Recepten du öppnar när du har nät finns kvar här nästa gång.</p>
+        <p class="meta"><a href="inkopslista.html">Öppna inköpslistan</a></p>
+      </section>
+    </section>
+  </main>

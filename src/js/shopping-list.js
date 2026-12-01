@@ -33,9 +33,5 @@ showSync();
 // account.js has selected the guest or account copy before this module runs. Avoid painting a
 // preceding account's cached rows while that selection is still being initialized.
 document.querySelector('[data-shopping-page-list]').hidden = false;
-
-// Cache only the static shopping page and its own assets. Account data and API responses never
-// enter the service-worker cache; the account-scoped outbox above handles those.
-if (account?.signedIn() && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(assetUrl('shopping-worker.js')).catch(() => {});
-}
+// The page itself opens offline for everyone (js/offline.js). Account data and API responses never
+// enter the worker's cache; the account-scoped outbox above handles those.

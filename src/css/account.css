@@ -1014,3 +1014,40 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
     height: 36px;
   }
 }
+
+/* The offline page (pages/offline.njk): the recipes this device has kept, as a list of links under
+   "Försök igen", and a link to the shopping list, which works offline too. */
+.offline-kept {
+  margin-top: 36px;
+}
+.offline-kept h2 {
+  font-size: clamp(24px, 3.2vw, 28px);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+}
+.offline-recipes {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.offline-recipes a {
+  display: block;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  font: var(--font-weight-medium) var(--text-base)/1.35 var(--font-label);
+  font-feature-settings: var(--spot-features);
+  text-decoration: none;
+}
+.offline-recipes a:hover {
+  background: var(--well);
+}
+.offline-kept .meta {
+  margin-top: 14px;
+}
+.offline-kept .meta a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

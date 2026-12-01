@@ -25,7 +25,8 @@ export async function minifyAssets(output) {
     ...(await files(path.join(output, 'js'))).filter(file => !file.includes(`${path.sep}vendor${path.sep}`)),
     ...await files(path.join(output, 'css')),
     ...await files(path.join(output, 'data')),
-    ...(await files(output)).filter(file => path.dirname(file) === output)
+    // The service worker, at the top. The output folder can come with a trailing slash.
+    ...(await files(output)).filter(file => path.resolve(path.dirname(file)) === path.resolve(output))
   ];
   let before = 0, after = 0;
   await Promise.all(targets.map(async file => {

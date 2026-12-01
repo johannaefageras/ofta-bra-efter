@@ -1,8 +1,10 @@
 ---js
 // The web app manifest: the name and icons a phone uses when the site is added to its home screen.
 // The icons are drawn in design/app-icon.svg, app-icon-touch.svg and app-icon-maskable.svg, and
-// exported to src/assets/. "display": "browser" opens the site from the home screen in the browser
-// as usual, with its address bar and back button. Addresses here are relative to this file.
+// exported to src/assets/. "display": "standalone" opens the site from the home screen as an app of
+// its own, without the browser's address bar: every page has the header's links, a recipe page its
+// back link, and the phone its own back gesture. Pages opened before work there without a connection
+// too (offline-worker.js). Addresses here are relative to this file.
 const permalink = 'manifest.webmanifest';
 const eleventyExcludeFromCollections = true;
 ---
@@ -13,7 +15,7 @@ const eleventyExcludeFromCollections = true;
   "lang": {{ site.language | dump | safe }},
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
