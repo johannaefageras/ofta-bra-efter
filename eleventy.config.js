@@ -41,7 +41,7 @@
 //   scrollstopp        the recipes on scrollstopp.html, by their number there (lib/scrollstopp.js)
 // Eleventy also makes a collection per tag from the recipes' `tags`, e.g. collections.Vegan.
 
-import {otherFoods, recipeFoodKeys, recipeFoods} from './lib/foods.js';
+import {groceryFoods, otherFoods, recipeFoodKeys, recipeFoods} from './lib/foods.js';
 import {recipeListings} from './lib/recipes.js';
 import {taxonomy} from './lib/taxonomy.js';
 import ai from './src/_data/ai.js';
@@ -116,6 +116,8 @@ export default function (eleventyConfig) {
   const frontMatter = items => items.map(item => item.data);
   eleventyConfig.addFilter('recipeFoods', (foods, items) => recipeFoods(foods, frontMatter(items), taxonomy()));
   eleventyConfig.addFilter('otherFoods', (foods, items) => otherFoods(foods, frontMatter(items), taxonomy()));
+  // The groceries that aren't food, for the home page's fridge list (data/groceries.js).
+  eleventyConfig.addFilter('groceryFoods', foods => groceryFoods(foods, taxonomy()));
   eleventyConfig.addFilter('shoppingDepartmentNames', foods => shoppingDepartmentNames({...foods, ...taxonomy().foods}));
   eleventyConfig.addFilter('pageStructuredData', pageStructuredData);
   // Soft hyphens where a long compound meets an English loanword, for the recipe headings people see

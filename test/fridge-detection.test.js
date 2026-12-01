@@ -5,9 +5,12 @@ import test from 'node:test';
 import yaml from 'js-yaml';
 import {detectedFoods, detectionSystem} from '../supabase/functions/_shared/detection.ts';
 import {data} from '../supabase/functions/_shared/data.ts';
+import {groceryFoods} from '../lib/foods.js';
 import {taxonomy} from '../lib/taxonomy.js';
 
 const foods = taxonomy().foods;
+// data/groceries.js, the groceries that aren't food, on the home page with this script.
+const groceries = groceryFoods(JSON.parse(readFileSync(new URL('../src/_data/foods.json', import.meta.url), 'utf8')), taxonomy());
 
 test('the detector vocabulary matches every current ingredient and alias', () => {
   const current = Object.fromEntries(Object.entries(foods).map(([key, food]) => [key, {name: food.name, aliases: food.aliases}]));
@@ -63,6 +66,8 @@ const helpers = app.slice(app.indexOf('function searchKey('), app.indexOf('funct
 const kitchen = readFileSync(new URL('../src/js/kitchen.js', import.meta.url), 'utf8');
 const capitalize = kitchen.slice(kitchen.indexOf('function capitalize('), kitchen.indexOf('function isUnknownIngredient('));
 const fridge = readFileSync(new URL('../src/js/fridge-ai.js', import.meta.url), 'utf8');
+// The home page loads food-icons.js before fridge-ai.js, which uses its groceryForIngredient.
+const foodIcons = readFileSync(new URL('../src/js/food-icons.js', import.meta.url), 'utf8');
 
 // Exercise the actual change handler, matching helpers, upload preparation and response parsing.
 // The fake network returns detector output; no paid model calls or real photos are needed here.
@@ -101,7 +106,7 @@ function page({result = {names: []}, initial = [], width = 4032, height = 3024, 
     return {getTracks: () => [track]};
   };
   const context = vm.createContext({
-    foods, $, pantry, setTimeout, clearTimeout,
+    foods, groceries, $, pantry, setTimeout, clearTimeout,
     siteBase: '', location: {href: ''},
     window: {
       addEventListener(type, handler) { windowHandlers[type] = handler; },
@@ -173,7 +178,7 @@ function page({result = {names: []}, initial = [], width = 4032, height = 3024, 
       documentHandlers['restfest:pantry']();
     },
   });
-  vm.runInContext(helpers + capitalize + fridge, context);
+  vm.runInContext(helpers + capitalize + foodIcons + fridge, context);
   return {pantry, $, uploads, encodes, bitmaps, sources, clicks, tracks, dialog, scrolls,
     canvases, imageElements, objectUrls, revokedUrls,
     peakBitmaps: () => peakBitmaps,
@@ -403,7 +408,8 @@ test('scanning pauses both recipe actions until the ingredient review is ready',
 
 test('both recipe actions share one request, progress, error recovery and back navigation', async () => {
   let finish;
-  const p = page({initial: ['Ägg'], generateWait: new Promise(resolve => { finish = resolve; })});
+  // Allrengöring is on the list but isn't food, so it stays out of the recipe.
+  const p = page({initial: ['Ägg', 'Allrengöring'], generateWait: new Promise(resolve => { finish = resolve; })});
   p.visibility(true);
   const pending = p.$('#invent-mobile-button').handlers.click();
   await p.$('#invent-button').handlers.click();

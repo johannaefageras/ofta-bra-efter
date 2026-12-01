@@ -588,8 +588,9 @@ if (typeof moreFoods !== "undefined") {
     }
   }
 }
-// Only the food groups above are ingredients. Blöjor and schampo are on the grocery list too, but
-// a fridge list or a recipe has no use for them.
+// Only the food groups above are ingredients. Blöjor and schampo are on the grocery list too, but no
+// recipe has any use for them. The home page gets them separately, from data/groceries.js, so its
+// fridge list knows them and shows their picture (src/js/food-icons.js).
 for (const [key, food] of Object.entries(foods)) {
   if (!Object.hasOwn(foodGroups, food.group)) delete foods[key];
 }

@@ -307,8 +307,9 @@
   }
 
   // The list as the recipe function wants it: each name with the ingredient key it matches, or null.
+  // Groceries that aren't food (allrengöring, kattmat) stay out of a recipe.
   function listItems() {
-    return pantry.items.map((name) => {
+    return pantry.items.filter((name) => !groceryForIngredient(name)).map((name) => {
       const key = keyForIngredient(name);
       return { name, key: foods[key] ? key : null };
     });

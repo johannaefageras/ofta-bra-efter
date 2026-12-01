@@ -163,15 +163,17 @@ const ingredientKeys = new Map(
 );
 
 // The same names without å, ä, ö and accents, so "agg" finds Ägg. Names that become ambiguous are left out.
-const foldedIngredientKeys = new Map();
-for (const [name, key] of ingredientKeys) {
-  const folded = searchKey(name);
-  const existing = foldedIngredientKeys.get(folded);
-  foldedIngredientKeys.set(
-    folded,
-    existing === undefined || existing === key ? key : null,
-  );
+// Also for the groceries that aren't food (src/js/food-icons.js).
+function foldedKeys(keys) {
+  const folded = new Map();
+  for (const [name, key] of keys) {
+    const word = searchKey(name);
+    const existing = folded.get(word);
+    folded.set(word, existing === undefined || existing === key ? key : null);
+  }
+  return folded;
 }
+const foldedIngredientKeys = foldedKeys(ingredientKeys);
 
 // Assumed to be at home, like salt and pepper.
 const stapleIngredientKeys = new Set(["olja", "kryddor"]);
@@ -209,21 +211,22 @@ function lookupIngredient(normalized) {
   );
 }
 
-// Also understands plural and definite forms, e.g. "gurkor", "lökarna", "kycklingen".
-function resolveIngredient(name) {
+// Also understands plural and definite forms, e.g. "gurkor", "lökarna", "kycklingen". `lookup` is the
+// list to look in: the foods, or the groceries that aren't food (src/js/food-icons.js).
+function resolveIngredient(name, lookup = lookupIngredient) {
   const normalized = normalizeIngredient(name);
-  const direct = lookupIngredient(normalized);
+  const direct = lookup(normalized);
   if (direct) return direct;
   for (const ending of inflectionEndings) {
     const stem = normalized.slice(0, -ending.length);
     if (!normalized.endsWith(ending) || stem.length < 3) continue;
     for (const candidate of [stem, stem + "a", stem + "e"]) {
-      const key = lookupIngredient(candidate);
+      const key = lookup(candidate);
       if (key) return key;
     }
   }
   for (const ending of ["er", "ar", "or", "r", "n"]) {
-    const key = lookupIngredient(normalized + ending);
+    const key = lookup(normalized + ending);
     if (key) return key;
   }
   return null;

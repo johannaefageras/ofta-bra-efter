@@ -30877,7 +30877,8 @@
     "name": "Duschgelé",
     "group": "hygiene",
     "aliases": [
-      "duschgelé"
+      "duschgelé",
+      "duschtvål"
     ]
   },
   "duschmossa": {
@@ -30947,7 +30948,8 @@
     "name": "Tvålkaka",
     "group": "hygiene",
     "aliases": [
-      "tvålkaka"
+      "tvålkaka",
+      "tvål"
     ]
   },
   "tvalrefill": {
@@ -31206,7 +31208,9 @@
     "name": "Roll-on",
     "group": "hygiene",
     "aliases": [
-      "roll-on"
+      "roll-on",
+      "deodorant",
+      "deo"
     ]
   },
   "aftershave": {
@@ -32068,7 +32072,8 @@
     "name": "Handdiskmedel",
     "group": "household",
     "aliases": [
-      "handdiskmedel"
+      "handdiskmedel",
+      "diskmedel"
     ]
   },
   "maskindiskgel": {
@@ -32404,7 +32409,9 @@
     "name": "Allrengöring",
     "group": "household",
     "aliases": [
-      "allrengöring"
+      "allrengöring",
+      "rengöringsmedel",
+      "städmedel"
     ]
   },
   "avfettning": {
@@ -32740,7 +32747,8 @@
     "name": "Gummihandskar",
     "group": "household",
     "aliases": [
-      "gummihandskar"
+      "gummihandskar",
+      "diskhandskar"
     ]
   },
   "hink": {

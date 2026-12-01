@@ -3,6 +3,7 @@
 // Reviewed against the artwork in assets/icons/. These are food keys, so aliases and plural
 // forms inherit the same picture without changing how an ingredient matches recipes.
 // Only the home page loads this file. Unlisted foods keep their food group's icon.
+// The groceries that aren't food (allrengöring, schampo, kattmat) are paired in pantryIconGroceries.
 const pantryIconFoods = {
   artichoke: [
     "kronartskocka",
@@ -2341,10 +2342,135 @@ const pantryIconNames = {
   "pasta/ziti": ["ziti", "zite"],
 };
 
+// Groceries that aren't food, keys of data/groceries.js: household, hygiene, baby and pet products. They
+// are never ingredients, so a recipe never counts them, but the fridge list knows them and shows their
+// picture. Unlisted ones have none: their groups have no icon.
+const pantryIconGroceries = {
+  "all-purpose-cleaner": [
+    "allrengoring",
+    "universalspray",
+    "koksrengoring",
+    "badrumsrengoring",
+    "duschrengoring",
+    "golvrengoring",
+    "hallrengoring",
+    "stalrengoring",
+    "ugnsrengoring",
+    "rengoringskram",
+  ],
+  "toilet-cleaner": ["toalettrengoring"],
+  "dish-soap": ["handdiskmedel", "parfymfritt-handdiskmedel"],
+  "dishwasher-tablets": [
+    "disktabletter",
+    "maskindiskmedel",
+    "maskindiskgel",
+    "maskindiskpulver",
+  ],
+  dishcloth: ["disktrasa", "svampduk"],
+  "rubber-gloves": ["gummihandskar"],
+  "laundry-detergent": [
+    "tvattmedel",
+    "flytande-tvattmedel",
+    "tvattmedelspulver",
+    "tvattkapslar",
+    "fintvattmedel",
+    "kulortvattmedel",
+    "vittvattmedel",
+    "svarttvattmedel",
+    "ulltvattmedel",
+    "sporttvattmedel",
+    "parfymfritt-tvattmedel",
+  ],
+  "fabric-softener": ["skoljmedel"],
+  "bin-bags": ["sopsackar", "soppasar", "matavfallspasar"],
+  "freezer-bags": ["fryspasar", "zippasar", "smorgaspasar", "vakuumpasar"],
+  "aluminum-foil": ["aluminiumfolie", "grillfolie"],
+  "plastic-wrap": ["plastfolie"],
+  "paper-towels": ["hushallspapper", "pappershanddukar"],
+  "toilet-paper": ["toalettpapper"],
+  napkins: ["servetter"],
+  tissues: ["nasdukar"],
+  charcoal: ["grillkol", "briketter"],
+  "oven-mitt": ["grillhandskar"],
+  "hand-soap": ["handtval", "flytande-tval", "tvalrefill"],
+  "soap-bar": ["tvalkaka", "galltval"],
+  "shower-gel": [
+    "duschgele",
+    "duschcreme",
+    "parfymfri-duschtval",
+    "dusch-och-schampo-2-i-1",
+  ],
+  schampoo: [
+    "schampo",
+    "parfymfritt-schampo",
+    "antimjallschampo",
+    "schampo-for-fargat-har",
+    "silverschampo",
+    "2-i-1-schampo-och-balsam",
+    "barnschampo",
+  ],
+  conditioner: ["balsam"],
+  deodorant: [
+    "roll-on",
+    "deostick",
+    "deospray",
+    "deokram",
+    "aluminiumfri-deo",
+    "damdeo",
+    "herrdeo",
+    "parfymfri-deo",
+  ],
+  toothbrush: [
+    "tandborste",
+    "bambutandborste",
+    "resetandborste",
+    "barntandborste",
+  ],
+  toothpaste: [
+    "tandkram",
+    "tandkram-mot-ilningar",
+    "vitande-tandkram",
+    "barntandkram",
+  ],
+  "period-pads": [
+    "bindor",
+    "ekologiska-bindor",
+    "nattbindor",
+    "tygbindor",
+    "trosskydd",
+  ],
+  tampons: ["tamponger", "ekologiska-tamponger"],
+  plasters: [
+    "plaster",
+    "plaster-pa-rulle",
+    "barnplaster",
+    "tygplaster",
+    "vattentaliga-plaster",
+    "skavsarsplaster",
+  ],
+  "cat-food": [
+    "kattmat-torr",
+    "kattmat-vat",
+    "kattmat-i-portionspasar",
+    "kattungemat",
+    "foder-for-innekatt",
+    "foder-for-steriliserad-katt",
+    "seniorfoder-for-katt",
+  ],
+  "dog-food": [
+    "hundmat-torr",
+    "hundmat-vat",
+    "fryst-hundfoder",
+    "seniorfoder-for-hund",
+    "spannmalsfritt-hundfoder",
+  ],
+};
+
 const pantryIconsByKey = new Map(
-  Object.entries(pantryIconFoods).flatMap(([icon, keys]) =>
-    keys.map((key) => [key, icon]),
-  ),
+  [
+    ...Object.entries(pantryIconFoods),
+    ...Object.entries(pantryIconGroceries),
+  ].flatMap(([icon, keys]) => keys.map((key) => [key, icon])),
 );
 const pantryIconsByName = new Map(
   Object.entries(pantryIconNames).flatMap(([icon, names]) =>
@@ -2352,10 +2478,35 @@ const pantryIconsByName = new Map(
   ),
 );
 
+// The groceries' names, looked up as the foods' are (ingredientKeys in src/js/app.js). Empty on a page
+// without data/groceries.js.
+const groceryKeys = new Map(
+  Object.entries(typeof groceries === "undefined" ? {} : groceries).flatMap(
+    ([key, [name, , ...words]]) =>
+      [name, ...words].map((word) => [normalizeIngredient(word), key]),
+  ),
+);
+const foldedGroceryKeys = foldedKeys(groceryKeys);
+
+function lookupGrocery(normalized) {
+  return (
+    groceryKeys.get(normalized) ??
+    foldedGroceryKeys.get(searchKey(normalized)) ??
+    null
+  );
+}
+
+// The grocery a typed name is, "Allrengöring" → allrengoring, or null. A food always comes first.
+function groceryForIngredient(name) {
+  return foods[keyForIngredient(name)]
+    ? null
+    : resolveIngredient(name, lookupGrocery);
+}
+
 function iconForPantryFood(name) {
   const key = keyForIngredient(name);
   const food = foods[key];
-  if (!food) return null;
+  if (!food) return pantryIconsByKey.get(groceryForIngredient(name)) ?? null;
   return (
     pantryIconsByName.get(searchKey(cleanIngredient(name))) ??
     pantryIconsByKey.get(key) ??

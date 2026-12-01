@@ -14,6 +14,9 @@
       allFoods             true also loads data/foods.js, the whole food list, where typed or photographed
                            foods are matched: the home page and nytt-recept.html. Other pages get only
                            the foods the recipes use, in data/recipe-index.js
+      allGroceries         true also loads data/groceries.js, the groceries that aren't food (allrengöring,
+                           schampo, kattmat), so a fridge list knows them and shows their picture without
+                           counting them as ingredients: the home page
       recipeDetails        true also loads data/recipe-details.js, the recipes' descriptions, photos, tags,
                            times and ingredients, where recipes are listed, matched or searched: the home
                            page, the archive, mer-an-mat.html and the recipe book. Other pages get each
@@ -274,6 +277,10 @@
   {%- if allFoods %}
   {#- The whole food list, for pages that match typed or photographed foods (lib/foods.js). #}
   <script src="{{ base }}data/foods.js"></script>
+  {%- endif %}
+  {%- if allGroceries %}
+  {#- The groceries that aren't food, for the fridge list's pictures (lib/foods.js, js/food-icons.js). #}
+  <script src="{{ base }}data/groceries.js"></script>
   {%- endif %}
   <script src="{{ base }}js/recipes.js"></script>
   {%- if archivePicker %}

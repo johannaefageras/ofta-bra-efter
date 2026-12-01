@@ -33,8 +33,12 @@ function matchingFoodNames(typed, names, limit = 20) {
   return [...starts, ...words, ...inside].slice(0, limit);
 }
 
+// Neither a food nor a grocery that isn't food (groceryForIngredient in food-icons.js): an allrengöring
+// isn't unknown, though no recipe counts it.
 function isUnknownIngredient(name) {
-  return keyForIngredient(name).startsWith("custom:");
+  return (
+    keyForIngredient(name).startsWith("custom:") && !groceryForIngredient(name)
+  );
 }
 
 // "a", "a eller b", "a, b eller c"
@@ -412,7 +416,6 @@ $("#pantry-form").addEventListener("submit", (event) => {
     return;
   }
   const key = keyForIngredient(name);
-  const food = foods[key];
   const displayName = nameForPantryFood(name, key);
   if (pantry.items.some((item) => sameIngredient(item, displayName))) {
     $("#pantry-status").textContent = "Råvaran finns redan i listan.";
@@ -428,9 +431,9 @@ $("#pantry-form").addEventListener("submit", (event) => {
   pantryInput.value = "";
   updateIngredientOptions();
   updatePantry(
-    food
-      ? `${displayName} lades till.`
-      : `${displayName} lades till, men känns inte igen.`,
+    isUnknownIngredient(name)
+      ? `${displayName} lades till, men känns inte igen.`
+      : `${displayName} lades till.`,
   );
   pantryInput.focus();
 });

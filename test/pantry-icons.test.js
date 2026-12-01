@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
+import {groceryFoods} from '../lib/foods.js';
 import {taxonomy} from '../lib/taxonomy.js';
 
 const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
@@ -9,13 +10,50 @@ const app = read('js/app.js');
 const kitchen = read('js/kitchen.js');
 const helpers = app.slice(app.indexOf('function searchKey('), app.indexOf('function loadPantry('));
 const capitalize = kitchen.slice(kitchen.indexOf('function capitalize('), kitchen.indexOf('// The names that match'));
-const {foods, foodGroups} = taxonomy();
+const unknown = kitchen.slice(kitchen.indexOf('function isUnknownIngredient('), kitchen.indexOf('// "a",'));
+const t = taxonomy();
+const {foods, foodGroups} = t;
+// data/groceries.js, which only the home page loads.
+const groceries = groceryFoods(JSON.parse(read('_data/foods.json')), t);
 
 function page(globals = {}) {
-  const context = vm.createContext({foods, foodGroups, ...globals});
-  vm.runInContext(helpers + capitalize + read('js/food-icons.js'), context);
+  const context = vm.createContext({foods, foodGroups, groceries, ...globals});
+  vm.runInContext(helpers + capitalize + read('js/food-icons.js') + unknown, context);
   return context;
 }
+
+test('groceries that are not food are known and illustrated, but never become ingredients', () => {
+  const p = page();
+  const pairs = JSON.parse(vm.runInContext('JSON.stringify(pantryIconGroceries)', p));
+  const paired = new Set(Object.values(JSON.parse(vm.runInContext('JSON.stringify(pantryIconFoods)', p))).flat());
+  for (const [icon, keys] of Object.entries(pairs)) {
+    assert.ok(existsSync(new URL(`../src/assets/icons/${icon}.svg`, import.meta.url)), icon);
+    for (const key of keys) {
+      assert.ok(groceries[key], `${key} is a grocery`);
+      assert.ok(!paired.has(key), `${key} has only one pairing`);
+      paired.add(key);
+      const [name] = groceries[key];
+      assert.equal(p.iconForPantryFood(name), icon, name);
+      assert.match(p.keyForIngredient(name), /^custom:/, `${name} is no ingredient`);
+      assert.equal(p.isUnknownIngredient(name), false, `${name} is known`);
+    }
+  }
+  for (const [name, icon] of [
+    ['Rengöringsmedel', 'all-purpose-cleaner'], ['Allrengöring', 'all-purpose-cleaner'],
+    ['Toalettrengöring', 'toilet-cleaner'], ['Diskmedel', 'dish-soap'], ['toalettpapper', 'toilet-paper'],
+    ['Kattmat', 'cat-food'], ['Tvål', 'soap-bar'], ['Deodorant', 'deodorant'], ['Blöjor', null], ['Diskborste', null],
+  ]) {
+    assert.equal(p.iconForPantryFood(name), icon, name);
+    assert.equal(p.isUnknownIngredient(name), false, `${name} is known`);
+  }
+  // A food comes first, and a made-up name is still unknown.
+  assert.equal(p.iconForPantryFood('Kaffefilter'), 'coffee-filters');
+  assert.equal(p.isUnknownIngredient('Påhittad råvara'), true);
+  // Without data/groceries.js they are unknown, as on any page but the home page.
+  const bare = page({groceries: undefined});
+  assert.equal(bare.iconForPantryFood('Allrengöring'), null);
+  assert.equal(bare.isUnknownIngredient('Allrengöring'), true);
+});
 
 test('reviewed food pairings use existing foods and SVGs, with no conflicting keys or names', () => {
   const p = page();
