@@ -46,12 +46,19 @@ test('reviewed food pairings use existing foods and SVGs, with no conflicting ke
 test('specific groceries keep their pictures while sharing the existing recipe keys', () => {
   const p = page();
   for (const [name, key, icon] of [
-    ['Basilika', 'orter', 'basil'], ['Koriander', 'orter', 'cilantro'],
-    ['Persilja', 'orter', 'parsley'], ['Oregano', 'kryddor', 'oregano'],
+    ['Basilika', 'orter', 'orter/basilika'], ['Koriander', 'orter', 'orter/koriander'],
+    ['Persilja', 'orter', 'orter/bladpersilja'], ['Oregano', 'kryddor', 'orter/oregano'],
     ['Rödkål', 'kal', 'red-cabbage'], ['Vitkål', 'kal', 'green-cabbage'],
     ['Ruccola', 'sallad', 'rocket'], ['Palsternackor', 'rotfrukter', 'parsnips'],
-    ['Farfalle', 'pasta', 'farfalle'], ['Spaghetti', 'pasta', 'spaghetti'],
+    ['Farfalle', 'pasta', 'pasta/farfalle'], ['Spaghetti', 'pasta', 'pasta/spaghetti'],
+    ['Ziti', 'pasta', 'pasta/ziti'], ['Stelline', 'pasta', 'pasta/stelline'], ['Mynta', 'orter', 'orter/gronmynta'],
+    ['Salvia', 'salvia', 'orter/salvia'], ['Torkad salvia', 'salvia', 'dried-sage'], ['Lagerblad', 'lagerblad', 'orter/lagerblad'],
     ['Baguette', 'brod', 'baguette'],
+    ['Paprikapulver', 'kryddor', 'paprika'], ['Spiskummin', 'kryddor', 'cumin'], ['Chiliflakes', 'kryddor', 'chili-flakes'],
+    ['Isbergssallad', 'sallad', 'iceberg-lettuce'], ['Romansallad', 'sallad', 'romain-lettuce'],
+    ['Lasagneplattor', 'pasta', 'lasagna-sheets'], ['Grekisk yoghurt', 'yoghurt', 'greek-yoghurt'],
+    ['Hel kyckling', 'kyckling', 'raw-chicken'], ['Cheddar', 'cheddar', 'cheddar'], ['Kidneybönor', 'bonor', 'kidney-beans'],
+    ['Frysta bär', 'bar', 'frozen-berries'], ['Pumpa', 'pumpa', 'pumpkin'], ['Butternut', 'pumpa', 'butternut-squash'],
     ['  RODKAL  ', 'kal', 'red-cabbage'], ['morötterna', 'morot', 'carrot'],
   ]) {
     assert.equal(p.keyForIngredient(name), key, name);
@@ -79,18 +86,18 @@ test('product forms choose suitable pictures and unknown items remain unillustra
   const p = page();
   for (const [name, icon] of [
     ['Majskolv', 'corn'], ['Majsmjöl', 'flour'],
-    ['Färsk ingefära', 'ginger'], ['Malen ingefära', 'ground-spice'],
+    ['Färsk ingefära', 'ginger'], ['Malen ingefära', 'ground-ginger'],
     ['Jordgubbar', 'strawberries'], ['Jordgubbssylt', 'jam-jar'],
     ['Keso med sylt', 'cottage-cheese'], ['Dijonsenap', 'mustard'],
-    ['Senapspulver', 'ground-spice'], ['Havregryn', 'oats'],
+    ['Senapspulver', 'mustard-powder'], ['Havregryn', 'oats'],
     ['Havredryck', 'oat-milk'], ['Fryst tärnad sötpotatis', 'sweet-potatoes'],
-    ['Tonfisk i olja', 'canned-fish'], ['Tonfisk', 'fish'],
+    ['Tonfisk i olja', 'canned-tuna'], ['Tonfisk', 'fish'],
     ['Laxfilé', 'salmon-fillet'], ['Popcorn', 'popcorn'],
     ['Linser', 'lentils'], ['Gröna linser', 'lentils'], ['Belugalinser', 'lentils'],
     ['Linssoppa', 'soup-bowl'], ['Mung dal', 'beans'],
     ['Köttfärs', 'minced-meat'], ['Kycklingfärs', 'minced-meat'],
     ['Majonnäs', 'mayonnaise'], ['Vegansk majonnäs', 'mayonnaise'], ['Aioli', 'mayonnaise'],
-    ['Jordnötter', 'peanuts'], ['Jordnötssmör', 'peanuts'], ['Jordnötsolja', 'olive-oil'],
+    ['Jordnötter', 'peanuts'], ['Jordnötssmör', 'peanut-butter'], ['Jordnötsolja', 'olive-oil'],
     ['Pumpafrön', 'seeds'], ['Sesamfrön', 'seeds'], ['Chiafrön', 'seeds'],
     ['Tomatpuré', 'tomato-puree'], ['Krossade tomater', 'canned-tomatoes'],
     ['Apelsin', 'oranges'], ['Natto', 'beans'],
@@ -100,14 +107,14 @@ test('product forms choose suitable pictures and unknown items remain unillustra
     ['Valnötter', 'walnuts'], ['Pekannötter', 'walnuts'], ['Valnötsolja', 'almond-oil'],
     ['Sojasås', 'soy-sauce'], ['Fisksås', 'soy-sauce'], ['Chilisås', 'olive-oil'],
     ['Potatis', 'potato'], ['Småpotatis', 'potato'], ['Potatismos', 'potato'],
-    ['Pommes frites', 'potato-wedges'], ['Sötpotatis', 'sweet-potatoes'], ['Rotfrukter', 'root-vegetables'],
+    ['Pommes frites', 'french-fries'], ['Sötpotatis', 'sweet-potatoes'], ['Rotfrukter', 'root-vegetables'],
     ['Tomater', 'tomatoes'], ['Kvisttomater', 'tomatoes'], ['Körsbärstomater', 'cherry-tomatoes'],
     ['Cocktailtomater', 'cherry-tomatoes'], ['Babyplommontomater', 'cherry-tomatoes'], ['Bifftomater', 'tomato'],
     ['Granatäpple', 'pomegranates'], ['Granatäppelkärnor', 'pomegranate'], ['Kiwi', 'kiwis'],
     ['Prinskorv', 'small-sausages'], ['Chipolata', 'small-sausages'], ['Grillkorv', 'sausages'],
-    ['Strösocker', 'sugar'], ['Bitsocker', 'sugar'], ['Vaniljsocker', 'sugar-dispenser'],
+    ['Strösocker', 'sugar'], ['Bitsocker', 'sugar-cubes'], ['Vaniljsocker', 'vanilla-sugar'],
     ['Strössel', 'sprinkles'], ['Sockerpärlor', 'sprinkles'],
-    ['Kaffe', 'coffee'], ['Snabbkaffe', 'coffee'], ['Kaffebönor', 'coffee-bean'], ['Espressobönor', 'coffee-bean'],
+    ['Kaffe', 'coffee'], ['Snabbkaffe', 'instant-coffee'], ['Kaffebönor', 'coffee-bean'], ['Espressobönor', 'coffee-bean'],
     ['Couscous', 'couscous'], ['Bulgur', 'couscous'], ['Fiskpinnar', 'fish-fingers'], ['Panerad fisk', 'fish-fingers'],
     ['Pannkakor', 'pancakes'], ['Crêpes', 'pancakes'], ['Potatisplättar', 'potato'],
     ['Kanelflingor', 'cereal-box'], ['Majsflingor', 'cornflakes'], ['Müsli', 'granola'],
@@ -147,7 +154,7 @@ test('the actual add form retains specific names and the renderer uses their SVG
   p.renderPantry();
   const buttons = $('#pantry-list').children.map(li => li.children[0]);
   assert.deepEqual(buttons.slice(0, 5).map(button => button.children[0].src),
-    ['farfalle', 'baguette', 'red-cabbage', 'basil', 'carrot'].map(icon => `assets/icons/${icon}.svg`));
+    ['pasta/farfalle', 'baguette', 'red-cabbage', 'orter/basilika', 'carrot'].map(icon => `assets/icons/${icon}.svg`));
   assert.equal(buttons[0].children[0].alt, '');
   assert.equal(buttons[0].children[0].width, 20);
   assert.equal(buttons.at(-1).className, 'pantry-chip is-unknown');

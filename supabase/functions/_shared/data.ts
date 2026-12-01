@@ -15,7 +15,27 @@ export const data = {
         "farfalle",
         "rigatoni",
         "pastaskruvar",
-        "lasagneplattor"
+        "lasagneplattor",
+        "busiate",
+        "caccavelle",
+        "calamarata",
+        "mezzi paccheri",
+        "campanelle",
+        "gigli",
+        "corzetti",
+        "croxetti",
+        "creste di gallo",
+        "foglie d'ulivo",
+        "gramigna",
+        "lorighittas",
+        "pici",
+        "pinci",
+        "rotini",
+        "stelline",
+        "torchio",
+        "torchietti",
+        "ziti",
+        "zite"
       ]
     },
     "tomat": {
@@ -2721,7 +2741,8 @@ export const data = {
     "portabello": {
       "name": "Portabello",
       "aliases": [
-        "portabello"
+        "portabello",
+        "portobello"
       ]
     },
     "shiitake": {
@@ -2808,10 +2829,30 @@ export const data = {
         "curryblad"
       ]
     },
+    "bronsfankal": {
+      "name": "Bronsfänkål",
+      "aliases": [
+        "bronsfänkål"
+      ]
+    },
+    "fankalsblad": {
+      "name": "Fänkålsblad",
+      "aliases": [
+        "fänkålsblad",
+        "fänkålsblast"
+      ]
+    },
     "dragon": {
       "name": "Dragon",
       "aliases": [
-        "dragon"
+        "dragon",
+        "torkad dragon"
+      ]
+    },
+    "fransk-dragon": {
+      "name": "Fransk dragon",
+      "aliases": [
+        "fransk dragon"
       ]
     },
     "gurkort": {
@@ -2841,7 +2882,14 @@ export const data = {
     "kyndel": {
       "name": "Kyndel",
       "aliases": [
-        "kyndel"
+        "kyndel",
+        "sommarkyndel"
+      ]
+    },
+    "vinterkyndel": {
+      "name": "Vinterkyndel",
+      "aliases": [
+        "vinterkyndel"
       ]
     },
     "korvel": {
@@ -2853,7 +2901,8 @@ export const data = {
     "lagerblad": {
       "name": "Lagerblad",
       "aliases": [
-        "lagerblad"
+        "lagerblad",
+        "torkade lagerblad"
       ]
     },
     "lavendel": {
@@ -2868,16 +2917,43 @@ export const data = {
         "libbsticka"
       ]
     },
+    "bladselleri": {
+      "name": "Bladselleri",
+      "aliases": [
+        "bladselleri",
+        "snittselleri"
+      ]
+    },
+    "selleriblad": {
+      "name": "Selleriblad",
+      "aliases": [
+        "selleriblad",
+        "sellerilöv"
+      ]
+    },
     "marockansk-mynta": {
       "name": "Marockansk mynta",
       "aliases": [
         "marockansk mynta"
       ]
     },
+    "gronmynta": {
+      "name": "Grönmynta",
+      "aliases": [
+        "grönmynta"
+      ]
+    },
+    "pepparmynta": {
+      "name": "Pepparmynta",
+      "aliases": [
+        "pepparmynta"
+      ]
+    },
     "mejram": {
       "name": "Mejram",
       "aliases": [
-        "mejram"
+        "mejram",
+        "torkad mejram"
       ]
     },
     "pandanblad": {
@@ -2892,6 +2968,13 @@ export const data = {
         "ramslök"
       ]
     },
+    "kinesisk-graslok": {
+      "name": "Kinesisk gräslök",
+      "aliases": [
+        "kinesisk gräslök",
+        "vitlöksgräslök"
+      ]
+    },
     "rod-basilika": {
       "name": "Röd basilika",
       "aliases": [
@@ -2901,7 +2984,14 @@ export const data = {
     "salvia": {
       "name": "Salvia",
       "aliases": [
-        "salvia"
+        "salvia",
+        "torkad salvia"
+      ]
+    },
+    "tradgardssyra": {
+      "name": "Trädgårdssyra",
+      "aliases": [
+        "trädgårdssyra"
       ]
     },
     "shiso": {
@@ -11020,7 +11110,40 @@ export const data = {
     "farsk-ravioli": {
       "name": "Färsk ravioli",
       "aliases": [
-        "färsk ravioli"
+        "färsk ravioli",
+        "ravioli"
+      ]
+    },
+    "agnolotti": {
+      "name": "Agnolotti",
+      "aliases": [
+        "agnolotti",
+        "agnolotti del plin"
+      ]
+    },
+    "caramelle": {
+      "name": "Caramelle",
+      "aliases": [
+        "caramelle"
+      ]
+    },
+    "culurgiones": {
+      "name": "Culurgiones",
+      "aliases": [
+        "culurgiones"
+      ]
+    },
+    "mezzelune": {
+      "name": "Mezzelune",
+      "aliases": [
+        "mezzelune"
+      ]
+    },
+    "sacchetti": {
+      "name": "Sacchetti",
+      "aliases": [
+        "sacchetti",
+        "fagottini"
       ]
     },
     "farsk-tagliatelle": {
@@ -15863,6 +15986,42 @@ export const data = {
         "bouquet garni"
       ]
     },
+    "torkad-basilika": {
+      "name": "Torkad basilika",
+      "aliases": [
+        "torkad basilika"
+      ]
+    },
+    "torkad-dill": {
+      "name": "Torkad dill",
+      "aliases": [
+        "torkad dill"
+      ]
+    },
+    "torkad-oregano": {
+      "name": "Torkad oregano",
+      "aliases": [
+        "torkad oregano"
+      ]
+    },
+    "torkad-persilja": {
+      "name": "Torkad persilja",
+      "aliases": [
+        "torkad persilja"
+      ]
+    },
+    "torkad-rosmarin": {
+      "name": "Torkad rosmarin",
+      "aliases": [
+        "torkad rosmarin"
+      ]
+    },
+    "torkad-timjan": {
+      "name": "Torkad timjan",
+      "aliases": [
+        "torkad timjan"
+      ]
+    },
     "ajowan": {
       "name": "Ajowan",
       "aliases": [
@@ -15924,6 +16083,13 @@ export const data = {
       "name": "Chipotlepulver",
       "aliases": [
         "chipotlepulver"
+      ]
+    },
+    "piri-piri": {
+      "name": "Piri piri",
+      "aliases": [
+        "piri piri",
+        "piri piri-chili"
       ]
     },
     "dillfro": {

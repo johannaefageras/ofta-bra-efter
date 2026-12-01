@@ -2827,7 +2827,8 @@
     "name": "Portabello",
     "group": "mushrooms",
     "aliases": [
-      "portabello"
+      "portabello",
+      "portobello"
     ]
   },
   "shiitake": {
@@ -2935,11 +2936,34 @@
       "dill"
     ]
   },
+  "bronsfankal": {
+    "name": "Bronsfänkål",
+    "group": "herbs",
+    "aliases": [
+      "bronsfänkål"
+    ]
+  },
+  "fankalsblad": {
+    "name": "Fänkålsblad",
+    "group": "herbs",
+    "aliases": [
+      "fänkålsblad",
+      "fänkålsblast"
+    ]
+  },
   "dragon": {
     "name": "Dragon",
     "group": "herbs",
     "aliases": [
-      "dragon"
+      "dragon",
+      "torkad dragon"
+    ]
+  },
+  "fransk-dragon": {
+    "name": "Fransk dragon",
+    "group": "herbs",
+    "aliases": [
+      "fransk dragon"
     ]
   },
   "gurkort": {
@@ -2974,7 +2998,15 @@
     "name": "Kyndel",
     "group": "herbs",
     "aliases": [
-      "kyndel"
+      "kyndel",
+      "sommarkyndel"
+    ]
+  },
+  "vinterkyndel": {
+    "name": "Vinterkyndel",
+    "group": "herbs",
+    "aliases": [
+      "vinterkyndel"
     ]
   },
   "korvel": {
@@ -2988,7 +3020,8 @@
     "name": "Lagerblad",
     "group": "herbs",
     "aliases": [
-      "lagerblad"
+      "lagerblad",
+      "torkade lagerblad"
     ]
   },
   "lavendel": {
@@ -3005,6 +3038,22 @@
       "libbsticka"
     ]
   },
+  "bladselleri": {
+    "name": "Bladselleri",
+    "group": "herbs",
+    "aliases": [
+      "bladselleri",
+      "snittselleri"
+    ]
+  },
+  "selleriblad": {
+    "name": "Selleriblad",
+    "group": "herbs",
+    "aliases": [
+      "selleriblad",
+      "sellerilöv"
+    ]
+  },
   "marockansk-mynta": {
     "name": "Marockansk mynta",
     "group": "herbs",
@@ -3012,11 +3061,26 @@
       "marockansk mynta"
     ]
   },
+  "gronmynta": {
+    "name": "Grönmynta",
+    "group": "herbs",
+    "aliases": [
+      "grönmynta"
+    ]
+  },
+  "pepparmynta": {
+    "name": "Pepparmynta",
+    "group": "herbs",
+    "aliases": [
+      "pepparmynta"
+    ]
+  },
   "mejram": {
     "name": "Mejram",
     "group": "herbs",
     "aliases": [
-      "mejram"
+      "mejram",
+      "torkad mejram"
     ]
   },
   "pandanblad": {
@@ -3033,6 +3097,14 @@
       "ramslök"
     ]
   },
+  "kinesisk-graslok": {
+    "name": "Kinesisk gräslök",
+    "group": "herbs",
+    "aliases": [
+      "kinesisk gräslök",
+      "vitlöksgräslök"
+    ]
+  },
   "rod-basilika": {
     "name": "Röd basilika",
     "group": "herbs",
@@ -3044,7 +3116,15 @@
     "name": "Salvia",
     "group": "herbs",
     "aliases": [
-      "salvia"
+      "salvia",
+      "torkad salvia"
+    ]
+  },
+  "tradgardssyra": {
+    "name": "Trädgårdssyra",
+    "group": "herbs",
+    "aliases": [
+      "trädgårdssyra"
     ]
   },
   "shiso": {
@@ -12617,7 +12697,45 @@
     "name": "Färsk ravioli",
     "group": "grains",
     "aliases": [
-      "färsk ravioli"
+      "färsk ravioli",
+      "ravioli"
+    ]
+  },
+  "agnolotti": {
+    "name": "Agnolotti",
+    "group": "grains",
+    "aliases": [
+      "agnolotti",
+      "agnolotti del plin"
+    ]
+  },
+  "caramelle": {
+    "name": "Caramelle",
+    "group": "grains",
+    "aliases": [
+      "caramelle"
+    ]
+  },
+  "culurgiones": {
+    "name": "Culurgiones",
+    "group": "grains",
+    "aliases": [
+      "culurgiones"
+    ]
+  },
+  "mezzelune": {
+    "name": "Mezzelune",
+    "group": "grains",
+    "aliases": [
+      "mezzelune"
+    ]
+  },
+  "sacchetti": {
+    "name": "Sacchetti",
+    "group": "grains",
+    "aliases": [
+      "sacchetti",
+      "fagottini"
     ]
   },
   "farsk-tagliatelle": {
@@ -15601,7 +15719,27 @@
       "farfalle",
       "rigatoni",
       "pastaskruvar",
-      "lasagneplattor"
+      "lasagneplattor",
+      "busiate",
+      "caccavelle",
+      "calamarata",
+      "mezzi paccheri",
+      "campanelle",
+      "gigli",
+      "corzetti",
+      "croxetti",
+      "creste di gallo",
+      "foglie d'ulivo",
+      "gramigna",
+      "lorighittas",
+      "pici",
+      "pinci",
+      "rotini",
+      "stelline",
+      "torchio",
+      "torchietti",
+      "ziti",
+      "zite"
     ]
   },
   "fettuccine": {
@@ -18380,6 +18518,48 @@
       "bouquet garni"
     ]
   },
+  "torkad-basilika": {
+    "name": "Torkad basilika",
+    "group": "herbs",
+    "aliases": [
+      "torkad basilika"
+    ]
+  },
+  "torkad-dill": {
+    "name": "Torkad dill",
+    "group": "herbs",
+    "aliases": [
+      "torkad dill"
+    ]
+  },
+  "torkad-oregano": {
+    "name": "Torkad oregano",
+    "group": "herbs",
+    "aliases": [
+      "torkad oregano"
+    ]
+  },
+  "torkad-persilja": {
+    "name": "Torkad persilja",
+    "group": "herbs",
+    "aliases": [
+      "torkad persilja"
+    ]
+  },
+  "torkad-rosmarin": {
+    "name": "Torkad rosmarin",
+    "group": "herbs",
+    "aliases": [
+      "torkad rosmarin"
+    ]
+  },
+  "torkad-timjan": {
+    "name": "Torkad timjan",
+    "group": "herbs",
+    "aliases": [
+      "torkad timjan"
+    ]
+  },
   "ajowan": {
     "name": "Ajowan",
     "group": "herbs",
@@ -18451,6 +18631,14 @@
     "group": "herbs",
     "aliases": [
       "chipotlepulver"
+    ]
+  },
+  "piri-piri": {
+    "name": "Piri piri",
+    "group": "herbs",
+    "aliases": [
+      "piri piri",
+      "piri piri-chili"
     ]
   },
   "dillfro": {
