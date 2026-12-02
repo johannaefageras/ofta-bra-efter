@@ -107,13 +107,8 @@ const pantryIconFoods = {
   ],
   "red-onion": ["rodlok"],
   rhubarb: ["rabarber"],
-  "root-vegetables": [
-    "rotfrukter",
-    "kalrot",
-    "svartrot",
-    "kassava",
-    "rotfruktsmix",
-  ],
+  "root-vegetables": ["rotfrukter", "svartrot", "kassava", "rotfruktsmix"],
+  swede: ["kalrot"],
   horseradish: [
     "pepparrot",
     "riven-pepparrot-pa-burk",
@@ -168,7 +163,7 @@ const pantryIconFoods = {
     "zucchininudlar",
     "squashnudlar",
   ],
-  // One large tomato for the big and dried kinds, a vine for "Tomater", a punnet for the small
+  // One large tomato for the big and half-dried kinds, a vine for "Tomater", a punnet for the small
   // ones. Körsbärs- and cocktailtomater share the tomat key, so they are matched by name below.
   tomato: [
     "bifftomater",
@@ -176,8 +171,8 @@ const pantryIconFoods = {
     "gula-tomater",
     "oxhjartatomat",
     "halvtorkade-tomater",
-    "soltorkade-tomater",
   ],
+  "sun-dried-tomatoes": ["soltorkade-tomater"],
   tomatoes: ["tomat"],
   "cherry-tomatoes": ["babyplommontomater", "tomatmix"],
   vegetables: [
@@ -219,11 +214,8 @@ const pantryIconFoods = {
     "potatis",
     "bakpotatis",
     "bla-potatis",
-    "delikatesspotatis",
     "rod-potatis",
     "skalad-potatis",
-    "smapotatis",
-    "sparrispotatis",
     "skivad-fryst-potatis",
     "potatistarningar",
     "fardigkokt-potatis",
@@ -248,6 +240,8 @@ const pantryIconFoods = {
     "pommes-chateau",
     "pommes-noisettes",
   ],
+  // Small, waxy new potatoes. Färskpotatis is a word of Potatis, so it is matched by name below.
+  "new-potatoes": ["delikatesspotatis", "smapotatis", "sparrispotatis"],
   "potato-wedges": ["klyftpotatis", "rostad-potatis"],
   "french-fries": [
     "pommes-frites",
@@ -270,6 +264,7 @@ const pantryIconFoods = {
   ],
   "portobello-mushrooms": ["portabello"],
   "shiitake-mushrooms": ["shiitake", "torkad-shiitake"],
+  "oyster-mushrooms": ["ostronskivling"],
 
   beans: [
     "bonor",
@@ -299,6 +294,7 @@ const pantryIconFoods = {
     "foul-medames-kokta-favabonor",
   ],
   "kidney-beans": ["roda-bonor"],
+  "black-beans": ["fermenterade-svarta-bonor"],
   chickpeas: ["kikarter", "chana-dal-delade-kikartor"],
   lentils: [
     "linser",
@@ -331,13 +327,8 @@ const pantryIconFoods = {
     "skarbonor",
     "vaxbonor",
   ],
-  peas: [
-    "arter",
-    "artor",
-    "farska-artor-i-balja",
-    "graartor",
-    "grona-torkade-artor",
-  ],
+  peas: ["arter", "farska-artor-i-balja", "graartor", "grona-torkade-artor"],
+  "yellow-split-peas": ["artor"],
   "sugar-snap-peas": ["sockerartor", "sugarsnaps"],
 
   apple: [
@@ -361,15 +352,14 @@ const pantryIconFoods = {
   berries: [
     "bar",
     "farsk-barmix",
-    "tranbar",
-    "torkade-tranbar",
-    "roda-vinbar",
     "vita-vinbar",
     "aronia",
     "akerbar",
     "mullbar",
     "torkade-mullbar",
   ],
+  cranberries: ["tranbar", "torkade-tranbar"],
+  redcurrants: ["roda-vinbar"],
   "frozen-berries": ["barmix", "skogsbarsmix"],
   blackberries: ["bjornbar"],
   blueberries: ["blabar", "vilda-blabar", "torkade-blabar"],
@@ -426,6 +416,7 @@ const pantryIconFoods = {
   ],
   plums: ["plommon", "gula-plommon", "krikon", "mirabeller"],
   prunes: ["katrinplommon"],
+  raisins: ["russin", "gula-russin", "korinter", "sultanrussin"],
   // The whole fruit, and the cut one for its seeds.
   pomegranates: ["granatapple"],
   pomegranate: ["granatappelkarnor", "frysta-granatappelkarnor"],
@@ -700,6 +691,21 @@ const pantryIconFoods = {
     "stracchino",
     "twarog-tvorog",
   ],
+  // Mjukost and the flavoured cheese spreads, which come in a tube.
+  "cheese-spread-in-tube": [
+    "mjukost",
+    "latt-mjukost",
+    "laktosfri-mjukost",
+    "mjukost-med-smak",
+    "baconost-pa-tub",
+    "cheddarost-pa-tub",
+    "graddost-pa-tub",
+    "kraftost-pa-tub",
+    "renost-pa-tub",
+    "rakost-pa-tub",
+    "skinkost-pa-tub",
+    "adelost-pa-tub",
+  ],
   cream: [
     "gradde",
     "matlagningsgradde",
@@ -773,8 +779,6 @@ const pantryIconFoods = {
     "hampadryck",
     "hasselnotsdryck",
     "kokosdryck",
-    "mandeldryck",
-    "osotad-mandeldryck",
     "potatisdryck",
     "risdryck",
     "artdryck",
@@ -786,6 +790,7 @@ const pantryIconFoods = {
     "ekologisk-havredryck",
     "glutenfri-havredryck",
   ],
+  "almond-milk": ["mandeldryck", "osotad-mandeldryck"],
   "soy-milk": [
     "sojadryck",
     "barista-sojadryck",
@@ -945,7 +950,6 @@ const pantryIconFoods = {
     "blodkorv",
   ],
   sausages: [
-    "falukorv",
     "brackkorv",
     "chilikorv",
     "flaskkorv",
@@ -978,7 +982,6 @@ const pantryIconFoods = {
     "rode-polser-roda-danska-korvar",
     "vegobratwurst",
     "vegochorizo",
-    "vegofalukorv",
     "vegogrillkorv",
     "vegokabanoss",
     "vegokorv",
@@ -992,6 +995,7 @@ const pantryIconFoods = {
     "salsiccia",
     "kabanosy",
   ],
+  falukorv: ["falukorv", "vegofalukorv"],
   "small-sausages": [
     "prinskorv",
     "cocktailkorv",
@@ -1068,14 +1072,11 @@ const pantryIconFoods = {
     "fiskblock",
   ],
   "salmon-fillet": [
-    "lax",
     "laxfile",
     "laxkotletter",
     "laxsida",
     "marinerad-laxfile",
     "sashimilax",
-    "gravad-lax",
-    "kallrokta-laxbitar",
     "rokt-laxsida",
     "varmrokt-pepparlax",
     "inkokt-lax",
@@ -1084,6 +1085,14 @@ const pantryIconFoods = {
     "frysta-laxkuber",
     "laxportioner",
     "vildfangad-lax",
+  ],
+  // Thin slices of cold-smoked or cured fish. Varmrökt lax shares the lax key, but it comes as
+  // a piece of fillet, so it is matched by name below.
+  "smoked-salmon": [
+    "lax",
+    "gravad-lax",
+    "kallrokta-laxbitar",
+    "kallrokt-regnbage",
   ],
   "canned-fish": [
     "makrill",
@@ -1172,6 +1181,13 @@ const pantryIconFoods = {
     "smorgaskaviar-pa-burk",
     "tangkaviar-tangrom",
   ],
+  "fish-roe-spread-in-tube": [
+    "tubkaviar",
+    "latt-tubkaviar",
+    "mild-tubkaviar",
+    "tubkaviar-med-dill",
+    "vegansk-tubkaviar",
+  ],
   egg: ["agg", "ankagg", "gasagg", "kokta-agg", "vaktelagg", "aggvita"],
   eggs: [
     "ekologiska-agg",
@@ -1210,6 +1226,13 @@ const pantryIconFoods = {
     "jordnotssmor-utan-tillsatt-socker",
     "krispigt-jordnotssmor",
   ],
+  "chocolate-spread": [
+    "chokladkram",
+    "vit-chokladkram",
+    "sockerfri-chokladkram",
+    "mjolkfri-chokladkram",
+    "notkram",
+  ],
   "pine-nuts": ["pinjenotter"],
   pistachios: [
     "pistagenotter",
@@ -1219,28 +1242,30 @@ const pantryIconFoods = {
     "pistagekram",
     "pistagepasta",
   ],
-  walnuts: ["valnot", "pekannotter"],
+  walnuts: ["valnot"],
+  pecans: ["pekannotter"],
+  "macadamia-nuts": ["macadamianotter"],
+  "mixed-nuts": ["notmix", "saltad-notmix", "notter-med-skal"],
   seeds: [
     "fron",
     "basilikafron",
-    "chiafron",
     "froblandning",
     "hampafron",
     "krossat-linfro",
     "linfron",
     "melonkarnor",
     "psylliumfron",
-    "solroskarnor",
     "svarta-sesamfron",
     "vallmofron",
     "egusifron",
     "ogbonofron",
-    "rostade-och-saltade-solrosfron",
     "snackmix-med-fron",
   ],
+  // Pumpafrön, sesamfrön and solrosfrön are words of Frön, so they are matched by name below.
+  "chia-seeds": ["chiafron"],
+  "sunflower-seeds": ["solroskarnor", "rostade-och-saltade-solrosfron"],
   flour: [
     "vetemjol",
-    "potatismjol",
     "majsmjol",
     "bovetemjol",
     "rismjol",
@@ -1265,6 +1290,16 @@ const pantryIconFoods = {
     "yamsmjol",
   ],
   cornstarch: ["majsstarkelse"],
+  "potato-starch": ["potatismjol"],
+  "pizza-dough": [
+    "pizzadeg",
+    "glutenfri-pizzadeg",
+    "farsk-pizzabotten",
+    "glutenfri-pizzabotten",
+    "pizzabottnar",
+    "pizzadegmix",
+  ],
+  "puff-pastry": ["smordeg", "fryst-smordeg", "glutenfri-smordeg", "filodeg"],
   breadcrumbs: ["strobrod", "panko", "glutenfritt-strobrod"],
   gelatin: ["gelatinblad", "gelatinpulver"],
   oats: [
@@ -1312,14 +1347,16 @@ const pantryIconFoods = {
     "couscous",
     "fullkornscouscous",
     "parlcouscous",
+    "couscoussallad",
+    "hirs",
+    "hirsgryn",
+  ],
+  bulgur: [
     "bulgur",
     "fin-bulgur",
     "grov-bulgur",
     "fardigkokt-bulgur",
-    "couscoussallad",
     "bulgursallad",
-    "hirs",
-    "hirsgryn",
   ],
   granola: [
     "granola",
@@ -1331,6 +1368,8 @@ const pantryIconFoods = {
     "appel-och-kanelgranola",
     "glutenfri-granola",
     "ketogranola",
+  ],
+  muesli: [
     "musli",
     "birchermusli",
     "barmusli",
@@ -1388,7 +1427,7 @@ const pantryIconFoods = {
   "pasta/strozzapreti": ["strozzapreti"],
   "pasta/trofie": ["trofie"],
   "pasta/stelline": ["soppasta"],
-  spagheti: [
+  spaghetti: [
     "nudlar",
     "ramennudlar",
     "snabbnudlar",
@@ -1422,12 +1461,10 @@ const pantryIconFoods = {
     "danskt-ragbrod",
     "finskt-ragbrod",
     "focaccia",
-    "formfranska",
     "franskbrod",
     "fruktbrod",
     "frobrod",
     "fullkornsbrod",
-    "fullkornsrostbrod",
     "grovbrod",
     "havrebrod",
     "halkaka",
@@ -1456,6 +1493,8 @@ const pantryIconFoods = {
     "ciabatta",
     "tekakor",
   ],
+  // Bread bought sliced. Rostbröd, formbröd and toast are words of Bröd: matched by name below.
+  "sliced-bread": ["formfranska", "fullkornsrostbrod", "glutenfritt-brod"],
   baguette: [
     "fullkornsbaguette",
     "minibaguetter",
@@ -1472,6 +1511,9 @@ const pantryIconFoods = {
     "glutenfria-tortillas",
     "lagkolhydrattortillas",
   ],
+  // Soft tunnbröd. Hårt tunnbröd keeps the crispbread.
+  tunnbrod: ["mjukt-tunnbrod", "glutenfritt-tunnbrod", "tunnbrodsrulle"],
+  naan: ["naanbrod"],
   "burger-buns": [
     "hamburgerbrod",
     "briochehamburgerbrod",
@@ -1505,6 +1547,13 @@ const pantryIconFoods = {
     "surdegsknacke",
     "tunt-knackebrod",
     "hart-tunnbrod",
+  ],
+  "rice-cakes": [
+    "riskakor",
+    "riskakor-med-choklad",
+    "riskakor-med-yoghurt",
+    "miniriskakor",
+    "majskakor",
   ],
   sandwiches: [
     "banh-mi",
@@ -1750,6 +1799,18 @@ const pantryIconFoods = {
     "akerbarssylt",
   ],
   ketchup: ["ketchup", "chiliketchup", "curryketchup", "sockerfri-ketchup"],
+  "bbq-sauce": ["bbq-sas", "sockerfri-bbq-sas"],
+  // Thin red chilli sauces in a bottle. Sambal, harissa and chilipasta are pastes and keep their
+  // category's icon.
+  "hot-sauce": [
+    "hot-sauce",
+    "chilisas",
+    "sriracha",
+    "piri-piri-sas",
+    "habanerosas",
+    "buffalosas",
+  ],
+  "sweet-chili-sauce": ["sweet-chili-sas"],
   "pasta-sauce": ["pastasas", "tomatsas", "arrabbiatasas"],
   salsa: ["salsa", "chunky-salsa", "tacosas", "mild-tacosas", "stark-tacosas"],
   "salad-dressing": [
@@ -1791,6 +1852,7 @@ const pantryIconFoods = {
     "vegansk-majonnas",
     "japansk-majonnas",
   ],
+  pesto: ["pesto", "mjolkfri-pesto"],
   // The dark, thin sauces poured from a bottle. Red chilli sauces aren't this colour.
   "soy-sauce": [
     "soja",
@@ -1809,6 +1871,18 @@ const pantryIconFoods = {
     "vegetarisk-ostronsas",
     "fisksas",
     "worcestershiresas",
+  ],
+  // Stock as cubes. Liquid stock and fond come in bottles and keep their category's icon.
+  "stock-cubes": [
+    "buljong",
+    "kottbuljong",
+    "oxbuljong",
+    "kalvbuljong",
+    "fiskbuljong",
+    "svampbuljong",
+    "skaldjursbuljong",
+    "ekologisk-buljong",
+    "saltreducerad-buljong",
   ],
   "tomato-puree": ["tomatpure"],
   olives: [
@@ -1848,8 +1922,8 @@ const pantryIconFoods = {
     "tomatjuice",
     "tranbarsjuice",
     "tropisk-juice",
-    "appeljuice",
   ],
+  "apple-juice": ["appeljuice", "appelmust"],
   // Sugar as it's bought, in a bag. Vanilla sugar comes in a shaker, like the dispenser.
   sugar: [
     "socker",
@@ -1874,6 +1948,25 @@ const pantryIconFoods = {
   "sugar-cubes": ["bitsocker"],
   "pearl-sugar": ["parlsocker"],
   "vanilla-sugar": ["vaniljsocker", "vanillinsocker"],
+  // Pale syrups in a squeeze bottle, and the dark ones in a brown bottle.
+  "light-baking-syrup": [
+    "sirap",
+    "vit-sirap",
+    "glukossirap",
+    "majssirap",
+    "pannkakssirap",
+    "agavesirap",
+    "rissirap",
+    "sockerfri-sirap",
+  ],
+  "dark-syrup": [
+    "mork-sirap",
+    "brodsirap",
+    "melass",
+    "lonnsirap",
+    "dadelsirap",
+    "johannesbrodsirap",
+  ],
   vanilla: [
     "vaniljstang",
     "vaniljpulver",
@@ -2322,6 +2415,13 @@ const pantryIconNames = {
   "raw-chicken": ["hel kyckling"],
   "butternut-squash": ["butternut", "butternutpumpa"],
   "kidney-beans": ["kidneybönor"],
+  "black-beans": ["svarta bönor"],
+  "new-potatoes": ["färskpotatis"],
+  "salmon-fillet": ["varmrökt lax"],
+  "sliced-bread": ["rostbröd", "formbröd", "toast", "brödskivor"],
+  "pumpkin-seeds": ["pumpafrön", "pumpakärnor"],
+  "sesame-seeds": ["sesamfrön", "sesam"],
+  "sunflower-seeds": ["solrosfrön"],
   "dried-terragon": ["torkad dragon"],
   "dried-bay-leaves": ["torkade lagerblad"],
   "dried-marjoram": ["torkad mejram"],
@@ -2457,12 +2557,21 @@ const pantryIconGroceries = {
     "foder-for-steriliserad-katt",
     "seniorfoder-for-katt",
   ],
+  "cat-litter": [
+    "kattsand",
+    "klumpbildande-kattsand",
+    "kattstro-av-trapellets",
+  ],
   "dog-food": [
     "hundmat-torr",
     "hundmat-vat",
     "fryst-hundfoder",
     "seniorfoder-for-hund",
     "spannmalsfritt-hundfoder",
+  ],
+  "sunflower-seeds": [
+    "solroskarnor-for-faglar",
+    "skalade-solroskarnor-for-faglar",
   ],
 };
 

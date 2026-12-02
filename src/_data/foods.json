@@ -291,7 +291,8 @@
     "group": "nuts",
     "aliases": [
       "pumpafrön",
-      "sesamfrön"
+      "sesamfrön",
+      "pumpakärnor"
     ]
   },
   "tahini": {
@@ -1632,7 +1633,8 @@
     "name": "Röda vinbär",
     "group": "fruit",
     "aliases": [
-      "röda vinbär"
+      "röda vinbär",
+      "rödvinbär"
     ]
   },
   "ronnbar": {
@@ -2813,7 +2815,8 @@
     "name": "Ostronskivling",
     "group": "mushrooms",
     "aliases": [
-      "ostronskivling"
+      "ostronskivling",
+      "ostronsvamp"
     ]
   },
   "pioppino": {
@@ -4299,7 +4302,8 @@
     "name": "Mandeldryck",
     "group": "pantry",
     "aliases": [
-      "mandeldryck"
+      "mandeldryck",
+      "mandelmjölk"
     ]
   },
   "mandelyoghurt": {
@@ -9562,7 +9566,8 @@
     "name": "Tubkaviar",
     "group": "fish",
     "aliases": [
-      "tubkaviar"
+      "tubkaviar",
+      "kaviar"
     ]
   },
   "tubkaviar-med-dill": {
@@ -13766,14 +13771,16 @@
     "name": "Mjukt tunnbröd",
     "group": "grains",
     "aliases": [
-      "mjukt tunnbröd"
+      "mjukt tunnbröd",
+      "tunnbröd"
     ]
   },
   "naanbrod": {
     "name": "Naanbröd",
     "group": "grains",
     "aliases": [
-      "naanbröd"
+      "naanbröd",
+      "naan"
     ]
   },
   "paratha": {
@@ -15598,7 +15605,8 @@
     "name": "Nötkräm",
     "group": "nuts",
     "aliases": [
-      "nötkräm"
+      "nötkräm",
+      "hasselnötskräm"
     ]
   },
   "pistagekram": {
@@ -17319,7 +17327,8 @@
     "name": "BBQ-sås",
     "group": "pantry",
     "aliases": [
-      "bbq-sås"
+      "bbq-sås",
+      "barbecuesås"
     ]
   },
   "brown-sauce": {
@@ -18051,7 +18060,8 @@
     "name": "Nötmix",
     "group": "nuts",
     "aliases": [
-      "nötmix"
+      "nötmix",
+      "blandade nötter"
     ]
   },
   "notter-med-skal": {
@@ -20203,7 +20213,9 @@
     "name": "Sweet chili-sås",
     "group": "pantry",
     "aliases": [
-      "sweet chili-sås"
+      "sweet chili-sås",
+      "sweet chilisås",
+      "sweet chili"
     ]
   },
   "szechuansas": {

@@ -41,7 +41,7 @@ test('groceries that are not food are known and illustrated, but never become in
   for (const [name, icon] of [
     ['Rengöringsmedel', 'all-purpose-cleaner'], ['Allrengöring', 'all-purpose-cleaner'],
     ['Toalettrengöring', 'toilet-cleaner'], ['Diskmedel', 'dish-soap'], ['toalettpapper', 'toilet-paper'],
-    ['Kattmat', 'cat-food'], ['Tvål', 'soap-bar'], ['Deodorant', 'deodorant'], ['Blöjor', null], ['Diskborste', null],
+    ['Kattmat', 'cat-food'], ['Kattsand', 'cat-litter'], ['Tvål', 'soap-bar'], ['Deodorant', 'deodorant'], ['Blöjor', null], ['Diskborste', null],
   ]) {
     assert.equal(p.iconForPantryFood(name), icon, name);
     assert.equal(p.isUnknownIngredient(name), false, `${name} is known`);
@@ -57,6 +57,10 @@ test('groceries that are not food are known and illustrated, but never become in
 
 test('reviewed food pairings use existing foods and SVGs, with no conflicting keys or names', () => {
   const p = page();
+  // Unpaired foods fall back to their group's picture.
+  for (const [group, {icon}] of Object.entries(foodGroups)) {
+    assert.ok(existsSync(new URL(`../src/assets/icons/${icon}.svg`, import.meta.url)), `${group}: ${icon}`);
+  }
   const groups = JSON.parse(vm.runInContext('JSON.stringify(pantryIconFoods)', p));
   const names = JSON.parse(vm.runInContext('JSON.stringify(pantryIconNames)', p));
   const keys = new Set(), words = new Set();
@@ -131,21 +135,34 @@ test('product forms choose suitable pictures and unknown items remain unillustra
     ['Havredryck', 'oat-milk'], ['Fryst tärnad sötpotatis', 'sweet-potatoes'],
     ['Tonfisk i olja', 'canned-tuna'], ['Tonfisk', 'fish'],
     ['Laxfilé', 'salmon-fillet'], ['Popcorn', 'popcorn'],
+    ['Rökt lax', 'smoked-salmon'], ['Gravad lax', 'smoked-salmon'], ['Varmrökt lax', 'salmon-fillet'],
+    ['Kaviar', 'fish-roe-spread-in-tube'], ['Stenbitsrom', 'roe'], ['Mjukost', 'cheese-spread-in-tube'], ['Räkost på tub', 'cheese-spread-in-tube'],
+    ['Bröd', 'bread-loaf'], ['Rostbröd', 'sliced-bread'], ['Formfranska', 'sliced-bread'],
+    ['Tunnbröd', 'tunnbrod'], ['Hårt tunnbröd', 'crisp-bread'], ['Naan', 'naan'], ['Riskakor', 'rice-cakes'],
+    ['Svarta bönor', 'black-beans'], ['Gula ärter', 'yellow-split-peas'], ['Gröna ärter', 'peas'],
+    ['Buljongtärning', 'stock-cubes'], ['Kalvfond', 'olive-oil'], ['Ljus sirap', 'light-baking-syrup'], ['Mörk sirap', 'dark-syrup'],
+    ['Mandelmjölk', 'almond-milk'], ['Äppeljuice', 'apple-juice'], ['Nötkräm', 'chocolate-spread'], ['Nötmix', 'mixed-nuts'],
+    ['Russin', 'raisins'], ['Tranbär', 'cranberries'], ['Röda vinbär', 'redcurrants'], ['Vita vinbär', 'berries'],
+    ['Falukorv', 'falukorv'], ['Ostronsvamp', 'oyster-mushrooms'], ['Soltorkade tomater', 'sun-dried-tomatoes'],
+    ['Pesto', 'pesto'], ['Pizzadeg', 'pizza-dough'], ['Smördeg', 'puff-pastry'], ['Potatismjöl', 'potato-starch'],
+    ['Macadamianötter', 'macadamia-nuts'], ['Naanbröd', 'naan'],
     ['Linser', 'lentils'], ['Gröna linser', 'lentils'], ['Belugalinser', 'lentils'],
     ['Linssoppa', 'soup-bowl'], ['Mung dal', 'beans'],
     ['Köttfärs', 'minced-meat'], ['Kycklingfärs', 'minced-meat'],
     ['Majonnäs', 'mayonnaise'], ['Vegansk majonnäs', 'mayonnaise'], ['Aioli', 'mayonnaise'],
     ['Jordnötter', 'peanuts'], ['Jordnötssmör', 'peanut-butter'], ['Jordnötsolja', 'olive-oil'],
-    ['Pumpafrön', 'seeds'], ['Sesamfrön', 'seeds'], ['Chiafrön', 'seeds'],
+    ['Pumpafrön', 'pumpkin-seeds'], ['Pumpakärnor', 'pumpkin-seeds'], ['Sesamfrön', 'sesame-seeds'], ['Chiafrön', 'chia-seeds'],
+    ['Solrosfrön', 'sunflower-seeds'], ['Solroskärnor', 'sunflower-seeds'], ['Linfrön', 'seeds'],
     ['Tomatpuré', 'tomato-puree'], ['Krossade tomater', 'canned-tomatoes'],
     ['Apelsin', 'oranges'], ['Natto', 'beans'],
     ['Vinterportlak', 'broccoli'], ['Påhittad råvara', null], ['Diskborste', null],
     ['Tofu', 'tofu'], ['Silkestofu', 'tofu'], ['Tempeh', 'beans'], ['Tofukorv', 'sausages'],
     ['Zucchini', 'zucchini'], ['Squash', 'zucchini'], ['Zucchinisoppa', 'soup-bowl'],
-    ['Valnötter', 'walnuts'], ['Pekannötter', 'walnuts'], ['Valnötsolja', 'almond-oil'],
-    ['Sojasås', 'soy-sauce'], ['Fisksås', 'soy-sauce'], ['Chilisås', 'olive-oil'],
-    ['Potatis', 'potato'], ['Småpotatis', 'potato'], ['Potatismos', 'potato'],
-    ['Pommes frites', 'french-fries'], ['Sötpotatis', 'sweet-potatoes'], ['Rotfrukter', 'root-vegetables'],
+    ['Valnötter', 'walnuts'], ['Pekannötter', 'pecans'], ['Valnötsolja', 'almond-oil'],
+    ['Sojasås', 'soy-sauce'], ['Fisksås', 'soy-sauce'], ['Chilisås', 'hot-sauce'],
+    ['Sweet chili-sås', 'sweet-chili-sauce'], ['Sambal oelek', 'olive-oil'], ['BBQ-sås', 'bbq-sauce'],
+    ['Potatis', 'potato'], ['Småpotatis', 'new-potatoes'], ['Färskpotatis', 'new-potatoes'], ['Potatismos', 'potato'],
+    ['Pommes frites', 'french-fries'], ['Sötpotatis', 'sweet-potatoes'], ['Rotfrukter', 'root-vegetables'], ['Kålrot', 'swede'],
     ['Tomater', 'tomatoes'], ['Kvisttomater', 'tomatoes'], ['Körsbärstomater', 'cherry-tomatoes'],
     ['Cocktailtomater', 'cherry-tomatoes'], ['Babyplommontomater', 'cherry-tomatoes'], ['Bifftomater', 'tomato'],
     ['Granatäpple', 'pomegranates'], ['Granatäppelkärnor', 'pomegranate'], ['Kiwi', 'kiwis'],
@@ -153,9 +170,9 @@ test('product forms choose suitable pictures and unknown items remain unillustra
     ['Strösocker', 'sugar'], ['Bitsocker', 'sugar-cubes'], ['Vaniljsocker', 'vanilla-sugar'],
     ['Strössel', 'sprinkles'], ['Sockerpärlor', 'sprinkles'],
     ['Kaffe', 'coffee'], ['Snabbkaffe', 'instant-coffee'], ['Kaffebönor', 'coffee-bean'], ['Espressobönor', 'coffee-bean'],
-    ['Couscous', 'couscous'], ['Bulgur', 'couscous'], ['Fiskpinnar', 'fish-fingers'], ['Panerad fisk', 'fish-fingers'],
+    ['Couscous', 'couscous'], ['Bulgur', 'bulgur'], ['Fiskpinnar', 'fish-fingers'], ['Panerad fisk', 'fish-fingers'],
     ['Pannkakor', 'pancakes'], ['Crêpes', 'pancakes'], ['Potatisplättar', 'potato'],
-    ['Kanelflingor', 'cereal-box'], ['Majsflingor', 'cornflakes'], ['Müsli', 'granola'],
+    ['Kanelflingor', 'cereal-box'], ['Majsflingor', 'cornflakes'], ['Müsli', 'muesli'], ['Granola', 'granola'],
     ['Rapsolja', 'rapeseed-oil'], ['Matolja', 'rapeseed-oil'], ['Kallpressad rapsolja', 'rapeseed-oil'],
     ['Olivolja', 'olive-oil'], ['Färsk jäst', 'yeast'], ['Torrjäst', 'yeast'], ['Näringsjäst', 'olive-oil'],
   ]) assert.equal(p.iconForPantryFood(name), icon, name);

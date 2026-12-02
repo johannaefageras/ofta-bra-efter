@@ -647,6 +647,7 @@ export const data = {
       "aliases": [
         "pumpafrön",
         "sesamfrön",
+        "pumpakärnor",
         "solrosfrön",
         "sesam"
       ]
@@ -1808,7 +1809,8 @@ export const data = {
     "roda-vinbar": {
       "name": "Röda vinbär",
       "aliases": [
-        "röda vinbär"
+        "röda vinbär",
+        "rödvinbär"
       ]
     },
     "ronnbar": {
@@ -2729,7 +2731,8 @@ export const data = {
     "ostronskivling": {
       "name": "Ostronskivling",
       "aliases": [
-        "ostronskivling"
+        "ostronskivling",
+        "ostronsvamp"
       ]
     },
     "pioppino": {
@@ -3976,7 +3979,8 @@ export const data = {
     "mandeldryck": {
       "name": "Mandeldryck",
       "aliases": [
-        "mandeldryck"
+        "mandeldryck",
+        "mandelmjölk"
       ]
     },
     "mandelyoghurt": {
@@ -8442,7 +8446,8 @@ export const data = {
     "tubkaviar": {
       "name": "Tubkaviar",
       "aliases": [
-        "tubkaviar"
+        "tubkaviar",
+        "kaviar"
       ]
     },
     "tubkaviar-med-dill": {
@@ -12027,13 +12032,15 @@ export const data = {
     "mjukt-tunnbrod": {
       "name": "Mjukt tunnbröd",
       "aliases": [
-        "mjukt tunnbröd"
+        "mjukt tunnbröd",
+        "tunnbröd"
       ]
     },
     "naanbrod": {
       "name": "Naanbröd",
       "aliases": [
-        "naanbröd"
+        "naanbröd",
+        "naan"
       ]
     },
     "paratha": {
@@ -13583,7 +13590,8 @@ export const data = {
     "notkram": {
       "name": "Nötkräm",
       "aliases": [
-        "nötkräm"
+        "nötkräm",
+        "hasselnötskräm"
       ]
     },
     "pistagekram": {
@@ -14972,7 +14980,8 @@ export const data = {
     "bbq-sas": {
       "name": "BBQ-sås",
       "aliases": [
-        "bbq-sås"
+        "bbq-sås",
+        "barbecuesås"
       ]
     },
     "brown-sauce": {
@@ -15592,7 +15601,8 @@ export const data = {
     "notmix": {
       "name": "Nötmix",
       "aliases": [
-        "nötmix"
+        "nötmix",
+        "blandade nötter"
       ]
     },
     "notter-med-skal": {
@@ -17393,7 +17403,9 @@ export const data = {
     "sweet-chili-sas": {
       "name": "Sweet chili-sås",
       "aliases": [
-        "sweet chili-sås"
+        "sweet chili-sås",
+        "sweet chilisås",
+        "sweet chili"
       ]
     },
     "szechuansas": {

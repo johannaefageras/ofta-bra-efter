@@ -3,7 +3,7 @@
 const foodGroups = {
   vegetables: { label: "Grönsaker", icon: "broccoli" },
   legumes: { label: "Baljväxter", icon: "beans" },
-  grains: { label: "Pasta, ris & spannmål", icon: "spagheti" },
+  grains: { label: "Pasta, ris & spannmål", icon: "spaghetti" },
   dairy: { label: "Mejeri", icon: "milk-carton-2" },
   eggs: { label: "Ägg", icon: "eggs" },
   poultry: { label: "Fågel", icon: "chicken-drumstick" },
@@ -399,7 +399,7 @@ const tagIcons = {
   Breakfast: "fried-egg",
   Brunch: "fried-egg",
   Bread: "bread-loaf",
-  Pasta: "spagheti",
+  Pasta: "spaghetti",
   Fish: "fish",
   Seafood: "shrimp",
   Chicken: "chicken-drumstick",
