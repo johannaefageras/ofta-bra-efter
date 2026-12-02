@@ -1,7 +1,8 @@
 // Checks shared shopping lists in a browser, against the stand-in backend: an invitation link from the
 // owner's dialog, signing in from it and joining, both people's changes reaching each other, naming
 // the list and picking its icon, a role lowered to reading only, removal, and leaving; then a second
-// list of the owner's, with an icon of its own, shared, renamed and deleted. The two people are two hosts, localhost and 127.0.0.1,
+// list of the owner's, with an icon of its own, shared, renamed and deleted; last, a new account
+// confirmed from its mail in a tab of its own. The two people are two hosts, localhost and 127.0.0.1,
 // so each has a browser storage of their own.
 //
 // A function for the Playwright tool (browser_run_code_unsafe with this file), not a script for node.
@@ -65,7 +66,7 @@ async (page) => {
   // 2. The invitation link.
   await page.click('[data-shopping-invite]');
   // The radio itself is hidden (sr-only): people click its label, which looks like a button.
-  await page.click('[data-invite-form] label:has(input[value="editor"])');
+  await page.click('[data-invite-form] label[for="shopping-role-editor"]');
   await page.click('[data-invite-form] [type="submit"]');
   await page.waitForFunction(() => document.querySelector('[data-invite-link]').value);
   const link = await page.inputValue('[data-invite-link]');
@@ -79,7 +80,7 @@ async (page) => {
   // 3. Bo opens it signed out, signs in from it and joins.
   await bo.goto(link.replace(anna, boSite));
   await settle(bo);
-  const hashGone = await bo.evaluate(() => location.hash === '' && Boolean(sessionStorage.getItem('restfest-invitation')));
+  const hashGone = await bo.evaluate(() => location.hash === '' && Boolean(localStorage.getItem('restfest-invitation')));
   check('3 the secret leaves the address at once and is kept for the sign-in', hashGone, await bo.evaluate(() => location.href));
   check('3 signed out, the page asks Bo to sign in', /Logga in eller skapa ett konto/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
   await bo.click('[data-invitation-actions] a');
@@ -94,7 +95,7 @@ async (page) => {
   check('3 joined, Anna\'s list is open with Bo\'s own beside it', JSON.stringify(picker) === '["Din lista","Annas lista"]' && pressed === 'Annas lista'
     && await text(bo, '#shopping-panel-title') === 'Annas lista', { picker, pressed });
   check('3 Bo sees Anna\'s items', (await items(bo)).includes('2 l mjölk'), await items(bo));
-  check('3 the invitation is spent', await bo.evaluate(() => sessionStorage.getItem('restfest-invitation')) === null);
+  check('3 the invitation is spent', await bo.evaluate(() => localStorage.getItem('restfest-invitation')) === null);
 
   // 4. Changes reach both.
   await bo.fill('[data-shopping-page-list] [data-shopping-add] [name="text"]', 'Bröd');
@@ -224,7 +225,7 @@ async (page) => {
   // 9. Anna shares it with Bo, who sees only that list of hers.
   await page.click('[data-shopping-invite]');
   check('9 the sharing dialog is for the open list', await text(page, '[data-members-title]') === 'Dela Fest.', await text(page, '[data-members-title]'));
-  await page.click('[data-invite-form] label:has(input[value="editor"])');
+  await page.click('[data-invite-form] label[for="shopping-role-editor"]');
   await page.click('[data-invite-form] [type="submit"]');
   await page.waitForFunction(() => document.querySelector('[data-invite-link]').value);
   const party = await page.inputValue('[data-invite-link]');
@@ -273,6 +274,57 @@ async (page) => {
     && await text(page, '#shopping-panel-title') === 'Stugan' && /Kalas är borttagen/.test(await text(page, '[data-shopping-list-notice]')), { choices, notice: await text(page, '[data-shopping-list-notice]') });
   check('10 Bo loses it, and is told', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Din inköpslista')
     && /inte längre tillgång till Kalas/.test(await text(bo, '[data-shopping-list-notice]')), await text(bo, '[data-shopping-list-notice]'));
+
+  // 11. Cilla, who has no account, opens a link in the same browser after Bo signs out, and creates an
+  // account from it. The mail confirming it opens the site in a new tab, which has the invitation too.
+  await page.click('[data-shopping-invite]');
+  await page.click('[data-invite-form] [type="submit"]');
+  await page.waitForFunction(() => document.querySelector('[data-invite-link]').value);
+  const mailed = await page.inputValue('[data-invite-link]');
+  await page.click('[data-members-close]');
+  await bo.evaluate(() => window.restfestAccount.signOut());
+  await bo.waitForURL(url => !url.pathname.endsWith('inkopslista.html'));
+  await settle(bo);
+  await bo.goto(mailed.replace(anna, boSite));
+  await settle(bo);
+  await bo.click('[data-invitation-actions] a');
+  await bo.waitForURL(url => url.pathname.endsWith('logga-in.html'));
+  await settle(bo);
+  await bo.click('[data-email-open]');
+  await bo.click('[data-email-part] [data-mode="skapa"]');
+  await bo.fill('#auth-name', 'Cilla');
+  await bo.fill('#auth-email', 'cilla@example.se');
+  await bo.fill('#auth-password', 'hemligt123');
+  await bo.click('[data-auth-submit]');
+  await bo.waitForSelector('[data-auth-sent]:not([hidden])');
+  const { link: confirmation } = await control({ confirm: 'cilla@example.se',
+    link: { email: 'cilla@example.se', to: `${boSite}/logga-in.html?till=${encodeURIComponent('/inbjudan/')}` } });
+  const mail = await bo.context().newPage();
+  await mail.goto(confirmation);
+  await mail.waitForURL(url => url.pathname.endsWith('/inbjudan/'));
+  await settle(mail);
+  check('11 the tab the mail opens shows the invitation, with no code in its address', mail.url() === `${boSite}/inbjudan/`
+    && /Anna vill dela sin inköpslista ”Stugan” med dig/.test(await text(mail, '[data-invitation-text]')), [mail.url(), await text(mail, '[data-invitation-text]')]);
+  check('11 the first tab comes to the invitation by itself', await until(bo, () => location.pathname.endsWith('/inbjudan/')
+    && /vill dela sin inköpslista/.test(document.querySelector('[data-invitation-text]')?.textContent)), [bo.url(), await text(bo, '[data-invitation-text]')]);
+  await mail.click('[data-invitation-actions] button');
+  await mail.waitForURL(url => url.pathname.endsWith('inkopslista.html'));
+  await settle(mail);
+  s = await state();
+  check('11 Cilla is on the list, and the invitation is spent', s.lists['anna@example.se'].members['cilla@example.se'] === 'viewer'
+    && await mail.evaluate(() => localStorage.getItem('restfest-invitation')) === null, s.lists['anna@example.se'].members);
+  if (bo.url().endsWith('/inbjudan/')) {
+    await bo.click('[data-invitation-actions] button');
+    await bo.waitForURL(url => url.pathname.endsWith('inkopslista.html'), { timeout: 5000 }).catch(() => {});
+    check('11 "Gå med" in the other tab too just opens the list', bo.url().endsWith('inkopslista.html'), [bo.url(), await text(bo, '[data-invitation-text]')]);
+  }
+  await mail.goto(`${boSite}/inbjudan/`);
+  await settle(mail);
+  check('11 without a code, the page says to open the link again', /Öppna länken du fick igen/.test(await text(mail, '[data-invitation-text]')), await text(mail, '[data-invitation-text]'));
+  await mail.goto(`${boSite}/inbjudan/#${'x'.repeat(21)}`);
+  await settle(mail);
+  check('11 a link cut short says so', /länken ofullständig/.test(await text(mail, '[data-invitation-text]')), await text(mail, '[data-invitation-text]'));
+  await mail.close();
   await bo.close();
   return results;
 }
