@@ -18,7 +18,11 @@ function browser(t, initial = []) {
     setItem: (key, value) => { values.set(key, String(value)); },
     removeItem: key => { values.delete(key); },
   };
+  // Own lists by user id; shared lists by list id. `access` is "list:user" → role, as the database's
+  // shopping_list_members, and `owners` the owners' names.
   const server = new Map();
+  const access = new Map();
+  const owners = new Map();
   const seen = new Set();
   let user = null;
   let down = false;
@@ -33,15 +37,24 @@ function browser(t, initial = []) {
     async fetch(url, options) {
       calls++;
       if (down) throw new Error('offline');
-      const owner = options.headers.Authorization.replace('Bearer token-', '');
-      let items = server.get(owner) ?? [];
-      for (const change of JSON.parse(options.body).changes) {
+      const caller = options.headers.Authorization.replace('Bearer token-', '');
+      const body = JSON.parse(options.body);
+      const name = url.split('/rpc/')[1];
+      if (name === 'my_shopping_lists') {
+        return Response.json({ own: null, shared: [...access].filter(([key]) => key.endsWith(`:${caller}`))
+          .map(([key, role]) => ({ id: key.split(':')[0], role, owner: owners.get(key.split(':')[0]) ?? null })) });
+      }
+      const target = name === 'sync_shared_shopping_list' ? body.list : caller;
+      const role = name === 'sync_shared_shopping_list' ? access.get(`${body.list}:${caller}`) : 'owner';
+      if (!role) return Response.json({ code: '42501', hint: 'no_access' }, { status: 403 });
+      let items = server.get(target) ?? [];
+      for (const change of role === 'viewer' ? [] : body.changes) {
         if (seen.has(change.op)) continue;
         seen.add(change.op);
         items = applyShoppingChanges(items, [change]);
       }
-      server.set(owner, items);
-      return Response.json(items);
+      server.set(target, items);
+      return Response.json(name === 'sync_shared_shopping_list' ? { role, items } : items);
     },
   };
   for (const [key, value] of Object.entries(globals)) {
@@ -52,10 +65,11 @@ function browser(t, initial = []) {
   const client = async () => ({ auth: { getSession: async () => ({ data: { session: { user: { id: user }, access_token: 'token-' + user } } }) } });
   const bridge = () => createShoppingAccount({ client, currentUser: () => user });
   return {
-    bridge, server, storage,
+    bridge, server, storage, access, owners, document,
     user(id) { user = id; },
     down(value) { down = value; },
     calls: () => calls,
+    keys: () => [...values.keys()],
     shown: () => JSON.parse(storage.getItem('restfest-shopping-list')),
     change(api, changes) { globals.setShoppingItems(api.change(changes)); },
   };
@@ -134,4 +148,151 @@ test('deleting an account discards its local cache and outbox while keeping anot
   assert.deepEqual(env.shown(), []);
   assert.equal([...Array(env.storage.length)].map((_, i) => env.storage.key(i)).some(key => key.startsWith('restfest-shopping:A:')), false);
   assert.ok(env.storage.getItem('restfest-shopping:B:items'));
+});
+
+// Shared lists (supabase/migrations/…_shared_shopping_lists.sql): one open at a time, each with its
+// own cache and outbox.
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+async function sharedSetup(t, role = 'editor') {
+  const env = browser(t);
+  env.server.set('A', [item('own')]);
+  env.server.set('list-1', [item('shared')]);
+  env.access.set(`list-1:A`, role);
+  env.owners.set('list-1', 'Bo');
+  env.user('A');
+  const api = env.bridge();
+  api.activate('A');
+  await api.refreshLists();
+  await api.refresh();
+  return { env, api };
+}
+
+test('a shared list opens in place of the own list and keeps its own copy', async t => {
+  const { env, api } = await sharedSetup(t);
+  assert.deepEqual(api.lists().shared, [{ id: 'list-1', role: 'editor', owner: 'Bo' }]);
+  assert.equal(api.lists().open, null, 'the own list is open first');
+  assert.equal(api.choose('list-1'), true);
+  await api.refresh();
+  assert.deepEqual(env.shown().map(item => item.id), ['shared']);
+  assert.equal(api.readOnly(), false);
+  env.change(api, [{ kind: 'add', id: 'milk', item: item('milk') }]);
+  await api.refresh();
+  assert.deepEqual(env.server.get('list-1').map(item => item.id), ['shared', 'milk']);
+  assert.deepEqual(env.server.get('A').map(item => item.id), ['own'], 'the own list is untouched');
+  api.choose(null);
+  await api.refresh();
+  assert.deepEqual(env.shown().map(item => item.id), ['own']);
+  assert.equal(api.choose('not-mine'), false, 'only the visitor\'s own lists open');
+});
+
+test('every tab has the same list open', async t => {
+  const { env, api } = await sharedSetup(t);
+  const other = env.bridge();
+  other.activate('A');
+  api.choose('list-1');
+  // The second tab hasn't seen a storage event yet: its next change follows the choice first.
+  env.change(other, [{ kind: 'add', id: 'from-tab', item: item('from-tab') }]);
+  await other.refresh();
+  assert.deepEqual(env.server.get('list-1').map(item => item.id), ['shared', 'from-tab']);
+  assert.deepEqual(env.server.get('A').map(item => item.id), ['own']);
+});
+
+test('a list the visitor can only read takes no changes, and additions go to their own list', async t => {
+  const { env, api } = await sharedSetup(t, 'viewer');
+  api.choose('list-1');
+  await api.refresh();
+  assert.equal(api.readOnly(), true);
+  env.change(api, [{ kind: 'check', id: 'shared', checked: true }, { kind: 'remove', id: 'shared' }]);
+  assert.deepEqual(env.shown().map(item => [item.id, item.checked]), [['shared', false]]);
+  env.change(api, [{ kind: 'add', id: 'recipe-line', item: item('recipe-line') }]);
+  assert.equal(api.lists().open, null, 'the own list opens');
+  assert.match(api.takeNotice(), /bara läsa Bos lista/);
+  assert.equal(api.takeNotice(), null, 'the message is shown once');
+  await api.refresh();
+  assert.deepEqual(env.server.get('A').map(item => item.id), ['own', 'recipe-line']);
+  assert.deepEqual(env.server.get('list-1').map(item => item.id), ['shared']);
+});
+
+test('a role change on the server switches the open list to reading only', async t => {
+  const { env, api } = await sharedSetup(t);
+  api.choose('list-1');
+  await api.refresh();
+  let announced = 0;
+  env.document.addEventListener('restfest:shopping-lists', () => announced++);
+  env.access.set('list-1:A', 'viewer');
+  await api.refresh();
+  assert.equal(api.readOnly(), true);
+  assert.ok(announced > 0, 'the page hears about it');
+});
+
+test('a list the visitor was removed from leaves the device, unsent changes included', async t => {
+  const { env, api } = await sharedSetup(t);
+  api.choose('list-1');
+  await api.refresh();
+  env.down(true);
+  env.change(api, [{ kind: 'add', id: 'late', item: item('late') }]);
+  await api.refresh();
+  env.down(false);
+  env.access.delete('list-1:A');
+  assert.equal(await api.refresh(), false);
+  await tick();
+  assert.equal(api.lists().open, null);
+  assert.deepEqual(api.lists().shared, []);
+  assert.match(api.takeNotice(), /inte längre tillgång till Bos lista/);
+  assert.deepEqual(env.shown().map(item => item.id), ['own']);
+  assert.equal(env.keys().some(key => key.startsWith('restfest-shopping:A/list-1:')), false);
+  assert.deepEqual(env.server.get('list-1').map(item => item.id), ['shared'], 'the late change never arrives');
+});
+
+test('a list that disappears from the index is dropped too, and leaving says nothing', async t => {
+  const { env, api } = await sharedSetup(t);
+  env.access.set('list-2:A', 'editor');
+  await api.refreshLists();
+  api.choose('list-1');
+  env.access.delete('list-1:A');
+  await api.refreshLists();
+  assert.equal(api.lists().open, null);
+  assert.ok(api.takeNotice());
+  api.choose('list-2');
+  api.left('list-2');
+  assert.equal(api.lists().open, null);
+  assert.equal(api.takeNotice(), '', 'leaving on purpose needs no warning');
+});
+
+test('changes queued for a list that is no longer open are still sent', async t => {
+  const { env, api } = await sharedSetup(t);
+  api.choose('list-1');
+  env.down(true);
+  env.change(api, [{ kind: 'add', id: 'offline', item: item('offline') }]);
+  await api.refresh();
+  api.choose(null);
+  env.down(false);
+  await api.refresh();
+  await tick();
+  assert.deepEqual(env.server.get('list-1').map(item => item.id), ['shared', 'offline']);
+  assert.deepEqual(env.shown().map(item => item.id), ['own'], 'the open list stays the own one');
+});
+
+test('deleting the account removes the shared lists\' copies too', async t => {
+  const { env, api } = await sharedSetup(t);
+  api.choose('list-1');
+  await api.refresh();
+  api.discard();
+  assert.equal(env.keys().some(key => key.startsWith('restfest-shopping:A') || key.startsWith('restfest-shopping-lists:A') || key.startsWith('restfest-shopping-choice:A')), false);
+});
+
+test('a tab that hears another tab lost the open list says so too', async t => {
+  const { env, api } = await sharedSetup(t);
+  const other = env.bridge();
+  other.activate('A');
+  api.choose('list-1');
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'restfest-shopping-choice:A' }));
+  assert.equal(other.lists().open?.id, 'list-1', 'the other tab follows the choice');
+  env.access.delete('list-1:A');
+  await api.refresh();
+  await tick();
+  assert.match(api.takeNotice(), /Bos lista/);
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'restfest-shopping-lists:A' }));
+  assert.equal(other.lists().open, null);
+  assert.match(other.takeNotice(), /inte längre tillgång till Bos lista/);
 });

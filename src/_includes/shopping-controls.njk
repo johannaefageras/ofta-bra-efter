@@ -1,4 +1,6 @@
 {% if shoppingPanelTitle %}<h2 id="shopping-panel-title" class="shopping-panel-title">{{ shoppingPanelTitle }}</h2>{% endif %}
+{#- Whose list this is and what the visitor may do with it, on the shopping page (js/shopping-lists.js). #}
+{% if shoppingListAbout %}<div class="shopping-list-about" data-shopping-list-about hidden></div>{% endif %}
 <form class="shopping-add-form" data-shopping-add>
   <div class="shopping-add-row">
     <label class="shopping-field"><span>Vara och mängd</span><input name="text" type="text" placeholder="T.ex. 2 l mjölk" required maxlength="4000" autocomplete="off"></label>

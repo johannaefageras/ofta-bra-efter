@@ -10,7 +10,9 @@
 // seed a recipe book, hide a generated recipe, make every call fail, or get a link like the ones in the mails.
 // GET /__state shows what it holds, including every request it has received.
 // "Fortsätt med Google" signs in google@example.se at once. Text messages aren't sent: each code is
-// kept in `sms`, which GET /__state shows.
+// kept in `sms`, which GET /__state shows. Shared shopping lists work as the database's functions do
+// (supabase/migrations/…_shared_shopping_lists.sql), without their limits; a list's items are its
+// owner's `shopping` entry.
 import { createServer } from 'node:http';
 import { randomInt, randomUUID, randomBytes } from 'node:crypto';
 import { applyShoppingChanges } from '../../lib/shopping-sync.js';
@@ -29,6 +31,9 @@ function reset() {
     saved: [],               // {user_id, recipe_id, created_at}
     savedGenerated: [],      // {user_id, recipe_id, created_at}
     shopping: new Map(),     // user id → items, receipts and tombstones
+    lists: new Map(),        // shared list id → its owner's user id
+    members: new Map(),      // shared list id → Map(user id → {role, since})
+    invitations: new Map(),  // id → {list, role, secret, created, expires, accepted, cancelled}
     bookOps: new Map(),      // user id → operation ids
     bookRemoved: new Map(),  // user id → removed recipe keys
     generated: new Map(),    // id → {recipe, image_status, image_path, hidden, created_at}
@@ -225,17 +230,12 @@ async function handle(req, url, body) {
   }
   if (path === '/rest/v1/rpc/sync_shopping_list') {
     if (!user) return [401, { message: 'permission denied' }];
-    const list = state.shopping.get(user.id) ?? { items: [], seen: new Set(), removed: new Set() };
-    for (const change of body.changes ?? []) {
-      if (list.seen.has(change.op)) continue;
-      list.seen.add(change.op);
-      if (change.kind === 'import' && list.removed.has(change.id)) continue;
-      list.items = applyShoppingChanges(list.items, [change]);
-      if (change.kind === 'remove') list.removed.add(change.id);
-      if (change.kind === 'add') list.removed.delete(change.id);
-    }
-    state.shopping.set(user.id, list);
-    return [200, list.items];
+    return [200, applyShopping(user.id, body.changes ?? [])];
+  }
+  const rpc = path.match(/^\/rest\/v1\/rpc\/(\w+)$/)?.[1];
+  if (rpc && sharingCalls[rpc]) {
+    if (!user) return pgError(401, '42501', 'permission denied');
+    return sharingCalls[rpc](user, body);
   }
   if (path === '/rest/v1/rpc/sync_recipe_book') {
     if (!user) return [401, { message: 'permission denied' }];
@@ -298,10 +298,112 @@ async function handle(req, url, body) {
     state.saved = state.saved.filter(row => row.user_id !== user.id);
     state.savedGenerated = state.savedGenerated.filter(row => row.user_id !== user.id);
     state.shopping.delete(user.id);
+    for (const [list, owner] of state.lists) if (owner === user.id) { state.lists.delete(list); state.members.delete(list); }
+    for (const members of state.members.values()) members.delete(user.id);
     return [200, { deleted: true }];
   }
   return [404, { message: `stand-in has no ${req.method} ${path}` }];
 }
+
+// A user's own list, as sync_shopping_list keeps it: the changes, then the items.
+function applyShopping(owner, changes) {
+  const list = state.shopping.get(owner) ?? { items: [], seen: new Set(), removed: new Set() };
+  for (const change of changes) {
+    if (list.seen.has(change.op)) continue;
+    list.seen.add(change.op);
+    if (change.kind === 'import' && list.removed.has(change.id)) continue;
+    list.items = applyShoppingChanges(list.items, [change]);
+    if (change.kind === 'remove') list.removed.add(change.id);
+    if (change.kind === 'add') list.removed.delete(change.id);
+  }
+  state.shopping.set(owner, list);
+  return list.items;
+}
+const pgError = (status, code, message, hint = null) => [status, { code, message, hint, details: null }];
+const listOf = owner => [...state.lists].find(([, id]) => id === owner)?.[0] ?? null;
+function ownList(owner) {
+  let list = listOf(owner);
+  if (!list) { list = randomUUID(); state.lists.set(list, owner); state.members.set(list, new Map()); }
+  return list;
+}
+const roleOn = (list, id) => state.lists.get(list) === id ? 'owner' : state.members.get(list)?.get(id)?.role ?? null;
+const nameOf = id => state.profiles.get(id)?.display_name ?? null;
+const pending = invitation => !invitation.accepted && !invitation.cancelled && invitation.expires > Date.now();
+const invitationFor = ({ invitation, secret }) => {
+  const found = state.invitations.get(invitation);
+  return found && found.secret === secret ? found : null;
+};
+const sharingCalls = {
+  sync_shared_shopping_list(user, { list, changes = [] }) {
+    const role = roleOn(list, user.id);
+    if (!role) return pgError(403, '42501', 'No access to this shopping list.', 'no_access');
+    return [200, { role, items: applyShopping(state.lists.get(list), role === 'viewer' ? [] : changes) }];
+  },
+  my_shopping_lists(user) {
+    const own = listOf(user.id);
+    return [200, {
+      own: own ? { id: own, members: state.members.get(own).size } : null,
+      shared: [...state.members].filter(([, members]) => members.has(user.id))
+        .map(([id, members]) => ({ id, role: members.get(user.id).role, owner: nameOf(state.lists.get(id)) })),
+    }];
+  },
+  shopping_list_sharing(user) {
+    const list = listOf(user.id);
+    return [200, {
+      members: [...(state.members.get(list) ?? new Map())].map(([id, { role, since }]) => ({ id, name: nameOf(id), role, since })),
+      invitations: [...state.invitations].filter(([, invitation]) => invitation.list === list && pending(invitation))
+        .map(([id, { role, created, expires }]) => ({ id, role, created_at: created, expires_at: new Date(expires).toISOString() })),
+    }];
+  },
+  create_shopping_invitation(user, { access }) {
+    if (!['editor', 'viewer'].includes(access)) return pgError(400, '22023', 'Invalid role.');
+    const id = randomUUID();
+    const invitation = { list: ownList(user.id), role: access, secret: randomBytes(32).toString('base64url'),
+      created: now(), expires: Date.now() + 7 * 86400000, accepted: null, cancelled: false };
+    state.invitations.set(id, invitation);
+    return [200, { id, role: access, secret: invitation.secret, expires_at: new Date(invitation.expires).toISOString() }];
+  },
+  shopping_invitation(user, args) {
+    const invitation = invitationFor(args);
+    if (!invitation) return [200, { status: 'invalid' }];
+    const role = roleOn(invitation.list, user.id);
+    const status = role === 'owner' ? 'own' : role ? 'member' : invitation.accepted ? 'used'
+      : invitation.cancelled ? 'cancelled' : invitation.expires <= Date.now() ? 'expired' : 'pending';
+    return [200, { status, role: invitation.role, owner: nameOf(state.lists.get(invitation.list)),
+      list: ['own', 'member'].includes(status) ? invitation.list : null }];
+  },
+  accept_shopping_invitation(user, args) {
+    const invitation = invitationFor(args);
+    if (!invitation) return pgError(400, 'P0001', 'No such invitation.', 'invalid');
+    const role = roleOn(invitation.list, user.id);
+    if (role) return [200, { list: invitation.list, role }];
+    for (const [hint, ended] of [['used', invitation.accepted], ['cancelled', invitation.cancelled], ['expired', invitation.expires <= Date.now()]]) {
+      if (ended) return pgError(400, 'P0001', `The invitation is ${hint}.`, hint);
+    }
+    state.members.get(invitation.list).set(user.id, { role: invitation.role, since: now() });
+    invitation.accepted = user.id;
+    return [200, { list: invitation.list, role: invitation.role }];
+  },
+  cancel_shopping_invitation(user, { invitation }) {
+    const found = state.invitations.get(invitation);
+    if (found && state.lists.get(found.list) === user.id && pending(found)) found.cancelled = true;
+    return [204, null];
+  },
+  set_shopping_member_role(user, { member, access }) {
+    if (!['editor', 'viewer'].includes(access)) return pgError(400, '22023', 'Invalid role.');
+    const joined = state.members.get(listOf(user.id))?.get(member);
+    if (joined) joined.role = access;
+    return [204, null];
+  },
+  remove_shopping_member(user, { member }) {
+    state.members.get(listOf(user.id))?.delete(member);
+    return [204, null];
+  },
+  leave_shopping_list(user, { list }) {
+    state.members.get(list)?.delete(user.id);
+    return [204, null];
+  },
+};
 
 function control(body) {
   if (body.reset) reset();
@@ -333,6 +435,11 @@ function snapshot() {
     users: [...state.users.values()].map(({ email, confirmed, password, providers, data, phone, pendingPhone }) => ({ email, confirmed, password, providers, data, phone, pendingPhone })),
     saved: byEmail(state.saved), savedGenerated: byEmail(state.savedGenerated),
     shopping: Object.fromEntries([...state.users.values()].map(user => [userKey(user), state.shopping.get(user.id)?.items ?? []])),
+    // Each shared list by its owner, with who is on it.
+    lists: Object.fromEntries([...state.lists].map(([id, owner]) => {
+      const key = user => userKey([...state.users.values()].find(u => u.id === user) ?? { email: user });
+      return [key(owner), { id, members: Object.fromEntries([...state.members.get(id)].map(([member, { role }]) => [key(member), role])) }];
+    })),
     profiles: Object.fromEntries([...state.users.values()].map(user => [userKey(user), state.profiles.get(user.id)])),
     generated: [...state.generated.entries()].map(([id, g]) => ({ id, title: g.recipe.title })),
     mails: state.mails, sms: state.sms, deleted: state.deleted, log: state.log

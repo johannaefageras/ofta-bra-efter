@@ -143,7 +143,6 @@ check('the 1001st is refused', typeof r === 'string' && /recipe book is full/.te
 r = await as('authenticated', A, `insert into saved_recipes (recipe_id) values ('still-room') returning recipe_id`);
 check("B's full book doesn't stop A", Array.isArray(r) && r.length === 1, r);
 
-// Deleting the account
 // Shopping list: isolated owners, delta writes, safe retries and imports from old browser lists.
 let operation = 0;
 const change = (kind, id, extra = {}) => ({ op: `99999999-9999-4999-8999-${String(++operation).padStart(12, '0')}`, kind, id, ...extra });
@@ -158,8 +157,8 @@ check('A adds to their shopping list through the sync function', Array.isArray(r
 r = await shop(B);
 check('B cannot read A shopping items through the function', Array.isArray(r) && r.length === 0, r);
 r = await as('authenticated', B, 'select * from public.shopping_list_items');
-check('B cannot read A shopping items directly', Array.isArray(r) && r.length === 0, r);
-r = await as('authenticated', B, `insert into public.shopping_list_items (user_id, id) values ('${A}', 'bad')`);
+check('B cannot read A shopping items directly', denied(r), r);
+r = await as('authenticated', B, `insert into public.shopping_list_items (list_id, id) select id, 'bad' from public.shopping_lists where owner_id = '${A}'`);
 check('direct shopping writes, including another owner, are refused', denied(r), r);
 r = await as('authenticated', A, 'select * from public.shopping_list_operations');
 check('operation receipts are private to the sync function', denied(r), r);
@@ -220,7 +219,7 @@ for (const source of [null, false, {}, 'javascript:alert(1)', 'archive:../../kon
 }
 r = await shop(A, [change('edit', 'source-test', { fields: { source: 'archive:another' } })]);
 check('an ordinary item edit cannot silently move its recipe identity', typeof r === 'string' && r.startsWith('ERROR:'), r);
-await db.query(`insert into public.shopping_list_items (user_id, id, text) select $1::uuid, 'large-' || n, 'Vara' from generate_series(1, 1001) n`, [B]);
+await db.query(`insert into public.shopping_list_items (list_id, id, text) select (select id from public.shopping_lists where owner_id = $1::uuid), 'large-' || n, 'Vara' from generate_series(1, 1001) n`, [B]);
 r = await shop(B);
 check('a large shopping list is returned as a complete JSON array', Array.isArray(r) && r.length === 1002, { length: r?.length });
 for (const sql of ['select * from public.shopping_list_items', 'select * from public.shopping_list_operations', 'select * from public.sync_shopping_list()']) {
@@ -281,12 +280,186 @@ const cancelledId = stored?.[0]?.recipe?.id;
 br = await book(B, [change('generated', cancelledId, { saved: false })]);
 check('removing a pending generated recipe cancels its automatic retry', br.pendingGenerated === 0 && !br.generated?.some(row => row.id === cancelledId), { pending: br.pendingGenerated });
 await db.query('insert into public.generated_recipe_save_queue (user_id, recipe_id) values ($1::uuid, $2::uuid)', [A, cancelledId]);
+// Shared shopping lists (supabase/migrations/…_shared_shopping_lists.sql): a link invites one person to
+// the owner's list as an editor or a viewer, and every call checks the caller's role on that list.
+const D = '44444444-4444-4444-8444-444444444444', E = '55555555-5555-4555-8555-555555555555', F = '66666666-6666-4666-8666-666666666666';
+await db.exec(`insert into auth.users values ('${D}', '{"display_name": "Dag"}'), ('${E}', '{}'), ('${F}', '{"display_name": "Frida"}')`);
+// Runs `sql` (which names its result `r`) as `uid`, or signed out without one: {value} or {error: {code, hint}}.
+async function attempt(uid, sql, params = []) {
+  try {
+    return { value: await db.transaction(async tx => {
+      await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid ?? '']);
+      await tx.exec(`set local role ${uid ? 'authenticated' : 'anon'}`);
+      return (await tx.query(sql, params)).rows[0]?.r;
+    }) };
+  } catch (error) { return { error: { code: error.code, hint: error.hint, message: error.message } }; }
+}
+const invite = (uid, access) => attempt(uid, 'select public.create_shopping_invitation($1) as r', [access]);
+const preview = (uid, link) => attempt(uid, 'select public.shopping_invitation($1, $2) as r', [link.id, link.secret]);
+const accept = (uid, link) => attempt(uid, 'select public.accept_shopping_invitation($1, $2) as r', [link.id, link.secret]);
+const sharedShop = (uid, list, changes = []) => attempt(uid, 'select public.sync_shared_shopping_list($1, $2::jsonb) as r', [list, JSON.stringify(changes)]);
+const myLists = uid => attempt(uid, 'select public.my_shopping_lists() as r');
+const sharing = uid => attempt(uid, 'select public.shopping_list_sharing() as r');
+const refused = (result, hint) => result.error && (hint ? result.error.hint === hint : result.error.code === '42501');
+const ids = items => (items ?? []).map(item => item.id).sort().join();
+
+const aList = (await db.query(`select id from public.shopping_lists where owner_id = '${A}'`)).rows[0]?.id;
+check('existing lists are each in a row of their own', Boolean(aList), aList);
+let editorLink = (await invite(A, 'editor')).value;
+check('the owner gets an invitation with a 43-character secret', /^[A-Za-z0-9_-]{43}$/.test(editorLink?.secret ?? '') && editorLink.role === 'editor', editorLink);
+r = await db.query(`select count(*) as n from public.shopping_list_invitations where encode(secret_hash, 'escape') like '%' || $1 || '%'`, [editorLink.secret]);
+check('only the digest of the secret is stored', Number(r.rows[0].n) === 0, r.rows[0]);
+for (const sql of ['select * from public.shopping_lists', 'select * from public.shopping_list_members', 'select * from public.shopping_list_invitations']) {
+  r = await as('authenticated', A, sql);
+  check('the sharing tables cannot be read directly, even by the owner', denied(r), r);
+}
+for (const sql of [`select public.create_shopping_invitation('editor') as r`, 'select public.my_shopping_lists() as r',
+  `select public.accept_shopping_invitation('${editorLink.id}', '${editorLink.secret}') as r`, `select public.sync_shared_shopping_list('${aList}') as r`]) {
+  r = await attempt(null, sql);
+  check('sharing needs a sign-in', refused(r) || /permission denied/.test(r.error?.message), r);
+}
+for (const [sql, params] of [['select public.apply_shopping_changes($1, $2, $3) as r', [aList, E, '[]']],
+  ['select public.own_shopping_list($1) as r', [E]], ['select public.shopping_list_role($1, $2) as r', [aList, E]]]) {
+  r = await attempt(E, sql, params);
+  check('the internal list functions are out of the browser\'s reach', /permission denied/.test(r.error?.message ?? ''), r);
+}
+r = await preview(B, { ...editorLink, secret: editorLink.secret.replace(/^./, c => c === 'A' ? 'B' : 'A') });
+check('a wrong secret looks like no invitation at all', r.value?.status === 'invalid' && !r.value.owner, r);
+r = await preview(B, { id: '00000000-0000-4000-8000-000000000000', secret: editorLink.secret });
+check('an unknown invitation says invalid', r.value?.status === 'invalid', r);
+r = await preview(B, { ...editorLink, secret: 'not a secret' });
+check('a malformed secret says invalid', r.value?.status === 'invalid', r);
+r = await preview(B, editorLink);
+check('the invited person sees who invited them and the role', r.value?.status === 'pending' && r.value.owner === 'A' && r.value.role === 'editor' && !r.value.list, r);
+r = await preview(A, editorLink);
+check('the owner opening their own link is told so', r.value?.status === 'own', r);
+r = await accept(A, editorLink);
+check('the owner cannot join their own list', r.value?.role === 'owner' && r.value.list === aList, r);
+r = await accept(B, editorLink);
+check('accepting joins the list with the offered role', r.value?.list === aList && r.value.role === 'editor', r);
+r = await accept(D, editorLink);
+check('the link works once: a second person is refused', refused(r, 'used'), r);
+r = await accept(B, editorLink);
+check('accepting again just opens the list', r.value?.list === aList && r.value.role === 'editor', r);
+r = await myLists(B);
+check('the list is among B\'s shared lists, with the owner\'s name', r.value?.shared?.length === 1 && r.value.shared[0].id === aList && r.value.shared[0].role === 'editor' && r.value.shared[0].owner === 'A', r);
+r = await myLists(A);
+check('the owner sees that one person is on their list', r.value?.own?.id === aList && Number(r.value.own.members) === 1 && r.value.shared.length === 0, r);
+r = await sharing(A);
+check('the owner sees who is on the list, and no invitation still waiting', r.value?.members?.length === 1 && r.value.members[0].id === B && r.value.members[0].role === 'editor' && r.value.invitations.length === 0, r);
+r = await sharing(B);
+check('an editor sees no one on a list of their own', r.value?.members?.length === 0, r);
+
+const fromA = ids(await shop(A));
+r = await sharedShop(B, aList);
+check('the editor reads the owner\'s items', r.value?.role === 'editor' && ids(r.value.items) === fromA, r);
+const fromB = change('add', 'from-b', { item: shoppingItem('from-b') });
+r = await sharedShop(B, aList, [fromB, change('check', 'b', { checked: true }), change('edit', 'a', { fields: { note: 'Från B' } })]);
+check('the editor adds, checks and edits', r.value?.items?.some(item => item.id === 'from-b'), r);
+r = await shop(A);
+check('the owner sees the editor\'s changes', r.some?.(item => item.id === 'from-b') && r.find(item => item.id === 'b')?.checked && r.find(item => item.id === 'a')?.note === 'Från B', r);
+await shop(A, [change('remove', 'from-b')]);
+r = await sharedShop(B, aList, [fromB]);
+check('replaying the editor\'s lost add cannot bring back what the owner removed', !r.value?.items?.some(item => item.id === 'from-b'), r);
+r = await sharedShop(B, aList, [change('add', 'from-b', { item: shoppingItem('from-b') })]);
+check('the editor can add it again on purpose', r.value?.items?.some(item => item.id === 'from-b'), r);
+r = await shop(B);
+check('B\'s own list is untouched by the shared one', !r.some?.(item => item.id === 'from-b') && r.length === 1002, { length: r.length });
+r = await sharedShop(B, aList, [{ op: 'not-a-uuid', kind: 'add', id: 'x' }]);
+check('an editor\'s invalid change is refused like the owner\'s', Boolean(r.error) && !refused(r), r);
+
+const viewerLink = (await invite(A, 'viewer')).value;
+r = await accept(D, viewerLink);
+check('a viewer joins with their role', r.value?.role === 'viewer', r);
+r = await sharedShop(D, aList, [change('add', 'from-d', { item: shoppingItem('from-d') }), change('remove', 'a')]);
+check('a viewer reads the list, and their changes are dropped', r.value?.role === 'viewer' && !r.value.items.some(item => item.id === 'from-d') && r.value.items.some(item => item.id === 'a'), r);
+r = await sharedShop(E, aList);
+check('someone not on the list gets nothing', refused(r) && r.error.hint === 'no_access', r);
+r = await sharedShop(E, aList, [change('add', 'from-e', { item: shoppingItem('from-e') })]);
+check('nor can they write to it', refused(r) && !(await shop(A)).some(item => item.id === 'from-e'), r);
+r = await sharedShop(D, '00000000-0000-4000-8000-000000000000');
+check('a list that doesn\'t exist is refused the same way', refused(r), r);
+
+// Only the owner manages the list.
+await attempt(B, 'select public.set_shopping_member_role($1, $2) as r', [D, 'editor']);
+await attempt(B, 'select public.remove_shopping_member($1) as r', [D]);
+r = await sharedShop(D, aList);
+check('an editor can neither promote nor remove others', r.value?.role === 'viewer', r);
+const waiting = (await invite(A, 'editor')).value;
+await attempt(B, 'select public.cancel_shopping_invitation($1) as r', [waiting.id]);
+r = await preview(E, waiting);
+check('an editor cannot cancel the owner\'s invitations', r.value?.status === 'pending', r);
+r = await invite(B, 'editor');
+check('an editor\'s invitation is to their own list, never the shared one', r.value && (await preview(E, r.value)).value?.owner?.startsWith('xxx'), r);
+r = await sharing(A);
+check('the owner sees the waiting invitation, without its secret', r.value?.invitations?.length === 1 && r.value.invitations[0].id === waiting.id && !('secret' in r.value.invitations[0]) && r.value.members.length === 2, r);
+await attempt(A, 'select public.cancel_shopping_invitation($1) as r', [waiting.id]);
+r = await preview(E, waiting);
+const cancelledAccept = await accept(E, waiting);
+check('a cancelled invitation can\'t be accepted', r.value?.status === 'cancelled' && refused(cancelledAccept, 'cancelled'), { r, cancelledAccept });
+const late = (await invite(A, 'viewer')).value;
+await db.query(`update public.shopping_list_invitations set expires_at = now() - interval '1 minute' where id = $1`, [late.id]);
+r = await preview(E, late);
+const lateAccept = await accept(E, late);
+check('an expired invitation can\'t be accepted', r.value?.status === 'expired' && refused(lateAccept, 'expired'), { r, lateAccept });
+r = await invite(A, 'owner');
+check('only the two roles can be offered', Boolean(r.error) && r.error.code === '22023', r);
+
+// A downgrade, a removal and leaving take effect on the next request.
+await attempt(A, 'select public.set_shopping_member_role($1, $2) as r', [B, 'viewer']);
+r = await sharedShop(B, aList, [change('add', 'after-downgrade', { item: shoppingItem('after-downgrade') })]);
+check('a downgraded editor can only read', r.value?.role === 'viewer' && !r.value.items.some(item => item.id === 'after-downgrade'), r);
+await attempt(A, 'select public.set_shopping_member_role($1, $2) as r', [B, 'editor']);
+await attempt(A, 'select public.remove_shopping_member($1) as r', [D]);
+r = await sharedShop(D, aList);
+check('a removed person loses access at once', refused(r), r);
+r = await myLists(D);
+check('and the list leaves their index', r.value?.shared?.length === 0, r);
+r = await sharedShop(B, aList, [change('add', 'stays', { item: shoppingItem('stays') })]);
+await attempt(B, 'select public.leave_shopping_list($1) as r', [aList]);
+r = await sharedShop(B, aList);
+check('someone who leaves loses access', refused(r), r);
+r = await shop(A);
+check('what they added stays on the list', r.some?.(item => item.id === 'stays'), r);
+
+// Limits: 20 waiting invitations, 50 a day, 20 people.
+const limitList = (await db.query(`select public.own_shopping_list('${F}') as id`)).rows[0].id;
+for (let n = 0; n < 20; n++) await invite(F, 'viewer');
+r = await invite(F, 'viewer');
+check('the 21st waiting invitation is refused', refused(r, 'invitations_full'), r);
+await db.query(`update public.shopping_list_invitations set cancelled_at = now() where list_id = $1`, [limitList]);
+await db.query(`insert into public.shopping_list_invitations (list_id, role, secret_hash, cancelled_at) select $1, 'viewer', '\\x00', now() from generate_series(1, 30)`, [limitList]);
+r = await invite(F, 'viewer');
+check('the 51st invitation in a day is refused', refused(r, 'invitations_daily'), r);
+await db.query(`update public.shopping_list_invitations set created_at = now() - interval '2 days' where list_id = $1`, [limitList]);
+const lastSeat = (await invite(F, 'editor')).value;
+await db.query(`insert into auth.users (id) select gen_random_uuid() from generate_series(1, 20)`);
+await db.query(`insert into public.shopping_list_members (list_id, user_id, role) select $1, id, 'viewer' from auth.users where raw_user_meta_data is null`, [limitList]);
+r = await accept(E, lastSeat);
+check('a 21st person cannot join', refused(r, 'members_full'), r);
+r = await invite(F, 'editor');
+check('nor can a full list invite more', refused(r, 'members_full'), r);
+
+// Deleting an account: an editor's additions stay; the owner's list goes, with everyone's access to it.
+const leaving = (await invite(A, 'editor')).value;
+await accept(F, leaving);
+await sharedShop(F, aList, [change('add', 'from-f', { item: shoppingItem('from-f') })]);
+await db.exec(`delete from auth.users where id = '${F}'`);
+r = await shop(A);
+check('a deleted editor\'s additions stay on the owner\'s list', r.some?.(item => item.id === 'from-f'), r);
+r = await db.query(`select (select count(*) from public.shopping_lists where id = $1) lists, (select count(*) from public.shopping_list_members where list_id = $1) members`, [limitList]);
+check('a deleted owner\'s list goes with its members', Number(r.rows[0].lists) === 0 && Number(r.rows[0].members) === 0, r.rows[0]);
+await accept(D, (await invite(A, 'viewer')).value);
+
 const generatedBeforeDelete = Number((await db.query('select count(*) as n from public.generated_recipes')).rows[0].n);
 await db.exec(`delete from auth.users where id = '${A}'`);
 r = await db.query(`select (select count(*) from profiles where id = '${A}') p, (select count(*) from saved_recipes where user_id = '${A}') s, (select count(*) from saved_generated_recipes where user_id = '${A}') g, (select count(*) from generated_recipes) kept`);
 check('deleting a user removes profile and book, and keeps the generated recipes', JSON.stringify(r.rows[0]) === JSON.stringify({p: 0, s: 0, g: 0, kept: generatedBeforeDelete}), r.rows[0]);
-r = await db.query(`select (select count(*) from public.shopping_list_items where user_id = '${A}') items, (select count(*) from public.shopping_list_operations where user_id = '${A}') operations`);
-check('deleting the account removes its shopping list and operation receipts', Number(r.rows[0].items) === 0 && Number(r.rows[0].operations) === 0, r.rows[0]);
+r = await db.query(`select (select count(*) from public.shopping_lists where id = $1) lists, (select count(*) from public.shopping_list_items where list_id = $1) items, (select count(*) from public.shopping_list_invitations where list_id = $1) invitations, (select count(*) from public.shopping_list_operations where user_id = '${A}') operations`, [aList]);
+check('deleting the account removes its shopping list, invitations and operation receipts', Object.values(r.rows[0]).every(value => Number(value) === 0), r.rows[0]);
+r = await sharedShop(D, aList);
+const dLists = await myLists(D);
+check('people on a deleted owner\'s list lose it', refused(r) && dLists.value?.shared?.length === 0, { r, dLists });
 r = await db.query(`select (select count(*) from public.recipe_book_operations where user_id = '${A}') operations, (select count(*) from public.recipe_book_removed where user_id = '${A}') removed, (select count(*) from public.generated_recipe_save_queue where user_id = '${A}') queued`);
 check('account deletion clears book receipts, removals and pending auto-saves', Object.values(r.rows[0]).every(value => Number(value) === 0), r.rows[0]);
 
@@ -315,6 +488,10 @@ await db.exec(`
     ('recipe-images', 'lost.jpg', now() - interval '2 days'),
     ('recipe-images', 'uploading.jpg', now() - interval '2 hours'),
     ('another-bucket', 'other.jpg', now() - interval '31 days');
+  insert into public.shopping_list_invitations (list_id, role, secret_hash, created_at, expires_at, accepted_at, cancelled_at) values
+    (public.own_shopping_list('${C}'), 'editor', '\\x01', now() - interval '40 days', now() - interval '33 days', now() - interval '31 days', null),
+    (public.own_shopping_list('${C}'), 'editor', '\\x02', now() - interval '40 days', now() - interval '33 days', null, now() - interval '29 days'),
+    (public.own_shopping_list('${C}'), 'viewer', '\\x03', now() - interval '10 days', now() - interval '3 days', null, null);
 `);
 for (const role of ['anon', 'authenticated']) {
   for (const sql of [`select public.open_shopping_copy('${code('c')}')`, 'select public.clean_up()',
@@ -333,7 +510,7 @@ r = await as('service_role', null, `select public.open_shopping_copy('${code('z'
 check('an unknown code returns nothing', Array.isArray(r) && r[0].s === null, r);
 
 r = await as('service_role', null, 'select public.clean_up() as n');
-check('clean_up deletes one list and one recipe here', JSON.stringify(r?.[0]?.n) === '{"shopping_copies":1,"generated_recipes":1}', r);
+check('clean_up deletes one list, one recipe and one old invitation here', JSON.stringify(r?.[0]?.n) === '{"shopping_copies":1,"generated_recipes":1,"shopping_invitations":1}', r);
 r = await db.query(`select code from shopping_copies where code in ('${code('a')}', '${code('b')}', '${code('c')}') order by code`);
 check('a list no one has opened for a year goes; one opened lately, or new, stays', JSON.stringify(r.rows.map(row => row.code[0])) === '["b","c"]', r.rows);
 r = await db.query(`select recipe ->> 'title' as title from generated_recipes where id::text like 'e0000000%' order by id`);
@@ -342,6 +519,46 @@ r = await as('service_role', null, 'select public.orphaned_recipe_images() as na
 check('the photos to remove: the deleted recipe\'s and an older stray, oldest first', JSON.stringify(r?.[0]?.names) === `["${gen(1)}.jpg","lost.jpg"]`, r);
 r = await as('service_role', null, 'select public.orphaned_recipe_images(1) as names');
 check('orphaned_recipe_images keeps to its limit', JSON.stringify(r?.[0]?.names) === `["${gen(1)}.jpg"]`, r);
+r = await db.query(`select encode(secret_hash, 'hex') as h from public.shopping_list_invitations where list_id = (select id from public.shopping_lists where owner_id = '${C}') order by h`);
+check('an invitation goes 30 days after it was used; a recently cancelled or expired one stays', JSON.stringify(r.rows.map(row => row.h)) === '["02","03"]', r.rows);
+
+// Moving existing lists: items saved before …_shared_shopping_lists.sql end up on their owner's list,
+// with their order, purchases and tombstones, and keep syncing through the same function.
+{
+  const old = new PGlite();
+  await old.exec(`
+    create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+    create schema auth; create schema storage;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now());
+    grant usage on schema public, auth to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+  `);
+  const files = readdirSync(`${root}/supabase/migrations`).filter(name => name.endsWith('.sql')).sort();
+  const at = files.findIndex(name => name.endsWith('_shared_shopping_lists.sql'));
+  for (const file of files.slice(0, at)) await old.exec(readFileSync(`${root}/supabase/migrations/${file}`, 'utf8'));
+  await old.exec(`
+    insert into auth.users values ('${A}', '{}'), ('${B}', '{}');
+    insert into public.shopping_list_items (user_id, id, text, recipe, checked, deleted) values
+      ('${A}', 'second', 'Mjölk', '', false, false), ('${A}', 'first', 'Ägg', 'Pannkakor', true, false),
+      ('${A}', 'gone', '', '', false, true), ('${B}', 'second', 'Bröd', '', false, false);
+    insert into public.shopping_list_operations (user_id, op) values ('${A}', '99999999-9999-4999-8999-000000000001');
+  `);
+  for (const file of files.slice(at)) await old.exec(readFileSync(`${root}/supabase/migrations/${file}`, 'utf8'));
+  const moved = await old.query(`select l.owner_id, i.id, i.checked, i.deleted from public.shopping_list_items i join public.shopping_lists l on l.id = i.list_id order by i.sort_order`);
+  check('existing items move to their owner\'s list, in order and with tombstones', JSON.stringify(moved.rows.map(row => [row.owner_id === A ? 'A' : 'B', row.id, row.checked, row.deleted])) === '[["A","second",false,false],["A","first",true,false],["A","gone",false,true],["B","second",false,false]]', moved.rows);
+  const synced = await old.transaction(async tx => {
+    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [A]);
+    await tx.exec('set local role authenticated');
+    return (await tx.query(`select public.sync_shopping_list($1::jsonb) as items`, [JSON.stringify([
+      { op: '99999999-9999-4999-8999-000000000001', kind: 'add', id: 'gone', item: { id: 'gone', text: 'x', recipe: '', checked: false } },
+    ])])).rows[0].items;
+  });
+  check('after the move, a receipt from before it still stops a replay', JSON.stringify(synced.map(item => item.id)) === '["second","first"]', synced);
+}
 
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);

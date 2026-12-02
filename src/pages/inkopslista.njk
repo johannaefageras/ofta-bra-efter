@@ -4,7 +4,7 @@ const layout = 'layouts/base.njk';
 const title = 'Inköpslista';
 const description = 'Det du behöver köpa, samlat på din inköpslista hos Ofta bra efter.';
 const noindex = true;
-const modules = ['shopping-list.js'];
+const modules = ['shopping-list.js', 'shopping-lists.js'];
 const stylesheets = ['account.css'];
 const permalink = 'inkopslista.html';
 ---
@@ -29,13 +29,72 @@ const permalink = 'inkopslista.html';
         <p class="meta" role="status" data-shopping-sync-status>Listan sparas på den här enheten. Du kan dela en kopia utan att logga in.</p>
         <button class="text-button" type="button" data-shopping-sync-retry hidden>Försök igen</button>
       </div>
+      {%- if ai.accounts %}
+      {#- The visitor's own list and the lists others share with them (js/shopping-lists.js). #}
+      <div class="shopping-list-picker" role="group" aria-label="Inköpslistor" data-shopping-list-picker hidden></div>
+      <p class="shopping-list-notice" role="status" data-shopping-list-notice hidden></p>
+      {%- endif %}
       <section class="shopping-panel" data-shopping-list data-shopping-page-list aria-labelledby="shopping-panel-title" hidden>
         {% set shoppingPanelTitle = 'Din inköpslista' %}
+        {% set shoppingListAbout = ai.accounts %}
         {% include "shopping-controls.njk" %}
+        {% set shoppingListAbout = false %}
         {% set shoppingPanelTitle = '' %}
         {% set shoppingListPrefix = 'shopping-page' %}
         {% include "shopping-items.njk" %}
       </section>
       <noscript><p class="account-error">Inköpslistan behöver JavaScript.</p></noscript>
     </section>
+    {%- if ai.accounts %}
+
+    <dialog class="shopping-members-dialog" data-shopping-sharing aria-labelledby="shopping-members-title">
+      <div class="dialog-main">
+        <button class="dialog-close" type="button" aria-label="Stäng delningen" data-members-close><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        <header class="shopping-share-heading">
+          <img src="assets/icons/share.svg" alt="" width="64" height="64">
+          <div>
+            <h2 id="shopping-members-title" class="auth-title"><span class="marker">Dela din lista.</span></h2>
+            <p class="dialog-intro">Bjud in någon att handla från samma lista. Det ni lägger till och bockar av syns hos er båda.</p>
+          </div>
+        </header>
+        <form class="shopping-invite-form" data-invite-form>
+          <fieldset class="shopping-invite-roles">
+            <legend>Den du bjuder in</legend>
+            <div class="profile-time-options">
+              <label class="profile-time-choice"><input type="radio" name="role" value="viewer" checked><span>Kan läsa</span></label>
+              <label class="profile-time-choice"><input type="radio" name="role" value="editor"><span>Kan redigera</span></label>
+            </div>
+          </fieldset>
+          <button class="button primary" type="submit">Skapa inbjudningslänk</button>
+        </form>
+        <div class="shopping-invite-result" data-invite-result hidden>
+          <label class="shopping-field"><span>Inbjudningslänk</span><input type="url" readonly data-invite-link aria-describedby="shopping-invite-hint"></label>
+          <p class="meta" id="shopping-invite-hint">Länken fungerar för en person och i 7 dagar. Den som öppnar den loggar in eller skapar ett konto och går sedan med i listan.</p>
+          <div class="shopping-share-actions"><button class="button primary" type="button" data-invite-copy>Kopiera länk</button><button class="button" type="button" data-invite-send hidden>Skicka länken</button><button class="text-button" type="button" data-invite-again>Bjud in någon till</button></div>
+        </div>
+        <p class="meta shopping-share-status" role="status" data-members-status></p>
+        <section class="shopping-members-section" aria-labelledby="shopping-members-people">
+          <h3 id="shopping-members-people" class="shopping-section-title">Med i listan <span class="count" data-members-count>0</span></h3>
+          <p class="meta" data-members-empty>Bara du än så länge.</p>
+          <ul class="shopping-members" data-members-list></ul>
+        </section>
+        <section class="shopping-members-section" aria-labelledby="shopping-members-waiting" data-invitations hidden>
+          <h3 id="shopping-members-waiting" class="shopping-section-title">Inbjudningar som väntar <span class="count" data-invitations-count>0</span></h3>
+          <ul class="shopping-members" data-invitations-list></ul>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog class="account-dialog" data-shopping-confirm aria-labelledby="shopping-confirm-title">
+      <div class="dialog-main">
+        <h2 id="shopping-confirm-title" data-confirm-title></h2>
+        <p data-confirm-text></p>
+        <p class="account-error" role="alert" data-confirm-error hidden></p>
+        <div class="account-dialog-buttons">
+          <button class="button" type="button" data-confirm-cancel autofocus>Avbryt</button>
+          <button class="button primary account-danger" type="button" data-confirm-ok></button>
+        </div>
+      </div>
+    </dialog>
+    {%- endif %}
   </main>

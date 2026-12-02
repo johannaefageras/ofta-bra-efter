@@ -416,6 +416,9 @@ function setShoppingItems(items) {
 // Adds lines that are not already on the list. `id` is stable, so a week plan and a
 // second click do not duplicate the same råvara. Returns how many were new.
 function addShoppingLines(lines) {
+  // Signed in with a shared list open that they can only read, the visitor's own list opens first,
+  // so what is already on that other list doesn't count (js/shopping-account.js).
+  window.restfestShopping?.writable?.();
   shoppingItems = readShoppingItems() ?? shoppingItems;
   let added = 0;
   const changes = [];
@@ -521,6 +524,7 @@ function shoppingSources() {
 }
 
 function renderShoppingSources(sources = shoppingSources()) {
+  const readOnly = shoppingReadOnly();
   document.querySelectorAll("[data-shopping-list]").forEach((root) => {
     const tools = $("[data-shopping-recipe-tools]", root);
     if (!tools) return;
@@ -549,7 +553,7 @@ function renderShoppingSources(sources = shoppingSources()) {
         ${source.kind === "legacy-week" ? '<p class="meta">Delade poster från en äldre veckoplan. De hör fortfarande ihop.</p>' : ""}
       </div>
       <div class="shopping-recipe-actions"><button class="text-button" type="button" data-shopping-source-filter aria-pressed="${shoppingRecipeFilter?.key === source.key}" ${shoppingEditor ? "disabled" : ""}>${shoppingRecipeFilter?.key === source.key ? "Visar varor" : "Visa varor"}</button>
-      <button class="shopping-remove" type="button" data-shopping-source-remove aria-label="Ta bort ${escapeHtml(source.title)} från inköpslistan" title="Ta bort receptets varor" ${shoppingEditor ? "disabled" : ""}>${faIcon("xmark")}</button></div>
+      ${readOnly ? "" : `<button class="shopping-remove" type="button" data-shopping-source-remove aria-label="Ta bort ${escapeHtml(source.title)} från inköpslistan" title="Ta bort receptets varor" ${shoppingEditor ? "disabled" : ""}>${faIcon("xmark")}</button>`}</div>
     </li>`,
       )
       .join("");
@@ -558,7 +562,7 @@ function renderShoppingSources(sources = shoppingSources()) {
       list.shoppingMarkup = html;
     }
     const notice = $("[data-shopping-recipe-notice]", tools);
-    notice.hidden = !shoppingRecipeUndo;
+    notice.hidden = !shoppingRecipeUndo || readOnly;
     const noticeHtml = shoppingRecipeUndo
       ? `${escapeHtml(shoppingRecipeUndo.title)} togs bort från inköpslistan. <button class="text-button" type="button" data-shopping-source-undo ${shoppingEditor ? "disabled" : ""}>Ångra</button>`
       : "";
@@ -618,6 +622,8 @@ function renderShoppingList() {
     : null;
   if (shoppingEditor && shoppingEditor.owner !== shoppingOwner())
     shoppingEditor = null;
+  const readOnly = shoppingReadOnly();
+  if (readOnly) shoppingEditor = null;
   if (shoppingEditor && !shoppingItems.has(shoppingEditor.id)) {
     shoppingEditor = null;
     showToast("Varan har tagits bort från listan.");
@@ -637,6 +643,11 @@ function renderShoppingList() {
     if (share)
       share.disabled = Boolean(shoppingEditor) || !hasPendingItems;
     $("[data-shopping-empty]", root).hidden = shoppingItems.size > 0;
+    $("[data-shopping-empty]", root).textContent = readOnly
+      ? "Listan är tom."
+      : "Listan är tom. Lägg till en vara här eller från ett recept.";
+    const addForm = $("[data-shopping-add]", root);
+    if (addForm) addForm.hidden = readOnly;
     $("[data-shopping-pending]", root).hidden = !shoppingItems.size;
     const bought = $("[data-shopping-bought]", root);
     if (root.dataset.shoppingItemsOwner !== (shoppingOwner() ?? "")) {
@@ -725,7 +736,7 @@ function renderShoppingList() {
         return `
       <li class="shopping-item" data-shopping-item="${escapeHtml(item.id)}" data-shopping-members="${escapeHtml(JSON.stringify(item.items.map((source) => source.id)))}">
         <div>
-          <label><input type="checkbox" ${item.checked ? "checked" : ""}><span>${escapeHtml(text)}</span></label>
+          <label><input type="checkbox" ${item.checked ? "checked" : ""}${readOnly ? " disabled" : ""}><span>${escapeHtml(text)}</span></label>
           ${item.note ? `<p class="meta shopping-note">${escapeHtml(item.note)}</p>` : ""}
           ${
             item.items.length > 1 || hasRecipeBreakdown
@@ -740,8 +751,8 @@ function renderShoppingList() {
               : ""
           }
         </div>
-        <div class="shopping-item-actions"><button type="button" class="shopping-edit" aria-label="Ändra ${escapeHtml(text)}" title="Ändra">${faIcon("pen-to-square")}</button>
-        <button type="button" class="shopping-remove" aria-label="Ta bort ${escapeHtml(text)}">${faIcon("xmark")}</button></div>
+        ${readOnly ? "" : `<div class="shopping-item-actions"><button type="button" class="shopping-edit" aria-label="Ändra ${escapeHtml(text)}" title="Ändra">${faIcon("pen-to-square")}</button>
+        <button type="button" class="shopping-remove" aria-label="Ta bort ${escapeHtml(text)}">${faIcon("xmark")}</button></div>`}
       </li>`;
       };
       const sections = shoppingSections(sectionRows);
@@ -805,6 +816,12 @@ function shoppingOwner() {
   } catch {
     return null;
   }
+}
+
+// A shared list the visitor can only read (js/shopping-account.js): shown without the controls that
+// add, check, edit or remove, and every one of those handlers checks again.
+function shoppingReadOnly() {
+  return Boolean(window.restfestShopping?.readOnly?.());
 }
 
 function finishShoppingEdit(list) {
@@ -1994,6 +2011,11 @@ document.addEventListener("restfest:account", () => {
   else renderShoppingSources();
 });
 document.addEventListener("restfest:book", () => renderShoppingSources());
+// A shared list opened, closed, lost, or its role changed (js/shopping-account.js).
+document.addEventListener("restfest:shopping-lists", () => {
+  updateShoppingButtons();
+  renderShoppingList();
+});
 $(".dialog-close", shoppingDialog).addEventListener("click", () =>
   shoppingDialog.close(),
 );
@@ -2003,6 +2025,13 @@ document.querySelectorAll("[data-shopping-recipe-tools]").forEach((tools) => {
     if (!button || button.disabled || shoppingEditor || !shoppingRecipeTools)
       return;
     const root = tools.closest("[data-shopping-list]");
+    if (
+      shoppingReadOnly() &&
+      button.matches("[data-shopping-source-remove], [data-shopping-source-undo]")
+    ) {
+      renderShoppingList();
+      return;
+    }
     if (tools.dataset.shoppingOwner !== (shoppingOwner() ?? "")) {
       renderShoppingList();
       return;
@@ -2117,7 +2146,7 @@ document.querySelectorAll("[data-shopping-items]").forEach((list) => {
     const form = event.target.closest("[data-shopping-edit]");
     if (!form || shoppingEditor?.list !== list) return;
     event.preventDefault();
-    if (shoppingEditor.owner !== shoppingOwner()) {
+    if (shoppingEditor.owner !== shoppingOwner() || shoppingReadOnly()) {
       shoppingEditor = null;
       renderShoppingList();
       return;
@@ -2175,6 +2204,10 @@ document.querySelectorAll("[data-shopping-items]").forEach((list) => {
   list.addEventListener("change", (event) => {
     const row = event.target.closest("[data-shopping-item]");
     if (!row || !event.target.matches('input[type="checkbox"]')) return;
+    if (shoppingReadOnly()) {
+      renderShoppingList();
+      return;
+    }
     const checked = event.target.checked;
     const index = [...list.querySelectorAll("[data-shopping-item]")].indexOf(
       row,
@@ -2197,6 +2230,13 @@ document.querySelectorAll("[data-shopping-items]").forEach((list) => {
       showToast(checked ? "Flyttad till Köpt." : "Flyttad till Att köpa.");
   });
   list.addEventListener("click", (event) => {
+    if (
+      shoppingReadOnly() &&
+      event.target.closest(".shopping-edit, .shopping-remove, [data-shopping-delete-entry]")
+    ) {
+      renderShoppingList();
+      return;
+    }
     const deleteEntry = event.target.closest("[data-shopping-delete-entry]");
     if (deleteEntry && shoppingEditor?.list === list) {
       const id = deleteEntry.closest("[data-shopping-edit-entry]").dataset
@@ -2276,6 +2316,10 @@ document.querySelectorAll("[data-shopping-add]").forEach((form) => {
   );
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (shoppingReadOnly()) {
+      renderShoppingList();
+      return;
+    }
     const text = form.elements.text.value.trim();
     if (!text) {
       form.elements.text.setCustomValidity("Skriv en vara.");

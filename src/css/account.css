@@ -333,6 +333,105 @@
   background: var(--surface);
 }
 
+/* Shared lists (js/shopping-lists.js): the lists to choose between, a message about them and, under
+   the panel's title, whose list it is. */
+.shopping-list-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.shopping-list-choice {
+  cursor: pointer;
+}
+.shopping-list-notice {
+  margin: 0 0 16px;
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+.shopping-list-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: -14px 0 20px;
+}
+.shopping-list-about .meta {
+  margin: 0;
+}
+.shopping-list-about .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* inbjudan.html (js/shopping-invitation.js). */
+.shopping-invitation-who {
+  margin: 0 0 12px;
+}
+.shopping-invitation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* The owner's sharing dialog. Its heading and link buttons are the copy dialog's (shopping-share.css). */
+.shopping-members-dialog {
+  max-width: 600px;
+  border-radius: var(--radius-card);
+}
+.shopping-invite-roles {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.shopping-invite-roles legend {
+  margin-bottom: 8px;
+  font-size: var(--text-small);
+}
+.shopping-invite-result .meta {
+  margin: 8px 0 0;
+}
+.shopping-members-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.shopping-members {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.shopping-member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-bottom: 1.5px dashed var(--line);
+}
+.shopping-member:last-child {
+  border-bottom: 0;
+}
+.shopping-member-name {
+  flex: 1 1 140px;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.shopping-member .meta {
+  margin: 0;
+}
+.shopping-member-role {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-ui);
+}
+
 /* Keep text on the kitchen's green and yellow cards as dark as their body copy. */
 .account-card
   :is(.add-card, .photo-card, .profile-time-card)

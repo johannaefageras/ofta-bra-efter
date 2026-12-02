@@ -37,8 +37,8 @@ function view(items) {
   const roots = [root(), root()];
   const context = vm.createContext({
     shoppingItems: new Map(items.map(item => [item.id, item])), shoppingEditor: null,
-    shoppingRecipeFilter: null, shoppingRecipeUndo: null, owner: null,
-    shoppingOwner: () => context.owner,
+    shoppingRecipeFilter: null, shoppingRecipeUndo: null, owner: null, readOnly: false,
+    shoppingOwner: () => context.owner, shoppingReadOnly: () => context.readOnly,
     shoppingRecipeTools: { shoppingRecipeSources }, recipes: [], window: {},
     shoppingRows: groupShoppingItems, shoppingText: item => item.customText || item.text,
     loadShoppingDepartments() {}, shoppingSections: rows => groupShoppingDepartments(rows, classify),
@@ -221,4 +221,22 @@ test('department sections follow displayed edits and keep counts, identities and
   page.render();
   assert.equal(page.roots[0].count('pending'), 2);
   assert.doesNotMatch(list.innerHTML, /chips|Okänd vara|potatis/);
+});
+
+test('a shared list the visitor can only read shows no controls that would change it', () => {
+  const list = view([item('a', '2 dl mjölk'), item('b', 'Bröd', true)]);
+  list.render();
+  assert.match(list.roots[0].pending.innerHTML, /shopping-edit/);
+  assert.doesNotMatch(list.roots[0].pending.innerHTML, /disabled/);
+  list.context.readOnly = true;
+  list.context.shoppingEditor = { id: 'a', owner: null, entries: [], list: list.roots[0].pending };
+  list.render();
+  assert.equal(list.context.shoppingEditor, null, 'an open editor closes');
+  for (const section of ['pending', 'bought']) {
+    const html = list.roots[0][section].innerHTML;
+    assert.match(html, /type="checkbox"[^>]* disabled/);
+    assert.doesNotMatch(html, /shopping-edit|shopping-remove/);
+  }
+  list.change([{ kind: 'remove', id: 'a' }, { kind: 'remove', id: 'b' }]);
+  assert.equal(list.roots[0].nodes.get('[data-shopping-empty]').textContent, 'Listan är tom.');
 });

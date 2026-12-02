@@ -48,6 +48,7 @@ const accountPages = [
   "profil.html",
   "konto.html",
   "integritet.html",
+  "inbjudan.html",
 ];
 
 test("without a publishable key the pages have no trace of accounts", (t) => {

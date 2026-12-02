@@ -1,0 +1,27 @@
+---js
+// An invitation to someone's shopping list, from the link its owner made on inkopslista.html
+// (js/shopping-invitation.js). Built only when the site has accounts (accountPages in eleventy.config.js).
+const layout = 'layouts/base.njk';
+const title = 'Inbjudan till en inköpslista';
+const description = 'Någon vill dela sin inköpslista med dig hos Ofta bra efter.';
+const noindex = true;
+const modules = ['shopping-invitation.js'];
+const stylesheets = ['account.css'];
+const permalink = 'inbjudan.html';
+---
+  <main id="main" class="wrap account-page shopping-invitation-page">
+    <section class="account-card" aria-labelledby="invitation-title">
+      <header class="greeting archive-greeting">
+        <div>
+          <h1 id="invitation-title" tabindex="-1"><span class="marker">En delad inköpslista.</span></h1>
+          <p class="greeting-intro" role="status" data-invitation-text>Öppnar inbjudan …</p>
+        </div>
+        <div class="greeting-aside" aria-hidden="true">
+          <div class="doodle-lineup"><img src="assets/icons/shopping-basket.svg" alt="" width="60" height="60"></div>
+        </div>
+      </header>
+      <p class="meta shopping-invitation-who" data-invitation-who hidden></p>
+      <div class="shopping-invitation-actions" data-invitation-actions hidden></div>
+      <noscript><p class="account-error">Inbjudan behöver JavaScript.</p></noscript>
+    </section>
+  </main>

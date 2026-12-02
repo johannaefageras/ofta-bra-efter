@@ -35,6 +35,8 @@ The shopping list at **inkopslista.html** is available without signing in, inclu
 
 The `20261118120000_shopping_copies.sql` migration and `shopping-copy` Edge Function were deployed on 2026-11-18. Rebuild and publish the static site, including **lista/index.html**, to enable the short links for visitors. Existing long links still work, and builds with an empty `RESTFEST_SUPABASE_URL` keep creating self-contained links. Creating a short link and opening it for the first time require an internet connection. Copies have no account association, do not expire and cannot be revoked.
 
+Signed in, visitors can also share their own list with other accounts. **Bjud in** on the shopping page makes a link, `inbjudan.html#i=…&s=…`, that one person can use within 7 days. The owner chooses whether that person can edit the list or only read it, can change that later and can remove people; anyone else on the list can leave it. Someone on other people's lists switches between those and their own above the list. Recipes add to the open list, or to the visitor's own when the open one is read-only. A list someone else also uses refreshes every 5 seconds while the page is visible, and each list keeps its own offline copy and queue of changes ([src/js/shopping-account.js](src/js/shopping-account.js)). Every read and write goes through database functions that check the caller's role on that list ([the migration](supabase/migrations/20261202120000_shared_shopping_lists.sql)), so a removed person's next request is refused, and their browser then drops its copy. Deploy the migration with `npx supabase db push --remote` before publishing the site. It keeps `sync_shopping_list` working as before for pages opened earlier.
+
 ## Commands
 
 | Command | What it does |
@@ -268,7 +270,7 @@ Supabase Edge Functions provide:
 | `shopping-copy` | Stores and returns the snapshots behind shared shopping-list links. |
 | `clean-up` | Removes recipe photos that no generated recipe uses any more. Run every night by the database, not by visitors. |
 
-Nothing a visitor leaves without an account is kept for ever. A shared shopping list is deleted once no one has opened its link for 12 months. A generated recipe is deleted, with its photo, 30 days after it was made, unless someone has it in their recipe book or it has been added to the archive (`promoted_as`). Every night pg_cron runs `clean_up()` for the tables and then calls `clean-up` for the photos, which only the Storage API can remove ([the migration](supabase/migrations/20261130120000_retention.sql)). The privacy page states the same periods; change them in both places. To see how the last runs went, query `cron.job_run_details` in the SQL editor, and `net._http_response` for the function's answers.
+Nothing a visitor leaves without an account is kept for ever. A shared copy of a shopping list is deleted once no one has opened its link for 12 months. A generated recipe is deleted, with its photo, 30 days after it was made, unless someone has it in their recipe book or it has been added to the archive (`promoted_as`). An invitation to a shopping list is deleted 30 days after it was used, cancelled or ran out. Every night pg_cron runs `clean_up()` for the tables and then calls `clean-up` for the photos, which only the Storage API can remove ([the migration](supabase/migrations/20261130120000_retention.sql)). The privacy page states the same periods; change them in both places. To see how the last runs went, query `cron.job_run_details` in the SQL editor, and `net._http_response` for the function's answers.
 
 Provider credentials belong in Supabase secrets, not browser files. The publishable browser key is public; access is controlled by database policies and function checks. Database migrations, authentication redirects, Google sign-in, sign-in by text message and email delivery need separate backend setup, described below.
 
@@ -278,7 +280,7 @@ The project is already set up; these steps are for a new Supabase project. Run t
 
 1. Create a Supabase project (region Stockholm, `eu-north-1`) and note its reference, the `abcd…` in `https://abcd….supabase.co`.
 2. Run `npx supabase login`, then `npx supabase link --project-ref <reference>`.
-3. Run `npx supabase db push` to apply [supabase/migrations/](supabase/migrations/): the tables, database functions, photo bucket and nightly clean-up.
+3. Run `npx supabase db push --remote` to apply [supabase/migrations/](supabase/migrations/): the tables, database functions, photo bucket and nightly clean-up. Without `--remote` the CLI aims at a local Docker stack. Add `--dry-run` first to see which migrations it would apply.
 4. Make a clean-up secret with `openssl rand -hex 24`; it is used twice. Set the secrets: `npx supabase secrets set ANTHROPIC_API_KEY=… OPENAI_API_KEY=… RATE_LIMIT_SALT=$(openssl rand -hex 24) ALLOWED_ORIGINS=https://oftabraefter.se,http://localhost:8080 CLEANUP_SECRET=<the clean-up secret>`.
 5. Run `npx supabase functions deploy` to deploy all the functions. Add `--use-api` if it asks for Docker.
 6. In the SQL editor, give the nightly clean-up the project's address and the same secret: `select vault.create_secret('https://<reference>.supabase.co', 'project_url'); select vault.create_secret('<the clean-up secret>', 'cleanup_secret');`. Without them the photos stay; the tables are still cleaned.

@@ -90,6 +90,9 @@
 .fa-share-nodes::before {
   content: "\f1e0";
 }
+.fa-user-plus::before {
+  content: "\f234";
+}
 .fa-xmark::before {
   content: "\f00d";
 }
