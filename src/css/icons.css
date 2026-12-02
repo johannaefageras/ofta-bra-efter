@@ -37,8 +37,8 @@
   font-weight: 700;
 }
 
-/* Wrap the glyph in an inline box so link underlines stop before the icon, including in flex controls. */
-:is(.fas, .far):is([class^="fa-arrow-"], [class*=" fa-arrow-"], [class^="fa-chevron-"], [class*=" fa-chevron-"])::before {
+/* Wrap each glyph so link underlines stop before the icon, including in flex controls. */
+:is(.fas, .far)::before {
   display: inline-block;
 }
 
