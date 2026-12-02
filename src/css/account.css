@@ -594,15 +594,28 @@
 .shopping-person .meta {
   margin: 0;
 }
+.shopping-person-role-wrap {
+  position: relative;
+  display: inline-flex;
+}
 .shopping-person-role {
+  appearance: none;
   min-height: 40px;
-  padding: 6px 10px;
+  padding: 6px 32px 6px 10px;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-size: var(--text-ui);
+}
+.shopping-person-role-wrap > .fas {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 0.75em;
+  pointer-events: none;
 }
 @media (max-width: 479px) {
   .shopping-role-options {

@@ -220,7 +220,7 @@ const sharing = members && (() => {
       ...Object.entries(roles).map(([value, label]) => element('option', { value, selected: value === member.role }, label)));
     select.setAttribute('aria-label', `Vad ${member.name ?? 'personen'} får göra`);
     select.dataset.memberRole = member.id;
-    return select;
+    return element('span', { className: 'shopping-person-role-wrap' }, select, icon('chevron-down'));
   }
   // A row: who, and their controls kept together so a narrow screen wraps them as one.
   function person(name, detail, ...controls) {
