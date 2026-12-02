@@ -82,16 +82,14 @@ function renderPantry() {
       "aria-label",
       unknown ? `Ta bort ${name} (känns inte igen)` : `Ta bort ${name}`,
     );
-    const artwork = iconForPantryFood(name);
-    if (artwork) {
-      const image = document.createElement("img");
-      image.src = squareIconPath(artwork);
-      image.alt = "";
-      image.width = 20;
-      image.height = 20;
-      button.append(image);
-    }
-    button.append(name);
+    // A name with no picture of its own, unknown or a grocery not yet paired (Diskborste), gets the
+    // unknown grocery's.
+    const image = document.createElement("img");
+    image.src = squareIconPath(iconForPantryFood(name) ?? "unknown-grocery");
+    image.alt = "";
+    image.width = 20;
+    image.height = 20;
+    button.append(image, name);
     button.insertAdjacentHTML("beforeend", faIcon("xmark"));
     button.addEventListener("click", () => {
       pantry.items.splice(index, 1);

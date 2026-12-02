@@ -335,18 +335,6 @@
   background: var(--well);
 }
 
-.pantry-chip.is-unknown::before {
-  content: "?";
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--butter);
-  font-family: var(--font-label);
-  font-size: var(--text-tag);
-}
-
 .pantry-unknown {
   display: grid;
   gap: 6px;

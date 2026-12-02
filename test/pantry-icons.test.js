@@ -126,7 +126,7 @@ test('typed names stay as typed unless they are a form of the food\'s own name',
   }
 });
 
-test('product forms choose suitable pictures and unknown items remain unillustrated', () => {
+test('product forms choose suitable pictures and unknown items have none of their own', () => {
   const p = page();
   for (const [name, icon] of [
     ['Majskolv', 'corn'], ['Majsmjöl', 'flour'],
@@ -203,17 +203,20 @@ test('the actual add form retains specific names and the renderer uses their SVG
   vm.runInContext(kitchen.slice(kitchen.indexOf('function isUnknownIngredient('), kitchen.indexOf('// "a",')), p);
   vm.runInContext(kitchen.slice(kitchen.indexOf('function renderPantry('), kitchen.indexOf('function renderUnknownIngredients(')), p);
   vm.runInContext(kitchen.slice(kitchen.indexOf('$("#pantry-form").addEventListener'), kitchen.indexOf('$("#pantry-unknown").addEventListener')), p);
-  for (const name of ['farfalle', 'baguette', 'rödkål', 'basilika', 'morot', 'Påhittad råvara']) {
+  for (const name of ['farfalle', 'baguette', 'rödkål', 'basilika', 'morot', 'Diskborste', 'Påhittad råvara']) {
     $('#ingredient-input').value = name;
     $('#pantry-form').handlers.submit({preventDefault() {}});
   }
-  assert.deepEqual(pantry.items, ['Farfalle', 'Baguette', 'Rödkål', 'Basilika', 'Morötter', 'Påhittad råvara']);
+  assert.deepEqual(pantry.items, ['Farfalle', 'Baguette', 'Rödkål', 'Basilika', 'Morötter', 'Diskborste', 'Påhittad råvara']);
   p.renderPantry();
   const buttons = $('#pantry-list').children.map(li => li.children[0]);
-  assert.deepEqual(buttons.slice(0, 5).map(button => button.children[0].src),
-    ['pasta/farfalle', 'baguette', 'red-cabbage', 'orter/basilika', 'carrot'].map(icon => `assets/icons/${icon}.svg`));
+  // A grocery with no picture of its own and a name nobody knows both get the unknown grocery's.
+  assert.deepEqual(buttons.map(button => button.children[0].src),
+    ['pasta/farfalle', 'baguette', 'red-cabbage', 'orter/basilika', 'carrot', 'unknown-grocery', 'unknown-grocery']
+      .map(icon => `assets/icons/${icon}.svg`));
   assert.equal(buttons[0].children[0].alt, '');
   assert.equal(buttons[0].children[0].width, 20);
+  assert.equal(buttons.at(-2).className, 'pantry-chip');
   assert.equal(buttons.at(-1).className, 'pantry-chip is-unknown');
-  assert.deepEqual(buttons.at(-1).children, ['Påhittad råvara']);
+  assert.equal(buttons.at(-1).children[1], 'Påhittad råvara');
 });

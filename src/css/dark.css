@@ -95,8 +95,7 @@
   color-scheme: light;
 }
 /* The same for the text that pseudo-elements put on coloured grounds, which :where() can't list. */
-.directions li::before,
-.pantry-chip.is-unknown::before {
+.directions li::before {
   --ink: #151515;
   color: var(--ink);
 }
