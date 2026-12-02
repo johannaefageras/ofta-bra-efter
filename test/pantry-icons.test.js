@@ -41,7 +41,9 @@ test('groceries that are not food are known and illustrated, but never become in
   for (const [name, icon] of [
     ['Rengöringsmedel', 'all-purpose-cleaner'], ['Allrengöring', 'all-purpose-cleaner'],
     ['Toalettrengöring', 'toilet-cleaner'], ['Diskmedel', 'dish-soap'], ['toalettpapper', 'toilet-paper'],
-    ['Kattmat', 'cat-food'], ['Kattsand', 'cat-litter'], ['Tvål', 'soap-bar'], ['Deodorant', 'deodorant'], ['Blöjor', null], ['Diskborste', null],
+    ['Kattmat', 'cat-food'], ['Kattsand', 'cat-litter'], ['Tvål', 'soap-bar'], ['Deodorant', 'deodorant'], ['Blöjor', 'diapers'], ['Våtservetter', 'baby-wipes'],
+    ['Handsprit', 'hand-sanitizer'], ['Tandtråd', 'dental-floss'], ['Ibuprofen', 'painkillers'], ['Multivitamin', 'vitamins'],
+    ['Diskborste', null],
   ]) {
     assert.equal(p.iconForPantryFood(name), icon, name);
     assert.equal(p.isUnknownIngredient(name), false, `${name} is known`);
