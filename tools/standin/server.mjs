@@ -12,11 +12,12 @@
 // "Fortsätt med Google" signs in google@example.se at once. Text messages aren't sent: each code is
 // kept in `sms`, which GET /__state shows. Shopping lists, several per account and shared, work as the
 // database's functions do (supabase/migrations/…_shared_shopping_lists.sql and
-// …_several_shopping_lists.sql), with the limit on lists but not the others.
+// …_several_shopping_lists.sql and …_shopping_list_icons.sql), with the limit on lists but not the others.
 import { createServer } from 'node:http';
 import { randomInt, randomUUID, randomBytes } from 'node:crypto';
 import { applyShoppingChanges } from '../../lib/shopping-sync.js';
 import { validateShoppingCopy } from '../../lib/shopping-copy.js';
+import { listIcons } from '../../src/js/list-icons.js';
 
 const port = Number(process.argv[2] ?? 54399);
 const b64 = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -31,7 +32,7 @@ function reset() {
     saved: [],               // {user_id, recipe_id, created_at}
     savedGenerated: [],      // {user_id, recipe_id, created_at}
     shopping: new Map(),     // list id → items, receipts and tombstones
-    lists: new Map(),        // list id → {owner: user id, main: true for the account's main list}
+    lists: new Map(),        // list id → {owner: user id, main: true for the account's main list, icon}
     titles: new Map(),       // list id → the name its owner gave it
     members: new Map(),      // list id → Map(user id → {role, since})
     invitations: new Map(),  // id → {list, role, code, created, expires, accepted, cancelled}
@@ -323,9 +324,9 @@ function applyShopping(id, changes) {
 const pgError = (status, code, message, hint = null) => [status, { code, message, hint, details: null }];
 const mainOf = owner => [...state.lists].find(([, list]) => list.owner === owner && list.main)?.[0] ?? null;
 const ownerOf = list => state.lists.get(list)?.owner ?? null;
-function makeList(owner, main, title = null) {
+function makeList(owner, main, title = null, icon = 'shopping-basket') {
   const list = randomUUID();
-  state.lists.set(list, { owner, main });
+  state.lists.set(list, { owner, main, icon });
   state.members.set(list, new Map());
   if (title) state.titles.set(list, title);
   return list;
@@ -337,6 +338,9 @@ function dropList(list) {
 }
 const roleOn = (list, id) => ownerOf(list) === id ? 'owner' : state.members.get(list)?.get(id)?.role ?? null;
 const cleanTitle = value => String(value ?? '').replace(/\s+/g, ' ').trim() || null;
+const iconOf = list => state.lists.get(list)?.icon ?? 'shopping-basket';
+const knownIcon = icon => listIcons.some(known => known.name === icon);
+const unknownIcon = () => pgError(400, '22023', 'Not one of the list icons.', 'icon_unknown');
 const notOwner = () => pgError(403, '42501', 'Not the owner of this shopping list.', 'no_access');
 const count = list => state.members.get(list)?.size ?? 0;
 const nameOf = id => state.profiles.get(id)?.display_name ?? null;
@@ -346,25 +350,40 @@ const sharingCalls = {
   sync_shared_shopping_list(user, { list, changes = [] }) {
     const role = roleOn(list, user.id);
     if (!role) return pgError(403, '42501', 'No access to this shopping list.', 'no_access');
-    return [200, { role, title: state.titles.get(list) ?? null, items: applyShopping(list, role === 'viewer' ? [] : changes) }];
+    return [200, { role, title: state.titles.get(list) ?? null, icon: iconOf(list), items: applyShopping(list, role === 'viewer' ? [] : changes) }];
   },
   my_shopping_lists(user) {
     const own = mainOf(user.id);
     return [200, {
-      own: own ? { id: own, title: state.titles.get(own) ?? null, members: count(own) } : null,
+      own: own ? { id: own, title: state.titles.get(own) ?? null, icon: iconOf(own), members: count(own) } : null,
       extra: [...state.lists].filter(([, list]) => list.owner === user.id && !list.main)
-        .map(([id]) => ({ id, title: state.titles.get(id) ?? null, members: count(id) })),
+        .map(([id]) => ({ id, title: state.titles.get(id) ?? null, icon: iconOf(id), members: count(id) })),
       shared: [...state.members].filter(([, members]) => members.has(user.id))
-        .map(([id, members]) => ({ id, title: state.titles.get(id) ?? null, role: members.get(user.id).role, owner: nameOf(ownerOf(id)) })),
+        .map(([id, members]) => ({ id, title: state.titles.get(id) ?? null, icon: iconOf(id), role: members.get(user.id).role, owner: nameOf(ownerOf(id)) })),
     }];
   },
-  create_shopping_list(user, { title }) {
-    const name = cleanTitle(title);
+  // Without `icon`, as pages opened before icons call it: the basket.
+  create_shopping_list(user, args) {
+    const name = cleanTitle(args.title);
+    const icon = 'icon' in args ? args.icon : 'shopping-basket';
     if (!name) return pgError(400, '22023', 'A list needs a name.', 'title_empty');
     if (name.length > 80) return pgError(400, '22023', 'The name is too long.', 'title_long');
+    if (!knownIcon(icon)) return unknownIcon();
     ownList(user.id);
     if ([...state.lists.values()].filter(list => list.owner === user.id).length >= 20) return pgError(400, 'P0001', 'Too many shopping lists.', 'lists_full');
-    return [200, { id: makeList(user.id, false, name), title: name }];
+    return [200, { id: makeList(user.id, false, name, icon), title: name, icon }];
+  },
+  edit_shopping_list(user, { list: chosen, title: given, icon }) {
+    const title = cleanTitle(given);
+    if (title?.length > 80) return pgError(400, '22023', 'The name is too long.', 'title_long');
+    if (!knownIcon(icon)) return unknownIcon();
+    if (chosen && ownerOf(chosen) !== user.id) return notOwner();
+    const list = chosen ?? ownList(user.id);
+    if (!title && !state.lists.get(list).main) return pgError(400, '22023', 'A list needs a name.', 'title_empty');
+    if (title) state.titles.set(list, title);
+    else state.titles.delete(list);
+    state.lists.get(list).icon = icon;
+    return [200, { title, icon }];
   },
   delete_shopping_list(user, { list }) {
     const found = state.lists.get(list);
@@ -399,7 +418,7 @@ const sharingCalls = {
     const status = role === 'owner' ? 'own' : role ? 'member' : invitation.accepted ? 'used'
       : invitation.cancelled ? 'cancelled' : invitation.expires <= Date.now() ? 'expired' : 'pending';
     return [200, { status, role: invitation.role, owner: nameOf(ownerOf(invitation.list)), title: state.titles.get(invitation.list) ?? null,
-      list: ['own', 'member'].includes(status) ? invitation.list : null }];
+      icon: iconOf(invitation.list), list: ['own', 'member'].includes(status) ? invitation.list : null }];
   },
   accept_shopping_invitation(user, args) {
     const invitation = invitationFor(args);
@@ -467,10 +486,10 @@ function control(body) {
   }
   return { ok: true };
 }
-// A list for GET /__state: {id, title, members: {email: role}, items}.
+// A list for GET /__state: {id, title, icon, members: {email: role}, items}.
 function described(id) {
   const key = user => userKey([...state.users.values()].find(u => u.id === user) ?? { email: user });
-  return { id, title: state.titles.get(id) ?? null, members: Object.fromEntries([...state.members.get(id)].map(([member, { role }]) => [key(member), role])),
+  return { id, title: state.titles.get(id) ?? null, icon: iconOf(id), members: Object.fromEntries([...state.members.get(id)].map(([member, { role }]) => [key(member), role])),
     items: state.shopping.get(id)?.items ?? [] };
 }
 function snapshot() {

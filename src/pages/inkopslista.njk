@@ -87,15 +87,19 @@ const permalink = 'inkopslista.html';
       </div>
     </dialog>
 
-    {#- A new list of the visitor's own (js/shopping-lists.js). It opens once made. #}
-    <dialog class="account-dialog" data-shopping-new-list aria-labelledby="shopping-new-list-title">
-      <form class="dialog-main shopping-new-list" data-new-list-form>
-        <h2 id="shopping-new-list-title">Ny lista</h2>
-        <p>Till exempel en för stugan, en för en fest eller en per butik. Du kan dela den med andra när den är skapad.</p>
-        <label class="shopping-field" for="shopping-new-list-name"><span>Listans namn</span><input id="shopping-new-list-name" name="title" type="text" maxlength="80" required autocomplete="off" placeholder="T.ex. Stugan"></label>
-        <p class="account-error" role="alert" data-new-list-error hidden></p>
+    {#- A list of the visitor's own, new or the open one to change (js/shopping-lists.js): its name and its
+        icon. The icons are added when it first opens, so the offline worker doesn't keep all 25. #}
+    <dialog class="account-dialog" data-shopping-list-dialog aria-labelledby="shopping-list-dialog-title">
+      <form class="dialog-main shopping-list-form" data-list-form>
+        <h2 id="shopping-list-dialog-title" data-list-dialog-title>Ny lista</h2>
+        <p data-list-dialog-intro></p>
+        <label class="shopping-field" for="shopping-list-name"><span>Listans namn</span><input id="shopping-list-name" name="title" type="text" maxlength="80" required autocomplete="off" placeholder="T.ex. Stugan"></label>
+        <fieldset class="list-icon-picker" data-list-icons>
+          <legend>Ikon</legend>
+        </fieldset>
+        <p class="account-error" role="alert" data-list-error hidden></p>
         <div class="account-dialog-buttons">
-          <button class="button" type="button" data-new-list-cancel>Avbryt</button>
+          <button class="button" type="button" data-list-cancel>Avbryt</button>
           <button class="button primary" type="submit">Skapa listan</button>
         </div>
       </form>

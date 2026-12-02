@@ -1,7 +1,7 @@
 // Checks shared shopping lists in a browser, against the stand-in backend: an invitation link from the
 // owner's dialog, signing in from it and joining, both people's changes reaching each other, naming
-// the list, a role lowered to reading only, removal, and leaving; then a second list of the owner's,
-// shared, renamed and deleted. The two people are two hosts, localhost and 127.0.0.1,
+// the list and picking its icon, a role lowered to reading only, removal, and leaving; then a second
+// list of the owner's, with an icon of its own, shared, renamed and deleted. The two people are two hosts, localhost and 127.0.0.1,
 // so each has a browser storage of their own.
 //
 // A function for the Playwright tool (browser_run_code_unsafe with this file), not a script for node.
@@ -33,6 +33,9 @@ async (page) => {
     await settle(tab);
   };
   const text = (tab, selector) => tab.locator(selector).first().textContent().catch(() => null);
+  // The icon shown in an element: the file name, or null.
+  const iconIn = (tab, selector) => tab.locator(`${selector} img.list-icon`).first().getAttribute('src', { timeout: 2000 })
+    .then(src => src?.match(/\/assets\/icons\/picker\/([a-z-]+)\.svg$/)?.[1] ?? null, () => null);
   const items = tab => tab.locator('[data-shopping-page-list] [data-shopping-items="pending"] .shopping-item label span').allTextContents();
   // Waits for `test` in the tab, polling every 5 seconds at most (js/shopping-account.js).
   const until = (tab, test, arg) => tab.waitForFunction(test, arg, { timeout: 15000 }).then(() => true, () => false);
@@ -55,6 +58,9 @@ async (page) => {
   check('1 the own list says no one else sees it, and offers a new list but none to choose', await page.locator('[data-shopping-list-choice]').count() === 0
     && await page.locator('[data-shopping-list-new]').isVisible()
     && /Bara du ser/.test(await text(page, '[data-shopping-list-about]')) && !await page.locator('[data-shopping-delete]').count(), await text(page, '[data-shopping-list-about]'));
+  check('1 the list has the basket beside its name', await iconIn(page, '#shopping-panel-title') === 'shopping-basket', await iconIn(page, '#shopping-panel-title'));
+  const built = await (await page.request.get(`${anna}/inkopslista.html`)).text();
+  check('1 the page as built has none of the 25 icons, so the offline worker doesn\'t keep them', !built.includes('assets/icons/picker/') && built.includes('data-list-icons'));
 
   // 2. The invitation link.
   await page.click('[data-shopping-invite]');
@@ -102,15 +108,24 @@ async (page) => {
   await settle(page);
   check('4 Anna\'s page says the list is shared', /delar listan med 1 person/.test(await text(page, '[data-shopping-list-about]')), await text(page, '[data-shopping-list-about]'));
 
-  // 4. Anna names the list: both pages use the name, and a copy starts with it.
-  await page.click('[data-shopping-rename]');
-  await page.fill('[data-list-rename] [name="title"]', '  Stugan ');
-  await page.click('[data-list-rename] [type="submit"]');
-  await page.waitForSelector('[data-shopping-rename]');
-  check('4 the owner names the list', await text(page, '#shopping-panel-title') === 'Stugan'
-    && /Listan heter nu Stugan/.test(await text(page, '[data-shopping-list-notice]')), [await text(page, '#shopping-panel-title'), await text(page, '[data-shopping-list-notice]')]);
-  check('4 and Bo\'s open page takes the name', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Stugan'
-    && [...document.querySelectorAll('[data-shopping-list-choice]')].some(button => button.textContent === 'Stugan')));
+  // 4. Anna names the list and picks an icon: both pages use them, and a copy starts with the name.
+  await page.click('[data-shopping-edit]');
+  await page.waitForSelector('[data-shopping-list-dialog][open]');
+  check('4 "Ändra" opens the list\'s dialog, its icon picked', await text(page, '[data-list-dialog-title]') === 'Ändra listan'
+    && await page.locator('[data-list-icons] input:checked').getAttribute('value') === 'shopping-basket'
+    && await page.inputValue('#shopping-list-name') === '' && await page.locator('#shopping-list-name:invalid').count() === 0);
+  await page.fill('#shopping-list-name', '  Stugan ');
+  await page.click('[data-list-icons] label:has(input[value="house"])');
+  await page.click('[data-list-form] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('[data-shopping-list-dialog]').open);
+  check('4 the owner names the list and picks its icon', await text(page, '#shopping-panel-title') === 'Stugan'
+    && await iconIn(page, '#shopping-panel-title') === 'house'
+    && /Listan heter nu Stugan/.test(await text(page, '[data-shopping-list-notice]'))
+    && await page.evaluate(() => document.activeElement?.matches('[data-shopping-edit]')), [await text(page, '#shopping-panel-title'), await text(page, '[data-shopping-list-notice]')]);
+  check('4 and Bo\'s open page takes the name and the icon', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Stugan'
+    && /picker\/house\.svg$/.test(document.querySelector('#shopping-panel-title img')?.src ?? '')
+    && [...document.querySelectorAll('[data-shopping-list-choice]')].some(button => button.textContent === 'Stugan'
+      && /picker\/house\.svg$/.test(button.querySelector('img')?.src ?? ''))));
   await page.click('[data-shopping-page-list] [data-shopping-share]');
   await page.waitForSelector('.shopping-share-dialog[open]');
   check('4 a copy of the list starts with its name', await page.inputValue('.shopping-share-dialog [name="title"]') === 'Stugan', await page.inputValue('.shopping-share-dialog [name="title"]'));
@@ -167,19 +182,32 @@ async (page) => {
   await settle(bo);
   check('7 a used link says so', /redan använts/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
 
-  // 8. Anna makes a second list, which opens empty beside the first.
+  // 8. Anna makes a second list, with an icon of its own, which opens empty beside the first.
   await page.click('[data-shopping-list-new]');
-  await page.click('[data-new-list-form] [type="submit"]');
-  check('8 a new list needs a name', await page.locator('[data-shopping-new-list]').evaluate(dialog => dialog.open)
-    && await page.locator('#shopping-new-list-name:invalid').count() === 1);
-  await page.fill('#shopping-new-list-name', '  Fest ');
-  await page.click('[data-new-list-form] [type="submit"]');
-  await page.waitForFunction(() => !document.querySelector('[data-shopping-new-list]').open);
+  await page.waitForSelector('[data-shopping-list-dialog][open]');
+  const tiles = await page.locator('[data-list-icons] input[type="radio"]').evaluateAll(inputs => inputs.map(input => input.labels[0]?.textContent.trim()));
+  check('8 the new list\'s dialog has the 25 icons, each with a Swedish name, the basket picked', tiles.length === 25 && new Set(tiles).size === 25
+    && tiles.every(Boolean) && await text(page, '[data-list-dialog-title]') === 'Ny lista'
+    && await page.locator('[data-list-icons] input:checked').getAttribute('value') === 'shopping-basket', tiles);
+  await page.focus('[data-list-icons] input:checked');
+  await page.keyboard.press('ArrowRight');
+  check('8 the arrow keys move between the icons', await page.evaluate(() => document.activeElement?.value === 'shopping-bag'
+    && document.activeElement.checked));
+  await page.click('[data-list-form] [type="submit"]');
+  check('8 a new list needs a name', await page.locator('[data-shopping-list-dialog]').evaluate(dialog => dialog.open)
+    && await page.locator('#shopping-list-name:invalid').count() === 1);
+  await page.fill('#shopping-list-name', '  Fest ');
+  await page.click('[data-list-icons] label:has(input[value="cake"])');
+  await page.click('[data-list-form] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('[data-shopping-list-dialog]').open);
   await settle(page);
   let choices = await page.locator('[data-shopping-list-choice]').allTextContents();
   check('8 the new list opens, after the first in the row', JSON.stringify(choices) === '["Stugan","Fest"]'
     && await text(page, '[data-shopping-list-choice][aria-pressed="true"]') === 'Fest' && await text(page, '#shopping-panel-title') === 'Fest'
     && (await items(page)).length === 0 && await page.evaluate(() => document.activeElement?.name === 'text'), { choices, items: await items(page) });
+  check('8 each list in the row has its own icon, and the open one is in the title', await iconIn(page, '[data-shopping-list-choice]:text-is("Stugan")') === 'house'
+    && await iconIn(page, '[data-shopping-list-choice]:text-is("Fest")') === 'cake' && await iconIn(page, '#shopping-panel-title') === 'cake'
+    && (await state()).extra['anna@example.se'][0]?.icon === 'cake');
   await page.fill('[data-shopping-page-list] [data-shopping-add] [name="text"]', 'Tårta');
   await page.click('[data-shopping-page-list] [data-shopping-add] [type="submit"]');
   await settle(page);
@@ -204,26 +232,34 @@ async (page) => {
   await bo.goto(party.replace(anna, boSite));
   await settle(bo);
   check('9 the invitation names the list', /inköpslista ”Fest” med dig/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
+  check('9 and shows its icon', /\/assets\/icons\/picker\/cake\.svg$/.test(await bo.getAttribute('[data-invitation-icon]', 'src')), await bo.getAttribute('[data-invitation-icon]', 'src'));
   await bo.click('[data-invitation-actions] button');
   await bo.waitForURL(url => url.pathname.endsWith('inkopslista.html'));
   await settle(bo);
   choices = await bo.locator('[data-shopping-list-choice]').allTextContents();
   check('9 Bo has Fest, not Stugan', JSON.stringify(choices) === '["Din lista","Fest"]' && (await items(bo)).includes('Tårta'), { choices, items: await items(bo) });
+  check('9 with the icon Anna picked, and his own list the basket', await iconIn(bo, '[data-shopping-list-choice]:text-is("Fest")') === 'cake'
+    && await iconIn(bo, '[data-shopping-list-choice]:text-is("Din lista")') === 'shopping-basket' && await iconIn(bo, '#shopping-panel-title') === 'cake');
+  check('9 Bo can\'t change Anna\'s list', await bo.locator('[data-shopping-edit]').count() === 0);
   // The count comes with the list index, which a page asks for at most every 30 seconds.
   await page.reload();
   await settle(page);
   check('9 Anna\'s page says Fest is shared', /delar listan med 1 person/.test(await text(page, '[data-shopping-list-about]')), await text(page, '[data-shopping-list-about]'));
 
   // 10. Anna renames it; then deletes it, and it leaves Bo's page too.
-  await page.click('[data-shopping-rename]');
-  await page.fill('[data-list-rename] [name="title"]', '');
-  await page.click('[data-list-rename] [type="submit"]');
-  check('10 a list beside the first keeps a name', await page.locator('[data-list-rename] [name="title"]:invalid').count() === 1);
-  await page.fill('[data-list-rename] [name="title"]', 'Kalas');
-  await page.click('[data-list-rename] [type="submit"]');
-  await page.waitForSelector('[data-shopping-rename]');
+  await page.click('[data-shopping-edit]');
+  await page.waitForSelector('[data-shopping-list-dialog][open]');
+  check('10 the dialog has the list\'s name and icon', await page.inputValue('#shopping-list-name') === 'Fest'
+    && await page.locator('[data-list-icons] input:checked').getAttribute('value') === 'cake');
+  await page.fill('#shopping-list-name', '');
+  await page.click('[data-list-form] [type="submit"]');
+  check('10 a list beside the first keeps a name', await page.locator('#shopping-list-name:invalid').count() === 1);
+  await page.fill('#shopping-list-name', 'Kalas');
+  await page.click('[data-list-form] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('[data-shopping-list-dialog]').open);
   s = await state();
-  check('10 the name is the new list\'s, not the first one\'s', s.extra['anna@example.se'][0]?.title === 'Kalas' && s.lists['anna@example.se'].title === 'Stugan', { extra: s.extra, lists: s.lists });
+  check('10 the name is the new list\'s, not the first one\'s', s.extra['anna@example.se'][0]?.title === 'Kalas' && s.lists['anna@example.se'].title === 'Stugan'
+    && s.extra['anna@example.se'][0].icon === 'cake' && s.lists['anna@example.se'].icon === 'house', { extra: s.extra, lists: s.lists });
   check('10 Bo\'s page takes the name', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Kalas'));
   await page.click('[data-shopping-delete]');
   // The page counts the people on the list again before it asks.

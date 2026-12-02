@@ -3,13 +3,16 @@
 // The fragment never reaches a server with the page. It is kept in this tab's sessionStorage and taken out of the
 // address at once, so it survives signing in (Google's round trip included) without staying in the
 // history. Any signed-in account can accept: the invitation is for whoever the owner gave the link to,
-// and works once.
+// and works once. Once the invitation says which list it is, the page's drawing is that list's icon.
+import { listIconUrl } from './list-icons.js';
+
 const account = window.restfestAccount;
 const shopping = window.restfestShopping;
 const key = 'restfest-invitation';
 const text = document.querySelector('[data-invitation-text]');
 const who = document.querySelector('[data-invitation-who]');
 const actions = document.querySelector('[data-invitation-actions]');
+const picture = document.querySelector('[data-invitation-icon]');
 const valid = code => typeof code === 'string' && /^[A-Za-z0-9_-]{22}$/.test(code);
 const roleText = role => role === 'editor' ? 'lägga till, bocka av och ändra varor' : 'läsa listan, men inte ändra den';
 // The list by the name its owner gave it, else by its owner.
@@ -132,6 +135,7 @@ async function show() {
     trouble(error, show);
     return;
   }
+  if (offer.icon && picture) picture.src = listIconUrl(offer.icon);
   if (offer.status === 'pending') {
     say(`${offer.owner ?? 'Någon'} vill dela sin inköpslista${offer.title ? ` ”${offer.title}”` : ''} med dig. Du kommer att kunna ${roleText(offer.role)}.`,
       button('Gå med i listan', () => join(offer)));

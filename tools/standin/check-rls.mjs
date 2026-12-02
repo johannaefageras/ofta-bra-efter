@@ -552,6 +552,64 @@ check('the other lists come in the order they were made', r.value?.extra?.map(li
 r = await db.query(`select count(*) as n from public.shopping_lists where owner_id = $1 and main`, [D]);
 check('each account has one main list', Number(r.rows[0].n) === 1, r.rows[0]);
 
+// Icons (…_shopping_list_icons.sql): the owner picks one of 25 for each list, the basket by default,
+// and everyone on the list sees it.
+const G = '77777777-7777-4777-8777-777777777777';
+await db.exec(`insert into auth.users values ('${G}', '{"display_name": "Gun"}')`);
+const editList = (uid, list, title, icon) => attempt(uid, 'select public.edit_shopping_list($1::uuid, $2, $3) as r', [list, title, icon]);
+const newIconList = (uid, title, icon) => attempt(uid, 'select public.create_shopping_list($1, $2) as r', [title, icon]);
+r = await editList(null, null, 'Utan konto', 'house');
+check('editing a list needs a sign-in', /permission denied/.test(r.error?.message ?? ''), r);
+r = await myLists(A);
+check('a list made before icons has the basket', r.value?.own?.icon === 'shopping-basket', r);
+r = await newList(A, 'Utan ikon');
+const plain = r.value?.id;
+check('made the old way, without an icon, a list has the basket', r.value?.icon === 'shopping-basket'
+  && (await myLists(A)).value?.extra?.find(list => list.id === plain)?.icon === 'shopping-basket', r);
+r = await newIconList(A, 'Kalas', 'cake');
+const cakeList = r.value?.id;
+check('a list is made with the icon its owner picked', Boolean(cakeList) && r.value.icon === 'cake' && r.value.title === 'Kalas', r);
+for (const icon of ['rocket', '../house', '', null]) {
+  r = await newIconList(A, 'Fel', icon);
+  check('an icon that isn\'t one of the 25 is refused', r.error?.hint === 'icon_unknown', { icon, r });
+}
+r = await editList(A, cakeList, 'Kalas', 'rocket');
+check('also when a list is edited', r.error?.hint === 'icon_unknown', r);
+await accept(E, (await inviteTo(A, cakeList, 'viewer')).value);
+r = await editList(A, cakeList, ' Fest ', 'party-popper');
+check('the owner changes a list\'s name and icon together', r.value?.title === 'Fest' && r.value.icon === 'party-popper', r);
+r = await myLists(E);
+check('people on the list see its icon in their index', r.value?.shared?.[0]?.icon === 'party-popper', r);
+r = await sharedShop(E, cakeList);
+check('and with every sync', r.value?.icon === 'party-popper', r);
+r = await editList(E, cakeList, 'Mitt', 'leaf');
+check('only the owner edits a list', refused(r, 'no_access') && (await myLists(E)).value?.shared?.[0]?.icon === 'party-popper', r);
+r = await editList(A, cakeList, '  ', 'leaf');
+check('a list other than the main one keeps a name when edited', r.error?.hint === 'title_empty', r);
+r = await editList(A, cakeList, 'x'.repeat(81), 'leaf');
+check('of at most 80 characters', r.error?.hint === 'title_long', r);
+r = await preview(D, (await inviteTo(A, cakeList, 'editor')).value);
+check('an invitation shows the list\'s icon', r.value?.status === 'pending' && r.value.icon === 'party-popper', r);
+r = await editList(A, null, '', 'house');
+const aIndex = await myLists(A);
+check('without a list, the main list is edited, and it may lose its name', r.value?.title === null && r.value.icon === 'house'
+  && aIndex.value?.own?.id === aList && aIndex.value.own.icon === 'house' && aIndex.value.own.title === null, { r, own: aIndex.value?.own });
+r = await editList(A, '00000000-0000-4000-8000-000000000000', 'Borta', 'house');
+check('a list that doesn\'t exist is refused', refused(r, 'no_access'), r);
+r = await editList(G, null, 'Hemma', 'leaf');
+const gIndex = await myLists(G);
+check('an account without a list yet gets its main list, named and with the icon', r.value?.icon === 'leaf'
+  && gIndex.value?.own?.title === 'Hemma' && gIndex.value.own.icon === 'leaf', { r, gIndex });
+r = await db.query(`select count(*) as n from public.shopping_lists where owner_id = $1`, [G]);
+check('and only that one', Number(r.rows[0].n) === 1, r.rows[0]);
+r = await attempt(A, `update public.shopping_lists set icon = 'house' where id = '${cakeList}' returning icon as r`);
+check('the icon can\'t be set directly', /permission denied/.test(r.error?.message ?? ''), r);
+r = await db.query(`update public.shopping_lists set icon = 'rocket' where id = $1`, [cakeList]).catch(error => error);
+check('nor, even by the server, to something that isn\'t one of the 25', /shopping_lists_icon/.test(r?.message ?? ''), r?.message);
+await nameList(A, 'Stugan');
+await dropList(A, plain);
+await dropList(A, cakeList);
+
 // Limits: 20 waiting invitations, 50 a day, 20 people.
 const limitList = (await db.query(`select public.own_shopping_list('${F}') as id`)).rows[0].id;
 for (let n = 0; n < 20; n++) await invite(F, 'viewer');

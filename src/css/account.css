@@ -349,8 +349,63 @@
 .shopping-list-new {
   border-style: dashed;
 }
-.shopping-new-list .shopping-field {
+/* A list's icon (js/list-icons.js), beside its name. The drawings aren't square: they keep their shape. */
+.list-icon {
+  flex: none;
+  object-fit: contain;
+}
+.shopping-panel-title:has(.list-icon) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* The dialog for a list of one's own: its name, then its icon among the 25. */
+.shopping-list-form .shopping-field {
   margin-top: 16px;
+}
+.list-icon-picker {
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.list-icon-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+}
+.list-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.list-icon-choice {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  cursor: pointer;
+}
+.list-icon-choice:hover {
+  border-color: var(--ink);
+}
+.list-icon-choice:has(input:checked) {
+  background: var(--green);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.list-icon-choice:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.list-icon-choice img {
+  width: 66%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .shopping-list-notice {
   margin: 0 0 16px;
@@ -372,23 +427,6 @@
   align-items: center;
   gap: 6px;
 }
-/* The owner naming their list, in place of that line. */
-.shopping-list-rename {
-  flex: 1 1 100%;
-  display: grid;
-  gap: 10px;
-  max-width: 520px;
-}
-.shopping-list-rename .meta {
-  margin: 0;
-}
-.shopping-list-rename-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-}
-
 /* inbjudan.html (js/shopping-invitation.js). */
 .shopping-invitation-who {
   margin: 0 0 12px;

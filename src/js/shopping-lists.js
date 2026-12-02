@@ -1,8 +1,11 @@
-// A signed-in visitor's shopping lists on inkopslista.html (supabase/migrations/…_shared_shopping_lists.sql
-// and …_several_shopping_lists.sql): which list is open, whose it is and what the visitor may do with it;
-// making, naming and deleting lists of their own; and for each of those, who is on it and the
-// invitation links. Opening, syncing and losing a list is js/shopping-account.js; the list itself is
-// app.js's. Nothing here without accounts or signed out: the guest list is the only one then.
+// A signed-in visitor's shopping lists on inkopslista.html (supabase/migrations/…_shared_shopping_lists.sql,
+// …_several_shopping_lists.sql and …_shopping_list_icons.sql): which list is open, whose it is and what
+// the visitor may do with it; making, naming, picking an icon for and deleting lists of their own; and
+// for each of those, who is on it and the invitation links. Opening, syncing and losing a list is
+// js/shopping-account.js; the list itself is app.js's. Nothing here without accounts or signed out: the
+// guest list is the only one then.
+import { defaultListIcon, listIcon, listIconImage, listIcons } from './list-icons.js';
+
 const account = window.restfestAccount;
 const shopping = window.restfestShopping;
 const $ = selector => document.querySelector(selector);
@@ -12,7 +15,7 @@ const about = $('[data-shopping-list-about]');
 const title = $('#shopping-panel-title');
 const members = $('[data-shopping-sharing]');
 const confirmer = $('[data-shopping-confirm]');
-const maker = $('[data-shopping-new-list]');
+const editor = $('[data-shopping-list-dialog]');
 const roles = { editor: 'Kan redigera', viewer: 'Kan läsa' };
 // The database's hints (create_shopping_invitation and the rest), in Swedish.
 const problems = {
@@ -24,12 +27,10 @@ const problems = {
   lists_full: 'Du har redan 20 listor. Ta bort någon innan du gör en ny.',
   main_list: 'Din första lista kan inte tas bort.',
   no_access: 'Listan finns inte längre.',
+  icon_unknown: 'Välj en av ikonerna.',
 };
 // A shared list by the name its owner gave it, else by its owner: "Stugan", "Annas lista".
 const listName = shared => shared?.title || (shared?.owner ? `${shared.owner}s lista` : 'Delad lista');
-// The list the owner is naming ('' for the main list), or null: the form stays while syncs render the
-// page around it.
-let renaming = null;
 const people = count => `${count} ${count === 1 ? 'person' : 'personer'}`;
 const signedIn = () => Boolean(account?.signedIn());
 
@@ -65,25 +66,30 @@ function showNotice(message) {
 
 // The open list when it is the visitor's own: the main list (id null) or another they made.
 function ownedOpen(lists) {
-  if (!lists.open) return { id: null, title: lists.own?.title ?? null, members: Number(lists.own?.members ?? 0) };
+  if (!lists.open) return { id: null, title: lists.own?.title ?? null, icon: listIcon(lists.own?.icon), members: Number(lists.own?.members ?? 0) };
   if (lists.open.role !== 'owner') return null;
-  return { id: lists.open.id, title: lists.open.title ?? null, members: Number(lists.open.members ?? 0) };
+  return { id: lists.open.id, title: lists.open.title ?? null, icon: listIcon(lists.open.icon), members: Number(lists.open.members ?? 0) };
 }
 // A list of the visitor's own by name, in messages and headings.
 const ownName = owned => owned.title || (owned.id ? 'listan' : 'din lista');
 
-// The row of lists above the panel: the main list, the visitor's others and other people's, when there
-// is more than one, and a button for a new list.
+// The row of lists above the panel: the main list, the visitor's others and other people's, each with
+// its icon, when there is more than one, and a button for a new list.
 function renderPicker(lists) {
   picker.hidden = !signedIn();
-  if (picker.hidden) { picker.replaceChildren(); return; }
-  const choices = [{ id: null, label: lists.own?.title || 'Din lista' },
-    ...lists.extra.map(made => ({ id: made.id, label: made.title || 'Namnlös lista' })),
-    ...lists.shared.map(shared => ({ id: shared.id, label: listName(shared) }))];
+  if (picker.hidden) { picker.replaceChildren(); delete picker.dataset.shown; return; }
+  const choices = [{ id: null, label: lists.own?.title || 'Din lista', icon: listIcon(lists.own?.icon) },
+    ...lists.extra.map(made => ({ id: made.id, label: made.title || 'Namnlös lista', icon: listIcon(made.icon) })),
+    ...lists.shared.map(shared => ({ id: shared.id, label: listName(shared), icon: listIcon(shared.icon) }))];
   const open = lists.open?.id ?? null;
+  // Every sync renders the page: the row is made again only when something in it has changed, so its
+  // icons don't flicker.
+  const shown = JSON.stringify([choices, open]);
+  if (picker.dataset.shown === shown) return;
+  picker.dataset.shown = shown;
   const focused = document.activeElement?.closest?.('[data-shopping-list-choice], [data-shopping-list-new]');
   const buttons = choices.length < 2 ? [] : choices.map(choice => {
-    const button = element('button', { type: 'button', className: 'food-filter shopping-list-choice' }, choice.label);
+    const button = element('button', { type: 'button', className: 'food-filter shopping-list-choice' }, listIconImage(choice.icon, 24), choice.label);
     button.dataset.shoppingListChoice = choice.id ?? '';
     button.setAttribute('aria-pressed', String(choice.id === open));
     return button;
@@ -97,25 +103,6 @@ function renderPicker(lists) {
   else (picker.querySelector(`[data-shopping-list-choice="${CSS.escape(focused.dataset.shoppingListChoice)}"]`) ?? add).focus();
 }
 
-// The owner's form for a list's name, in place of the line under the title. The main list may go
-// without one; the others can't.
-function renameForm(owned) {
-  const input = element('input', { name: 'title', type: 'text', maxLength: 80, autocomplete: 'off', value: owned.title ?? '', placeholder: 'T.ex. Hemma', required: Boolean(owned.id) });
-  input.id = 'shopping-list-title';
-  input.setAttribute('aria-describedby', 'shopping-list-title-hint');
-  const cancel = element('button', { type: 'button', className: 'text-button' }, 'Avbryt');
-  cancel.dataset.listRenameCancel = '';
-  const status = element('p', { className: 'meta', id: 'shopping-list-title-hint' },
-    owned.id ? 'Alla som är med i listan ser namnet.' : 'Alla som är med i listan ser namnet. Lämna tomt för att ta bort det.');
-  status.setAttribute('role', 'status');
-  const form = element('form', { className: 'shopping-list-rename' },
-    element('label', { className: 'shopping-field', htmlFor: 'shopping-list-title' }, element('span', {}, 'Listans namn'), input),
-    element('div', { className: 'shopping-list-rename-buttons' }, element('button', { type: 'submit', className: 'button' }, 'Spara'), cancel),
-    status);
-  form.dataset.listRename = owned.id ?? '';
-  return form;
-}
-
 // The line under the panel's title, with what the visitor can do with this list.
 function renderAbout(lists) {
   if (!about) return;
@@ -123,27 +110,18 @@ function renderAbout(lists) {
   if (about.hidden) { about.replaceChildren(); return; }
   const open = lists.open;
   const owned = ownedOpen(lists);
-  // Another list opened meanwhile (another tab, a lost list): its name isn't being changed.
-  if ((owned ? owned.id ?? '' : null) !== renaming) renaming = null;
-  if (owned && renaming !== null) {
-    if (about.querySelector('[data-list-rename]')?.dataset.listRename !== renaming) {
-      about.replaceChildren(renameForm(owned));
-      about.querySelector('input').focus();
-      about.querySelector('input').select();
-    }
-    return;
-  }
   let text;
   let buttons;
   if (owned) {
     const count = owned.members;
     text = count ? `Du delar listan med ${people(count)}.` : 'Bara du ser den här listan.';
-    const name = element('button', { type: 'button', className: 'text-button' }, 'Byt namn ', icon('pen-to-square'));
-    name.dataset.shoppingRename = '';
+    const edit = element('button', { type: 'button', className: 'text-button' }, 'Ändra ', icon('pen-to-square'));
+    edit.dataset.shoppingEdit = '';
+    edit.setAttribute('aria-haspopup', 'dialog');
     const invite = element('button', { type: 'button', className: 'text-button' }, count ? 'Hantera delning ' : 'Bjud in ', icon('user-plus'));
     invite.dataset.shoppingInvite = '';
     invite.setAttribute('aria-haspopup', 'dialog');
-    buttons = [name, invite];
+    buttons = [edit, invite];
     if (owned.id) {
       const remove = element('button', { type: 'button', className: 'text-button' }, 'Ta bort listan');
       remove.dataset.shoppingDelete = owned.id;
@@ -166,9 +144,22 @@ function renderAbout(lists) {
   if (focused) (buttons.find(button => focused in button.dataset) ?? buttons[0]).focus();
 }
 
+// The panel's title: the open list's name, and for a signed-in visitor its icon.
+function renderTitle(lists) {
+  if (!title) return;
+  const name = lists.open ? listName(lists.open) : lists.own?.title || 'Din inköpslista';
+  const shown = signedIn() ? listIcon(lists.open ? lists.open.icon : lists.own?.icon) : null;
+  const image = title.querySelector('.list-icon');
+  if (title.textContent === name && (image?.dataset.icon ?? null) === shown) return;
+  if (!shown) { title.textContent = name; return; }
+  const fresh = listIconImage(shown, 36);
+  fresh.dataset.icon = shown;
+  title.replaceChildren(fresh, name);
+}
+
 function render() {
   const lists = shopping?.lists?.() ?? { own: null, extra: [], shared: [], open: null };
-  if (title) title.textContent = lists.open ? listName(lists.open) : lists.own?.title || 'Din inköpslista';
+  renderTitle(lists);
   renderPicker(lists);
   renderAbout(lists);
   const message = shopping?.takeNotice?.();
@@ -387,22 +378,48 @@ const sharing = members && (() => {
   };
 })();
 
-// The dialog for a new list: it needs a name, and opens once made.
-const making = maker && (() => {
-  const form = maker.querySelector('[data-new-list-form]');
-  const error = maker.querySelector('[data-new-list-error]');
+// The dialog for a list of the visitor's own: a new one, or the open one to change. It has the name and
+// the 25 icons, which are made, and fetched, the first time it opens. A list other than the main one
+// needs a name.
+const listDialog = editor && (() => {
+  const form = editor.querySelector('[data-list-form]');
+  const heading = editor.querySelector('[data-list-dialog-title]');
+  const intro = editor.querySelector('[data-list-dialog-intro]');
+  const icons = editor.querySelector('[data-list-icons]');
+  const error = editor.querySelector('[data-list-error]');
   const submit = form.querySelector('[type="submit"]');
+  // The list being changed, or null for a new one.
+  let changing = null;
+  function iconChoices() {
+    if (icons.querySelector('input')) return;
+    icons.append(element('div', { className: 'list-icon-grid' }, ...listIcons.map(({ name, label }) =>
+      element('label', { className: 'list-icon-choice', title: label },
+        element('input', { type: 'radio', name: 'icon', value: name, className: 'sr-only' }),
+        listIconImage(name, 40), element('span', { className: 'sr-only' }, label)))));
+  }
   form.addEventListener('submit', async event => {
     event.preventDefault();
     submit.disabled = true;
     error.hidden = true;
+    const look = { title: form.elements.title.value, icon: form.elements.icon.value || defaultListIcon };
+    const target = changing;
     try {
-      const made = await call('create_shopping_list', { title: form.elements.title.value });
-      shopping.created(made);
-      maker.close();
+      if (!target) {
+        const made = await call('create_shopping_list', look);
+        shopping.created(made);
+        editor.close();
+        render();
+        showNotice(`Listan ${made.title} är skapad.`);
+        document.querySelector('[data-shopping-page-list] [data-shopping-add] [name="text"]')?.focus();
+        return;
+      }
+      const saved = await call('edit_shopping_list', { list: target.id, ...look });
+      shopping.edited(target.id, saved);
+      editor.close();
       render();
-      showNotice(`Listan ${made.title} är skapad.`);
-      document.querySelector('[data-shopping-page-list] [data-shopping-add] [name="text"]')?.focus();
+      showNotice(saved.title === target.title ? (saved.icon === target.icon ? '' : 'Listan har fått en ny ikon.')
+        : saved.title ? `Listan heter nu ${saved.title}.` : 'Listan har inget namn längre.');
+      about?.querySelector('[data-shopping-edit]')?.focus();
     } catch (problem) {
       error.textContent = problem.message;
       error.hidden = false;
@@ -410,12 +427,23 @@ const making = maker && (() => {
       submit.disabled = false;
     }
   });
-  maker.querySelector('[data-new-list-cancel]').addEventListener('click', () => maker.close());
+  editor.querySelector('[data-list-cancel]').addEventListener('click', () => editor.close());
   return {
-    open() {
+    // A new list without `owned`; else the visitor's own list as ownedOpen() gives it.
+    open(owned = null) {
+      changing = owned;
+      iconChoices();
       form.reset();
       error.hidden = true;
-      maker.showModal();
+      heading.textContent = owned ? 'Ändra listan' : 'Ny lista';
+      intro.textContent = !owned ? 'Till exempel en för stugan, en för en fest eller en per butik. Du kan dela den med andra när den är skapad.'
+        : owned.id ? 'Alla som är med i listan ser namnet och ikonen.'
+          : 'Alla som är med i listan ser namnet och ikonen. Lämna namnet tomt för att ta bort det.';
+      form.elements.title.value = owned?.title ?? '';
+      form.elements.title.required = !owned || Boolean(owned.id);
+      form.elements.icon.value = owned?.icon ?? defaultListIcon;
+      submit.textContent = owned ? 'Spara' : 'Skapa listan';
+      editor.showModal();
       form.elements.title.focus();
     },
   };
@@ -448,7 +476,7 @@ if (account && shopping && picker) {
   picker.addEventListener('click', event => {
     if (event.target.closest('[data-shopping-list-new]')) {
       showNotice('');
-      making?.open();
+      listDialog?.open();
       return;
     }
     const button = event.target.closest('[data-shopping-list-choice]');
@@ -459,16 +487,9 @@ if (account && shopping && picker) {
   });
   about?.addEventListener('click', event => {
     const owned = ownedOpen(shopping.lists());
-    if (event.target.closest('[data-shopping-rename]') && owned) {
+    if (event.target.closest('[data-shopping-edit]') && owned) {
       showNotice('');
-      renaming = owned.id ?? '';
-      render();
-      return;
-    }
-    if (event.target.closest('[data-list-rename-cancel]')) {
-      renaming = null;
-      render();
-      about.querySelector('[data-shopping-rename]')?.focus();
+      listDialog?.open(owned);
       return;
     }
     if (event.target.closest('[data-shopping-invite]') && owned) {
@@ -496,34 +517,6 @@ if (account && shopping && picker) {
       },
       after: () => (picker.querySelector('[aria-pressed="true"]') ?? about.querySelector('button'))?.focus(),
     });
-  });
-  about?.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !event.target.closest('[data-list-rename]')) return;
-    event.preventDefault();
-    renaming = null;
-    render();
-    about.querySelector('[data-shopping-rename]')?.focus();
-  });
-  about?.addEventListener('submit', async event => {
-    const form = event.target.closest('[data-list-rename]');
-    if (!form) return;
-    event.preventDefault();
-    const submit = form.querySelector('[type="submit"]');
-    const status = form.querySelector('[role="status"]');
-    submit.disabled = true;
-    status.textContent = 'Sparar …';
-    const list = form.dataset.listRename || null;
-    try {
-      const saved = await call('rename_shopping_list', list ? { list, new_title: form.elements.title.value } : { new_title: form.elements.title.value });
-      shopping.renamed(saved.title, list);
-      renaming = null;
-      render();
-      showNotice(saved.title ? `Listan heter nu ${saved.title}.` : 'Listan har inget namn längre.');
-      about.querySelector('[data-shopping-rename]')?.focus();
-    } catch (error) {
-      status.textContent = error.message;
-      submit.disabled = false;
-    }
   });
   document.addEventListener('restfest:shopping-lists', render);
   document.addEventListener('restfest:account', render);

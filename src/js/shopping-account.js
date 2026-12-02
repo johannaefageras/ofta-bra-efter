@@ -14,10 +14,12 @@ import { applyShoppingChanges, shoppingStorage, shoppingSync } from './shopping-
 export function createShoppingAccount({ client, currentUser }) {
   const ownerKey = 'restfest-shopping-owner';
   const guestKey = 'restfest-shopping-guest';
-  // {own: {id, title, members} | null, extra: [{id, title, members}], shared: [{id, title, role, owner}]},
-  // as my_shopping_lists() last said: the main list, the visitor's other lists, and other people's.
-  // `title` is the name the owner gave the list, or null. An index saved before …_several_shopping_lists.sql
-  // has no `extra`.
+  // {own: {id, title, icon, members} | null, extra: [{id, title, icon, members}],
+  // shared: [{id, title, icon, role, owner}]}, as my_shopping_lists() last said: the main list, the
+  // visitor's other lists, and other people's. `title` is the name the owner gave the list, or null;
+  // `icon` the one they picked (js/list-icons.js), which the page checks before it shows it. An index
+  // saved before …_several_shopping_lists.sql has no `extra`, and one saved before
+  // …_shopping_list_icons.sql no icons.
   const listsKey = id => `restfest-shopping-lists:${id}`;
   // The list that is open, or null for the main list.
   const choiceKey = id => `restfest-shopping-choice:${id}`;
@@ -114,23 +116,25 @@ export function createShoppingAccount({ client, currentUser }) {
         if (!response.ok) throw new Error('Shopping sync unavailable');
         const data = await response.json();
         if (!Array.isArray(data?.items) || !['owner', 'editor', 'viewer'].includes(data.role)
-          || (data.title != null && typeof data.title !== 'string')) throw new Error('Invalid shopping list');
-        note(id, target, { role: data.role, title: data.title ?? null });
+          || (data.title != null && typeof data.title !== 'string')
+          || (data.icon != null && typeof data.icon !== 'string')) throw new Error('Invalid shopping list');
+        note(id, target, { role: data.role, title: data.title ?? null, icon: data.icon ?? null });
         return data.items;
       },
     });
     syncs.set(key, engine);
     return engine;
   }
-  // A list's role or name as its last sync gave them: the page changes with them. The visitor's own
-  // lists only ever change name.
-  function note(id, target, { role: next, title }) {
+  // A list's role, name and icon as its last sync gave them: the page changes with them. The visitor's
+  // own lists only ever change name and icon.
+  function note(id, target, { role: next, title, icon }) {
     if (owner !== id) return;
     const index = lists();
     const mine = index.extra.find(made => made.id === target);
     const known = mine ?? index.shared.find(shared => shared.id === target);
-    if (!known || ((known.title ?? null) === title && (mine || known.role === next))) return;
+    if (!known || ((known.title ?? null) === title && (known.icon ?? null) === icon && (mine || known.role === next))) return;
     known.title = title;
+    known.icon = icon;
     if (!mine) known.role = next;
     if (list === target) opened = entry(target, index);
     write(listsKey(id), index);
@@ -367,28 +371,29 @@ export function createShoppingAccount({ client, currentUser }) {
       lose(owner, target, entry(target), '');
     },
     // A list the visitor has just made (js/shopping-lists.js): it opens, before the next index refresh.
-    created({ id: target, title }) {
+    created({ id: target, title, icon }) {
       if (!owner || typeof target !== 'string') return;
       const index = lists();
-      if (!entry(target, index)) index.extra.push({ id: target, title: title ?? null, members: 0 });
+      if (!entry(target, index)) index.extra.push({ id: target, title: title ?? null, icon: icon ?? null, members: 0 });
       write(listsKey(owner), index);
       notice = null;
       list = target;
       write(choiceKey(owner), target);
       open();
     },
-    // One of the visitor's lists has a new name: the main list without `target`. Shown before the next
-    // index refresh.
-    renamed(title, target = null) {
+    // One of the visitor's lists has a new name and icon (edit_shopping_list): the main list when
+    // `target` is null. Shown before the next index refresh.
+    edited(target, { title, icon }) {
       if (!owner) return;
       const index = lists();
+      const look = { title: title ?? null, icon: icon ?? null };
       if (target) {
         const mine = index.extra.find(made => made.id === target);
         if (!mine) return;
-        mine.title = title ?? null;
+        Object.assign(mine, look);
         if (list === target) opened = entry(target, index);
-      } else if (index.own) index.own.title = title ?? null;
-      else index.own = { id: null, title: title ?? null, members: 0 };
+      } else if (index.own) Object.assign(index.own, look);
+      else index.own = { id: null, ...look, members: 0 };
       write(listsKey(owner), index);
       announce();
     },

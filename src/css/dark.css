@@ -74,6 +74,7 @@
   .account-error,
   .profile-time-card,
   .account-check:has(input:checked),
+  .list-icon-choice:has(input:checked),
   .shopping-role-choice > input:checked + span,
   .privacy-guest,
   .privacy-delete,
