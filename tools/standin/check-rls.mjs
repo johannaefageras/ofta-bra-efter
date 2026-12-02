@@ -295,8 +295,9 @@ async function attempt(uid, sql, params = []) {
   } catch (error) { return { error: { code: error.code, hint: error.hint, message: error.message } }; }
 }
 const invite = (uid, access) => attempt(uid, 'select public.create_shopping_invitation($1) as r', [access]);
-const preview = (uid, link) => attempt(uid, 'select public.shopping_invitation($1, $2) as r', [link.id, link.secret]);
-const accept = (uid, link) => attempt(uid, 'select public.accept_shopping_invitation($1, $2) as r', [link.id, link.secret]);
+// A link carries one code (…_short_invitation_links.sql).
+const preview = (uid, link) => attempt(uid, 'select public.shopping_invitation($1) as r', [link.code]);
+const accept = (uid, link) => attempt(uid, 'select public.accept_shopping_invitation($1) as r', [link.code]);
 const sharedShop = (uid, list, changes = []) => attempt(uid, 'select public.sync_shared_shopping_list($1, $2::jsonb) as r', [list, JSON.stringify(changes)]);
 const myLists = uid => attempt(uid, 'select public.my_shopping_lists() as r');
 const sharing = uid => attempt(uid, 'select public.shopping_list_sharing() as r');
@@ -306,15 +307,15 @@ const ids = items => (items ?? []).map(item => item.id).sort().join();
 const aList = (await db.query(`select id from public.shopping_lists where owner_id = '${A}'`)).rows[0]?.id;
 check('existing lists are each in a row of their own', Boolean(aList), aList);
 let editorLink = (await invite(A, 'editor')).value;
-check('the owner gets an invitation with a 43-character secret', /^[A-Za-z0-9_-]{43}$/.test(editorLink?.secret ?? '') && editorLink.role === 'editor', editorLink);
-r = await db.query(`select count(*) as n from public.shopping_list_invitations where encode(secret_hash, 'escape') like '%' || $1 || '%'`, [editorLink.secret]);
+check('the owner gets an invitation with a 22-character code', /^[A-Za-z0-9_-]{22}$/.test(editorLink?.code ?? '') && editorLink.role === 'editor' && !('secret' in editorLink), editorLink);
+r = await db.query(`select count(*) as n from public.shopping_list_invitations where encode(secret_hash, 'escape') like '%' || $1 || '%'`, [editorLink.code]);
 check('only the digest of the secret is stored', Number(r.rows[0].n) === 0, r.rows[0]);
 for (const sql of ['select * from public.shopping_lists', 'select * from public.shopping_list_members', 'select * from public.shopping_list_invitations']) {
   r = await as('authenticated', A, sql);
   check('the sharing tables cannot be read directly, even by the owner', denied(r), r);
 }
 for (const sql of [`select public.create_shopping_invitation('editor') as r`, 'select public.my_shopping_lists() as r',
-  `select public.accept_shopping_invitation('${editorLink.id}', '${editorLink.secret}') as r`, `select public.sync_shared_shopping_list('${aList}') as r`]) {
+  `select public.accept_shopping_invitation('${editorLink.code}') as r`, `select public.sync_shared_shopping_list('${aList}') as r`]) {
   r = await attempt(null, sql);
   check('sharing needs a sign-in', refused(r) || /permission denied/.test(r.error?.message), r);
 }
@@ -323,12 +324,12 @@ for (const [sql, params] of [['select public.apply_shopping_changes($1, $2, $3) 
   r = await attempt(E, sql, params);
   check('the internal list functions are out of the browser\'s reach', /permission denied/.test(r.error?.message ?? ''), r);
 }
-r = await preview(B, { ...editorLink, secret: editorLink.secret.replace(/^./, c => c === 'A' ? 'B' : 'A') });
-check('a wrong secret looks like no invitation at all', r.value?.status === 'invalid' && !r.value.owner, r);
-r = await preview(B, { id: '00000000-0000-4000-8000-000000000000', secret: editorLink.secret });
-check('an unknown invitation says invalid', r.value?.status === 'invalid', r);
-r = await preview(B, { ...editorLink, secret: 'not a secret' });
-check('a malformed secret says invalid', r.value?.status === 'invalid', r);
+r = await preview(B, { code: editorLink.code.replace(/^./, c => c === 'A' ? 'B' : 'A') });
+check('a code one letter off looks like no invitation at all', r.value?.status === 'invalid' && !r.value.owner, r);
+r = await preview(B, { code: 'not a code' });
+check('a malformed code says invalid', r.value?.status === 'invalid', r);
+r = await accept(B, { code: 'A'.repeat(22) });
+check('accepting an unknown code is refused', refused(r, 'invalid'), r);
 r = await preview(B, editorLink);
 check('the invited person sees who invited them and the role', r.value?.status === 'pending' && r.value.owner === 'A' && r.value.role === 'editor' && !r.value.list, r);
 r = await preview(A, editorLink);
@@ -417,7 +418,7 @@ check('an editor cannot cancel the owner\'s invitations', r.value?.status === 'p
 r = await invite(B, 'editor');
 check('an editor\'s invitation is to their own list, never the shared one', r.value && (await preview(E, r.value)).value?.owner?.startsWith('xxx'), r);
 r = await sharing(A);
-check('the owner sees the waiting invitation, without its secret', r.value?.invitations?.length === 1 && r.value.invitations[0].id === waiting.id && !('secret' in r.value.invitations[0]) && r.value.members.length === 2, r);
+check('the owner sees the waiting invitation, without its code', r.value?.invitations?.length === 1 && r.value.invitations[0].id === waiting.id && !('code' in r.value.invitations[0]) && r.value.members.length === 2, r);
 await attempt(A, 'select public.cancel_shopping_invitation($1) as r', [waiting.id]);
 r = await preview(E, waiting);
 const cancelledAccept = await accept(E, waiting);
@@ -447,13 +448,117 @@ check('someone who leaves loses access', refused(r), r);
 r = await shop(A);
 check('what they added stays on the list', r.some?.(item => item.id === 'stays'), r);
 
+// Several lists (…_several_shopping_lists.sql): the list above is A's main list, and A makes more,
+// each with a name, people and invitations of its own. The functions without a list still mean the
+// main list, for pages opened before the migration.
+const newList = (uid, title) => attempt(uid, 'select public.create_shopping_list($1) as r', [title]);
+const dropList = (uid, list) => attempt(uid, 'select public.delete_shopping_list($1) as r', [list]);
+const listSharing = (uid, list) => attempt(uid, 'select public.shopping_list_sharing($1::uuid) as r', [list]);
+const inviteTo = (uid, list, access) => attempt(uid, 'select public.create_shopping_invitation($1::uuid, $2) as r', [list, access]);
+const renameList = (uid, list, title) => attempt(uid, 'select public.rename_shopping_list($1::uuid, $2) as r', [list, title]);
+const roleOn = (uid, list) => attempt(uid, 'select public.sync_shared_shopping_list($1) as r', [list]).then(result => result.value?.role ?? null);
+for (const sql of [`select public.create_shopping_list('Fest') as r`, `select public.delete_shopping_list('${aList}') as r`,
+  `select public.shopping_list_sharing('${aList}'::uuid) as r`, `select public.create_shopping_invitation('${aList}'::uuid, 'viewer') as r`]) {
+  r = await attempt(null, sql);
+  check('making, deleting and sharing a list need a sign-in', /permission denied/.test(r.error?.message ?? ''), r);
+}
+r = await newList(A, '  Fest \n på lördag ');
+const party = r.value?.id;
+check('an owner makes another list, its name tidied', Boolean(party) && party !== aList && r.value.title === 'Fest på lördag', r);
+r = await newList(A, '   ');
+check('a new list needs a name', r.error?.hint === 'title_empty', r);
+r = await newList(A, 'x'.repeat(81));
+check('of at most 80 characters', r.error?.hint === 'title_long', r);
+r = await myLists(A);
+check('the index keeps the main list as `own` and gives the others in `extra`', r.value?.own?.id === aList && r.value.extra?.length === 1
+  && r.value.extra[0].id === party && r.value.extra[0].title === 'Fest på lördag' && Number(r.value.extra[0].members) === 0, r);
+r = await sharedShop(A, party, [change('add', 'cake', { item: shoppingItem('cake') })]);
+check('the owner syncs another list by its id', r.value?.role === 'owner' && r.value.title === 'Fest på lördag' && ids(r.value.items) === 'cake', r);
+r = await shop(A);
+check('the main list syncs as before, without the other list\'s items', !r.some?.(item => item.id === 'cake') && r.some?.(item => item.id === 'a'), r);
+
+const partyLink = (await inviteTo(A, party, 'editor')).value;
+r = await preview(E, partyLink);
+check('an invitation to another list names that list', r.value?.status === 'pending' && r.value.title === 'Fest på lördag', r);
+r = await accept(E, partyLink);
+check('accepting joins that list', r.value?.list === party && r.value.role === 'editor', r);
+r = await myLists(E);
+check('and only that one', r.value?.shared?.length === 1 && r.value.shared[0].id === party && r.value.shared[0].owner === 'A', r);
+r = await sharedShop(E, aList);
+check('a member of one list can\'t reach the owner\'s main list', refused(r, 'no_access'), r);
+r = await listSharing(A, party);
+check('the owner sees who is on each list', r.value?.members?.length === 1 && r.value.members[0].id === E && r.value.invitations.length === 0, r);
+r = await sharing(A);
+check('the main list has its own people', Array.isArray(r.value?.members) && !r.value.members.some(member => member.id === E), r);
+r = await listSharing(E, party);
+check('only the owner sees who is on a list', refused(r, 'no_access'), r);
+r = await inviteTo(E, party, 'viewer');
+check('only the owner invites to a list', refused(r, 'no_access'), r);
+r = await inviteTo(A, party, 'owner');
+check('and only with the two roles', r.error?.code === '22023', r);
+await accept(E, (await invite(A, 'editor')).value);
+await attempt(A, 'select public.set_shopping_member_role($1::uuid, $2::uuid, $3) as r', [party, E, 'viewer']);
+check('a role changes on the one list it is set for', await roleOn(E, party) === 'viewer' && await roleOn(E, aList) === 'editor');
+await attempt(A, 'select public.set_shopping_member_role($1::uuid, $2) as r', [E, 'viewer']);
+check('set without a list, it is the main list\'s', await roleOn(E, aList) === 'viewer' && await roleOn(E, party) === 'viewer');
+await attempt(A, 'select public.set_shopping_member_role($1::uuid, $2) as r', [E, 'editor']);
+check('and leaves the other lists alone', await roleOn(E, aList) === 'editor' && await roleOn(E, party) === 'viewer');
+await attempt(E, 'select public.set_shopping_member_role($1::uuid, $2::uuid, $3) as r', [party, E, 'editor']);
+check('no one but the owner changes a role', await roleOn(E, party) === 'viewer');
+await attempt(A, 'select public.remove_shopping_member($1::uuid, $2::uuid) as r', [party, E]);
+check('a person is removed from the one list', await roleOn(E, party) === null && await roleOn(E, aList) === 'editor');
+await attempt(A, 'select public.remove_shopping_member($1::uuid) as r', [E]);
+check('removed without a list, from the main list', await roleOn(E, aList) === null);
+await accept(E, (await inviteTo(A, party, 'editor')).value);
+
+r = await renameList(A, party, ' Fest ');
+check('the owner renames another list', r.value?.title === 'Fest' && (await myLists(E)).value?.shared?.[0]?.title === 'Fest', r);
+r = await renameList(A, party, '  ');
+check('a list other than the main one can\'t lose its name', r.error?.hint === 'title_empty', r);
+r = await renameList(A, party, 'x'.repeat(81));
+check('nor get one over 80 characters', r.error?.hint === 'title_long', r);
+r = await renameList(E, party, 'Min nu');
+check('only the owner renames a list', refused(r, 'no_access') && (await myLists(A)).value?.extra?.[0]?.title === 'Fest', r);
+r = await renameList(A, aList, '');
+check('named by its id, the main list can still lose its name', r.value?.title === null && (await myLists(A)).value?.own?.title === null, r);
+await nameList(A, 'Stugan');
+
+r = await dropList(A, aList);
+check('the main list can\'t be deleted', r.error?.hint === 'main_list' && (await myLists(A)).value?.own?.id === aList, r);
+r = await dropList(E, party);
+check('a member can\'t delete the list', (await roleOn(A, party)) === 'owner', r);
+const partyWaiting = (await inviteTo(A, party, 'viewer')).value;
+r = await dropList(A, party);
+const gone = await db.query(`select (select count(*) from public.shopping_lists where id = $1) lists, (select count(*) from public.shopping_list_items where list_id = $1) items, (select count(*) from public.shopping_list_members where list_id = $1) members, (select count(*) from public.shopping_list_invitations where list_id = $1) invitations`, [party]);
+check('the owner deletes another list, with its items, people and invitations', !r.error && Object.values(gone.rows[0]).every(value => Number(value) === 0), { r, counts: gone.rows[0] });
+r = await sharedShop(E, party);
+const eLists = await myLists(E);
+check('everyone on it loses it', refused(r, 'no_access') && eLists.value?.shared?.length === 0, { r, eLists });
+r = await preview(D, partyWaiting);
+check('its waiting invitations stop working', r.value?.status === 'invalid', r);
+r = await dropList(A, party);
+check('deleting it again changes nothing', !r.error && (await myLists(A)).value?.extra?.length === 0, r);
+r = await shop(A);
+check('the main list is untouched', r.some?.(item => item.id === 'a'), r);
+
+for (let n = 1; n < 20; n++) await newList(D, `Lista ${n}`);
+r = await newList(D, 'En till');
+const dIndex = await myLists(D);
+check('20 lists in all, the main list included', refused(r, 'lists_full') && dIndex.value?.extra?.length === 19 && Boolean(dIndex.value.own), r);
+// PGlite's clock can give lists made in quick succession the same time; the real database doesn't.
+await db.query(`update public.shopping_lists set created_at = now() - interval '1 day' + substr(title, 7)::int * interval '1 minute' where owner_id = $1 and not main`, [D]);
+r = await myLists(D);
+check('the other lists come in the order they were made', r.value?.extra?.map(list => list.title).join() === [...Array(19)].map((_, n) => `Lista ${n + 1}`).join(), r.value?.extra);
+r = await db.query(`select count(*) as n from public.shopping_lists where owner_id = $1 and main`, [D]);
+check('each account has one main list', Number(r.rows[0].n) === 1, r.rows[0]);
+
 // Limits: 20 waiting invitations, 50 a day, 20 people.
 const limitList = (await db.query(`select public.own_shopping_list('${F}') as id`)).rows[0].id;
 for (let n = 0; n < 20; n++) await invite(F, 'viewer');
 r = await invite(F, 'viewer');
 check('the 21st waiting invitation is refused', refused(r, 'invitations_full'), r);
 await db.query(`update public.shopping_list_invitations set cancelled_at = now() where list_id = $1`, [limitList]);
-await db.query(`insert into public.shopping_list_invitations (list_id, role, secret_hash, cancelled_at) select $1, 'viewer', '\\x00', now() from generate_series(1, 30)`, [limitList]);
+await db.query(`insert into public.shopping_list_invitations (list_id, role, secret_hash, cancelled_at) select $1, 'viewer', decode(md5(n::text), 'hex'), now() from generate_series(1, 30) n`, [limitList]);
 r = await invite(F, 'viewer');
 check('the 51st invitation in a day is refused', refused(r, 'invitations_daily'), r);
 await db.query(`update public.shopping_list_invitations set created_at = now() - interval '2 days' where list_id = $1`, [limitList]);
@@ -485,6 +590,10 @@ check('deleting the account removes its shopping list, invitations and operation
 r = await sharedShop(D, aList);
 const dLists = await myLists(D);
 check('people on a deleted owner\'s list lose it', refused(r) && dLists.value?.shared?.length === 0, { r, dLists });
+r = await db.query(`select count(*) as n from public.shopping_lists where owner_id = $1`, [D]);
+await db.exec(`delete from auth.users where id = '${D}'`);
+const dGone = await db.query(`select count(*) as n from public.shopping_lists where owner_id = $1`, [D]);
+check('and all of an account\'s lists go with it', Number(r.rows[0].n) === 20 && Number(dGone.rows[0].n) === 0, { before: r.rows[0], after: dGone.rows[0] });
 r = await db.query(`select (select count(*) from public.recipe_book_operations where user_id = '${A}') operations, (select count(*) from public.recipe_book_removed where user_id = '${A}') removed, (select count(*) from public.generated_recipe_save_queue where user_id = '${A}') queued`);
 check('account deletion clears book receipts, removals and pending auto-saves', Object.values(r.rows[0]).every(value => Number(value) === 0), r.rows[0]);
 
@@ -575,6 +684,8 @@ check('an invitation goes 30 days after it was used; a recently cancelled or exp
   for (const file of files.slice(at)) await old.exec(readFileSync(`${root}/supabase/migrations/${file}`, 'utf8'));
   const moved = await old.query(`select l.owner_id, i.id, i.checked, i.deleted from public.shopping_list_items i join public.shopping_lists l on l.id = i.list_id order by i.sort_order`);
   check('existing items move to their owner\'s list, in order and with tombstones', JSON.stringify(moved.rows.map(row => [row.owner_id === A ? 'A' : 'B', row.id, row.checked, row.deleted])) === '[["A","second",false,false],["A","first",true,false],["A","gone",false,true],["B","second",false,false]]', moved.rows);
+  const mains = await old.query(`select count(*) filter (where main) as main, count(*) as n from public.shopping_lists`);
+  check('each existing list becomes its owner\'s main list', Number(mains.rows[0].main) === 2 && Number(mains.rows[0].n) === 2, mains.rows[0]);
   const synced = await old.transaction(async tx => {
     await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [A]);
     await tx.exec('set local role authenticated');

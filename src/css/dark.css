@@ -74,6 +74,7 @@
   .account-error,
   .profile-time-card,
   .account-check:has(input:checked),
+  .shopping-role-choice > input:checked + span,
   .privacy-guest,
   .privacy-delete,
   .nav-menu-panel a:is(:hover, [aria-current="page"])

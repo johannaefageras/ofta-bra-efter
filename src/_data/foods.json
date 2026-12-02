@@ -16518,7 +16518,8 @@
     "group": "legumes",
     "aliases": [
       "kikärt",
-      "kikärtor"
+      "kikärtor",
+      "torkade kikärtor"
     ]
   },
   "limabonor": {
@@ -16960,6 +16961,15 @@
     "group": "pantry",
     "aliases": [
       "smörgåsgurka"
+    ]
+  },
+  "soppa-pa-burk": {
+    "name": "Soppa på burk",
+    "group": "pantry",
+    "aliases": [
+      "soppa på burk",
+      "burksoppa",
+      "konserverad soppa"
     ]
   },
   "spaghetti-i-tomatsas-pa-burk": {
@@ -17997,7 +18007,9 @@
     "name": "Kokosflingor",
     "group": "nuts",
     "aliases": [
-      "kokosflingor"
+      "kokosflingor",
+      "riven kokos",
+      "kokos"
     ]
   },
   "korinter": {
@@ -24403,7 +24415,8 @@
     "name": "Fryspizza",
     "group": "pantry",
     "aliases": [
-      "fryspizza"
+      "fryspizza",
+      "fryst pizza"
     ]
   },
   "fryst-falafel": {
@@ -24994,6 +25007,14 @@
       "äppelpaj"
     ]
   },
+  "glass": {
+    "name": "Glass",
+    "group": "dairy",
+    "aliases": [
+      "glass",
+      "glasspaket"
+    ]
+  },
   "blabarsglass": {
     "name": "Blåbärsglass",
     "group": "dairy",
@@ -25327,7 +25348,8 @@
     "name": "Isbitar",
     "group": "pantry",
     "aliases": [
-      "isbitar"
+      "isbitar",
+      "is"
     ]
   },
   "kokosvatten": {
@@ -29206,7 +29228,8 @@
     "name": "Modersmjölksersättning",
     "group": "pantry",
     "aliases": [
-      "modersmjölksersättning"
+      "modersmjölksersättning",
+      "bröstmjölksersättning"
     ]
   },
   "tillskottsnaring": {
@@ -33040,7 +33063,8 @@
     "name": "Bakplåtspapper",
     "group": "household",
     "aliases": [
-      "bakplåtspapper"
+      "bakplåtspapper",
+      "bakpapper"
     ]
   },
   "bivaxduk": {
@@ -33257,7 +33281,8 @@
     "name": "AA-batterier",
     "group": "household",
     "aliases": [
-      "aa-batterier"
+      "aa-batterier",
+      "batterier"
     ]
   },
   "aaa-batterier": {
@@ -33411,7 +33436,8 @@
     "name": "LED-lampor",
     "group": "household",
     "aliases": [
-      "led-lampor"
+      "led-lampor",
+      "glödlampor"
     ]
   },
   "led-ljus-batteridrivna": {
@@ -34047,7 +34073,8 @@
     "name": "Fågelfrö",
     "group": "pets",
     "aliases": [
-      "fågelfrö"
+      "fågelfrö",
+      "fågelmat"
     ]
   },
   "fagelholk": {

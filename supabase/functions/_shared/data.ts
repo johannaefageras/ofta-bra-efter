@@ -117,7 +117,8 @@ export const data = {
       "name": "Kikärter",
       "aliases": [
         "kikärt",
-        "kikärtor"
+        "kikärtor",
+        "torkade kikärtor"
       ]
     },
     "citron": {
@@ -14676,6 +14677,14 @@ export const data = {
         "smörgåsgurka"
       ]
     },
+    "soppa-pa-burk": {
+      "name": "Soppa på burk",
+      "aliases": [
+        "soppa på burk",
+        "burksoppa",
+        "konserverad soppa"
+      ]
+    },
     "spaghetti-i-tomatsas-pa-burk": {
       "name": "Spaghetti i tomatsås på burk",
       "aliases": [
@@ -15547,7 +15556,9 @@ export const data = {
     "kokosflingor": {
       "name": "Kokosflingor",
       "aliases": [
-        "kokosflingor"
+        "kokosflingor",
+        "riven kokos",
+        "kokos"
       ]
     },
     "korinter": {
@@ -20980,7 +20991,8 @@ export const data = {
     "fryspizza": {
       "name": "Fryspizza",
       "aliases": [
-        "fryspizza"
+        "fryspizza",
+        "fryst pizza"
       ]
     },
     "fryst-falafel": {
@@ -21487,6 +21499,13 @@ export const data = {
         "äppelpaj"
       ]
     },
+    "glass": {
+      "name": "Glass",
+      "aliases": [
+        "glass",
+        "glasspaket"
+      ]
+    },
     "blabarsglass": {
       "name": "Blåbärsglass",
       "aliases": [
@@ -21772,7 +21791,8 @@ export const data = {
     "isbitar": {
       "name": "Isbitar",
       "aliases": [
-        "isbitar"
+        "isbitar",
+        "is"
       ]
     },
     "kokosvatten": {
@@ -25091,7 +25111,8 @@ export const data = {
     "modersmjolksersattning": {
       "name": "Modersmjölksersättning",
       "aliases": [
-        "modersmjölksersättning"
+        "modersmjölksersättning",
+        "bröstmjölksersättning"
       ]
     },
     "tillskottsnaring": {

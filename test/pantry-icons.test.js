@@ -43,6 +43,11 @@ test('groceries that are not food are known and illustrated, but never become in
     ['Toalettrengöring', 'toilet-cleaner'], ['Diskmedel', 'dish-soap'], ['toalettpapper', 'toilet-paper'],
     ['Kattmat', 'cat-food'], ['Kattsand', 'cat-litter'], ['Tvål', 'soap-bar'], ['Deodorant', 'deodorant'], ['Blöjor', 'diapers'], ['Våtservetter', 'baby-wipes'],
     ['Handsprit', 'hand-sanitizer'], ['Tandtråd', 'dental-floss'], ['Ibuprofen', 'painkillers'], ['Multivitamin', 'vitamins'],
+    ['Klorin', 'bleach'], ['Städättika', 'spirit-vinegar'], ['Stålull', 'steel-wool'], ['Isbitspåsar', 'ice'],
+    ['Bakplåtspapper', 'baking-paper'], ['Bakpapper', 'baking-paper'], ['Muffinsformar', 'cupcake-liners'],
+    ['Tändstickor', 'matches'], ['Värmeljus', 'tealights'], ['Batterier', 'batteries'], ['AAA-batterier', 'batteries'],
+    ['Glödlampor', 'light-bulbs'], ['Fågelfrö', 'bird-seed'], ['Fågelmat', 'bird-seed'], ['Talgbollar', 'bird-seed'],
+    ['Solroskärnor för fåglar', 'bird-seed'],
     ['Diskborste', null],
   ]) {
     assert.equal(p.iconForPantryFood(name), icon, name);
@@ -104,6 +109,9 @@ test('specific groceries keep their pictures while sharing the existing recipe k
     ['Hel kyckling', 'kyckling', 'raw-chicken'], ['Cheddar', 'cheddar', 'cheddar'], ['Kidneybönor', 'bonor', 'kidney-beans'],
     ['Frysta bär', 'bar', 'frozen-berries'], ['Pumpa', 'pumpa', 'pumpkin'], ['Butternut', 'pumpa', 'butternut-squash'],
     ['  RODKAL  ', 'kal', 'red-cabbage'], ['morötterna', 'morot', 'carrot'],
+    ['Spetskål', 'kal', 'pointed-cabbage'], ['Rödbetor', 'rodbetor', 'beetroots'], ['Kokta rödbetor', 'rodbetor', 'beetroots'],
+    ['Inlagda rödbetor', 'rodbetor', 'pickled-beetroot'], ['Kikärter', 'kikarter', 'chickpeas'],
+    ['Torkade kikärtor', 'kikarter', 'chick-peas'],
   ]) {
     assert.equal(p.keyForIngredient(name), key, name);
     assert.equal(p.iconForPantryFood(name), icon, name);
@@ -129,7 +137,7 @@ test('typed names stay as typed unless they are a form of the food\'s own name',
 test('product forms choose suitable pictures and unknown items have none of their own', () => {
   const p = page();
   for (const [name, icon] of [
-    ['Majskolv', 'corn'], ['Majsmjöl', 'flour'],
+    ['Majskolv', 'corn'], ['Majsmjöl', 'polenta'], ['Vitt majsmjöl', 'flour'], ['Polenta', 'polenta'],
     ['Färsk ingefära', 'ginger'], ['Malen ingefära', 'ground-ginger'],
     ['Jordgubbar', 'strawberries'], ['Jordgubbssylt', 'jam-jar'],
     ['Keso med sylt', 'cottage-cheese'], ['Dijonsenap', 'mustard'],
@@ -142,7 +150,7 @@ test('product forms choose suitable pictures and unknown items have none of thei
     ['Bröd', 'bread-loaf'], ['Rostbröd', 'sliced-bread'], ['Formfranska', 'sliced-bread'],
     ['Tunnbröd', 'tunnbrod'], ['Hårt tunnbröd', 'crisp-bread'], ['Naan', 'naan'], ['Riskakor', 'rice-cakes'],
     ['Svarta bönor', 'black-beans'], ['Gula ärter', 'yellow-split-peas'], ['Gröna ärter', 'peas'],
-    ['Buljongtärning', 'stock-cubes'], ['Kalvfond', 'olive-oil'], ['Ljus sirap', 'light-baking-syrup'], ['Mörk sirap', 'dark-syrup'],
+    ['Buljongtärning', 'stock-cubes'], ['Kalvfond', 'liquid-stock'], ['Ljus sirap', 'light-baking-syrup'], ['Mörk sirap', 'dark-syrup'],
     ['Mandelmjölk', 'almond-milk'], ['Äppeljuice', 'apple-juice'], ['Nötkräm', 'chocolate-spread'], ['Nötmix', 'mixed-nuts'],
     ['Russin', 'raisins'], ['Tranbär', 'cranberries'], ['Röda vinbär', 'redcurrants'], ['Vita vinbär', 'berries'],
     ['Falukorv', 'falukorv'], ['Ostronsvamp', 'oyster-mushrooms'], ['Soltorkade tomater', 'sun-dried-tomatoes'],
@@ -154,7 +162,7 @@ test('product forms choose suitable pictures and unknown items have none of thei
     ['Majonnäs', 'mayonnaise'], ['Vegansk majonnäs', 'mayonnaise'], ['Aioli', 'mayonnaise'],
     ['Jordnötter', 'peanuts'], ['Jordnötssmör', 'peanut-butter'], ['Jordnötsolja', 'olive-oil'],
     ['Pumpafrön', 'pumpkin-seeds'], ['Pumpakärnor', 'pumpkin-seeds'], ['Sesamfrön', 'sesame-seeds'], ['Chiafrön', 'chia-seeds'],
-    ['Solrosfrön', 'sunflower-seeds'], ['Solroskärnor', 'sunflower-seeds'], ['Linfrön', 'seeds'],
+    ['Solrosfrön', 'sunflower-seeds'], ['Solroskärnor', 'sunflower-seeds'], ['Linfrön', 'flaxseeds'],
     ['Tomatpuré', 'tomato-puree'], ['Krossade tomater', 'canned-tomatoes'],
     ['Apelsin', 'oranges'], ['Natto', 'beans'],
     ['Vinterportlak', 'broccoli'], ['Påhittad råvara', null], ['Diskborste', null],
@@ -177,6 +185,26 @@ test('product forms choose suitable pictures and unknown items have none of thei
     ['Kanelflingor', 'cereal-box'], ['Majsflingor', 'cornflakes'], ['Müsli', 'muesli'], ['Granola', 'granola'],
     ['Rapsolja', 'rapeseed-oil'], ['Matolja', 'rapeseed-oil'], ['Kallpressad rapsolja', 'rapeseed-oil'],
     ['Olivolja', 'olive-oil'], ['Färsk jäst', 'yeast'], ['Torrjäst', 'yeast'], ['Näringsjäst', 'olive-oil'],
+    ['Kinakål', 'napa-cabbage'], ['Vita bönor', 'white-beans'], ['Cannellinibönor', 'white-beans'], ['Bönor', 'beans'],
+    ['Rostade kikärtor', 'chick-peas'], ['Persikor på burk', 'canned-fruit'], ['Fruktcocktail', 'canned-fruit'], ['Persikor', 'peaches'],
+    ['Kokosflingor', 'shredded-coconut'], ['Kokos', 'shredded-coconut'], ['Kokosnöt', 'coconut'],
+    ['Bakmargarin', 'block-margarine'], ['Bordsmargarin', 'butter-spread'],
+    ['Prosciutto', 'prosciutto'], ['Parmaskinka', 'prosciutto'], ['Rökt skinka', 'sliced-ham'],
+    ['Pepperoni', 'pepperoni'], ['Salami', 'sliced-salami'],
+    ['Sardiner', 'sardines'], ['Makrill i tomatsås', 'mackerel-in-tomato-sauce'], ['Makrillfilé i olja', 'canned-fish'],
+    ['Kräftor', 'crayfish'], ['Havskräftor', 'lobster'], ['Krabba', 'crab'], ['Krabbkött', 'tin-can'],
+    ['Blåmusslor', 'mussels'], ['Musslor på burk', 'tin-can'],
+    ['Modersmjölksersättning', 'formula'], ['Bröstmjölksersättning', 'formula'], ['Välling', 'formula'],
+    ['Quinoa', 'quinoa'], ['Korngryn', 'barley'], ['Pärlgryn', 'barley'],
+    ['Snabbnudlar', 'instant-noodles'], ['Nudlar', 'spaghetti'],
+    ['Fryspizza', 'frozen-pizza'], ['Fryst pizza', 'frozen-pizza'], ['Pizza', 'pizza'],
+    ['Proteinbar', 'protein-bar'],
+    ['Glass', 'ice-cream-tub'], ['Vaniljglass', 'ice-cream-tub'], ['Gelato', 'sundae'],
+    ['Isglass', 'popsicles'], ['Glasspinnar', 'popsicles'], ['Isbitar', 'ice'], ['Is', 'ice'],
+    ['Apelsinmarmelad', 'marmalade'], ['Hallonmarmelad', 'jam-jar'], ['Lönnsirap', 'maple-syrup'],
+    ['Kycklingfond', 'liquid-stock'], ['Flytande buljong', 'liquid-stock'],
+    ['Ättika', 'spirit-vinegar'], ['Ättiksprit', 'spirit-vinegar'],
+    ['Soppa på burk', 'canned-soup'], ['Burksoppa', 'canned-soup'], ['Ärtsoppa', 'soup-bowl'],
   ]) assert.equal(p.iconForPantryFood(name), icon, name);
 });
 

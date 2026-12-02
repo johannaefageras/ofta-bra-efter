@@ -30,7 +30,7 @@ const permalink = 'inkopslista.html';
         <button class="text-button" type="button" data-shopping-sync-retry hidden>Försök igen</button>
       </div>
       {%- if ai.accounts %}
-      {#- The visitor's own list and the lists others share with them (js/shopping-lists.js). #}
+      {#- The visitor's lists, the ones others share with them, and a button for a new one (js/shopping-lists.js). #}
       <div class="shopping-list-picker" role="group" aria-label="Inköpslistor" data-shopping-list-picker hidden></div>
       <p class="shopping-list-notice" role="status" data-shopping-list-notice hidden></p>
       {%- endif %}
@@ -47,42 +47,58 @@ const permalink = 'inkopslista.html';
     </section>
     {%- if ai.accounts %}
 
+    {#- The owner's sharing dialog (js/shopping-lists.js): a link for one person, then everyone on the list. #}
     <dialog class="shopping-members-dialog" data-shopping-sharing aria-labelledby="shopping-members-title">
       <div class="dialog-main">
-        <button class="dialog-close" type="button" aria-label="Stäng delningen" data-members-close><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        <button class="dialog-close" type="button" aria-label="Stäng" data-members-close><i class="fas fa-xmark" aria-hidden="true"></i></button>
         <header class="shopping-share-heading">
-          <img src="assets/icons/share.svg" alt="" width="64" height="64">
+          <img src="assets/icons/keyring-tags.svg" alt="" width="64" height="64">
           <div>
-            <h2 id="shopping-members-title" class="auth-title"><span class="marker">Dela din lista.</span></h2>
-            <p class="dialog-intro">Bjud in någon att handla från samma lista. Det ni lägger till och bockar av syns hos er båda.</p>
+            <h2 id="shopping-members-title" class="auth-title"><span class="marker" data-members-title>Dela din lista.</span></h2>
+            <p class="dialog-intro">Ni handlar från samma lista. Det någon lägger till eller bockar av syns hos alla.</p>
           </div>
         </header>
-        <form class="shopping-invite-form" data-invite-form>
+        <form class="shopping-invite" data-invite-form>
           <fieldset class="shopping-invite-roles">
             <legend>Den du bjuder in</legend>
-            <div class="profile-time-options">
-              <label class="profile-time-choice"><input class="sr-only" type="radio" name="role" value="viewer" checked><span>Kan läsa</span></label>
-              <label class="profile-time-choice"><input class="sr-only" type="radio" name="role" value="editor"><span>Kan redigera</span></label>
+            <div class="shopping-role-options">
+              <label class="shopping-role-choice"><input class="sr-only" type="radio" name="role" value="viewer" checked><span><strong>Kan läsa</strong><span>Ser listan men kan inte ändra den</span></span></label>
+              <label class="shopping-role-choice"><input class="sr-only" type="radio" name="role" value="editor"><span><strong>Kan redigera</strong><span>Lägger till, bockar av och ändrar varor</span></span></label>
             </div>
           </fieldset>
           <button class="button primary" type="submit">Skapa inbjudningslänk</button>
         </form>
-        <div class="shopping-invite-result" data-invite-result hidden>
-          <label class="shopping-field"><span>Inbjudningslänk</span><input type="url" readonly data-invite-link aria-describedby="shopping-invite-hint"></label>
-          <p class="meta" id="shopping-invite-hint">Länken fungerar för en person och i 7 dagar. Den som öppnar den loggar in eller skapar ett konto och går sedan med i listan.</p>
-          <div class="shopping-share-actions"><button class="button primary" type="button" data-invite-copy>Kopiera länk</button><button class="button" type="button" data-invite-send hidden>Skicka länken</button><button class="text-button" type="button" data-invite-again>Bjud in någon till</button></div>
+        <div class="shopping-invite-ticket" data-invite-result hidden>
+          <p class="shopping-invite-ready">Länken är klar.</p>
+          <label class="sr-only" for="shopping-invite-link">Inbjudningslänk</label>
+          <input id="shopping-invite-link" class="shopping-invite-link" type="url" readonly data-invite-link aria-describedby="shopping-invite-about">
+          <p class="shopping-invite-about" id="shopping-invite-about" data-invite-about></p>
+          <div class="shopping-invite-actions">
+            <button class="button primary" type="button" data-invite-copy>Kopiera länk</button>
+            <button class="button" type="button" data-invite-send hidden>Skicka länken</button>
+          </div>
         </div>
-        <p class="meta shopping-share-status" role="status" data-members-status></p>
-        <section class="shopping-members-section" aria-labelledby="shopping-members-people">
-          <h3 id="shopping-members-people" class="shopping-section-title">Med i listan <span class="count" data-members-count>0</span></h3>
-          <p class="meta" data-members-empty>Bara du än så länge.</p>
-          <ul class="shopping-members" data-members-list></ul>
-        </section>
-        <section class="shopping-members-section" aria-labelledby="shopping-members-waiting" data-invitations hidden>
-          <h3 id="shopping-members-waiting" class="shopping-section-title">Inbjudningar som väntar <span class="count" data-invitations-count>0</span></h3>
-          <ul class="shopping-members" data-invitations-list></ul>
+        <button class="text-button shopping-invite-again" type="button" data-invite-again hidden>Bjud in någon till</button>
+        <p class="shopping-members-status" role="status" data-members-status></p>
+        <section class="shopping-people" aria-labelledby="shopping-people-title">
+          <h3 id="shopping-people-title" class="shopping-section-title">Med i listan <span class="count" data-members-count>1</span></h3>
+          <ul class="shopping-people-list" data-members-list></ul>
         </section>
       </div>
+    </dialog>
+
+    {#- A new list of the visitor's own (js/shopping-lists.js). It opens once made. #}
+    <dialog class="account-dialog" data-shopping-new-list aria-labelledby="shopping-new-list-title">
+      <form class="dialog-main shopping-new-list" data-new-list-form>
+        <h2 id="shopping-new-list-title">Ny lista</h2>
+        <p>Till exempel en för stugan, en för en fest eller en per butik. Du kan dela den med andra när den är skapad.</p>
+        <label class="shopping-field" for="shopping-new-list-name"><span>Listans namn</span><input id="shopping-new-list-name" name="title" type="text" maxlength="80" required autocomplete="off" placeholder="T.ex. Stugan"></label>
+        <p class="account-error" role="alert" data-new-list-error hidden></p>
+        <div class="account-dialog-buttons">
+          <button class="button" type="button" data-new-list-cancel>Avbryt</button>
+          <button class="button primary" type="submit">Skapa listan</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog class="account-dialog" data-shopping-confirm aria-labelledby="shopping-confirm-title">

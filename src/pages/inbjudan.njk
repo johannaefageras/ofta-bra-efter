@@ -1,13 +1,15 @@
 ---js
-// An invitation to someone's shopping list, from the link its owner made on inkopslista.html
-// (js/shopping-invitation.js). Built only when the site has accounts (accountPages in eleventy.config.js).
+// An invitation to someone's shopping list, from the link its owner made on inkopslista.html:
+// inbjudan/#<code> (js/shopping-invitation.js). A folder, like lista/, for a short address. Built only
+// when the site has accounts (accountPages in eleventy.config.js).
 const layout = 'layouts/base.njk';
 const title = 'Inbjudan till en inköpslista';
 const description = 'Någon vill dela sin inköpslista med dig hos Ofta bra efter.';
 const noindex = true;
 const modules = ['shopping-invitation.js'];
 const stylesheets = ['account.css'];
-const permalink = 'inbjudan.html';
+const permalink = 'inbjudan/index.html';
+const base = '../';
 ---
   <main id="main" class="wrap account-page shopping-invitation-page">
     <section class="account-card" aria-labelledby="invitation-title">
@@ -17,7 +19,7 @@ const permalink = 'inbjudan.html';
           <p class="greeting-intro" role="status" data-invitation-text>Öppnar inbjudan …</p>
         </div>
         <div class="greeting-aside" aria-hidden="true">
-          <div class="doodle-lineup"><img src="assets/icons/shopping-basket.svg" alt="" width="60" height="60"></div>
+          <div class="doodle-lineup"><img src="{{ base }}assets/icons/shopping-basket.svg" alt="" width="60" height="60"></div>
         </div>
       </header>
       <p class="meta shopping-invitation-who" data-invitation-who hidden></p>

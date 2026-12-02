@@ -501,8 +501,8 @@ $("#week-shop").addEventListener("click", () => {
   }
   showToast(
     added === 1
-      ? "Råvaran lades i inköpslistan."
-      : `${added} råvaror lades i inköpslistan.`,
+      ? `Råvaran lades i ${shoppingListLabel()}.`
+      : `${added} råvaror lades i ${shoppingListLabel()}.`,
   );
 });
 renderPantry();

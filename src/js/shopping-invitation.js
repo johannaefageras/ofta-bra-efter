@@ -1,6 +1,6 @@
-// inbjudan.html: an invitation to someone's shopping list (supabase/migrations/…_shared_shopping_lists.sql).
-// The link is inbjudan.html#i=<invitation id>&s=<secret>, made by js/shopping-lists.js. The fragment
-// never reaches a server with the page. It is kept in this tab's sessionStorage and taken out of the
+// inbjudan/: an invitation to someone's shopping list (supabase/migrations/…_shared_shopping_lists.sql).
+// The link is inbjudan/#<22-character code>, made by js/shopping-lists.js (…_short_invitation_links.sql).
+// The fragment never reaches a server with the page. It is kept in this tab's sessionStorage and taken out of the
 // address at once, so it survives signing in (Google's round trip included) without staying in the
 // history. Any signed-in account can accept: the invitation is for whoever the owner gave the link to,
 // and works once.
@@ -10,8 +10,7 @@ const key = 'restfest-invitation';
 const text = document.querySelector('[data-invitation-text]');
 const who = document.querySelector('[data-invitation-who]');
 const actions = document.querySelector('[data-invitation-actions]');
-const valid = value => typeof value?.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.id)
-  && typeof value.secret === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value.secret);
+const valid = code => typeof code === 'string' && /^[A-Za-z0-9_-]{22}$/.test(code);
 const roleText = role => role === 'editor' ? 'lägga till, bocka av och ändra varor' : 'läsa listan, men inte ändra den';
 // The list by the name its owner gave it, else by its owner.
 const listName = offer => offer.title ? `”${offer.title}”` : offer.owner ? `${offer.owner}s lista` : 'listan';
@@ -24,20 +23,20 @@ const endings = {
   members_full: () => 'Listan har redan så många personer som får vara med.',
 };
 
+// The link's code: from the address the first time, then from this tab's sessionStorage.
 function invitation() {
-  const values = new URLSearchParams(location.hash.slice(1));
-  const fresh = { id: values.get('i'), secret: values.get('s') };
-  if (values.has('i') || values.has('s')) {
+  const fresh = location.hash.slice(1);
+  if (fresh) {
     history.replaceState(history.state, '', location.pathname + location.search);
     if (valid(fresh)) {
-      try { sessionStorage.setItem(key, JSON.stringify(fresh)); } catch {}
+      try { sessionStorage.setItem(key, fresh); } catch {}
       return fresh;
     }
     forget();
     return null;
   }
   try {
-    const kept = JSON.parse(sessionStorage.getItem(key));
+    const kept = sessionStorage.getItem(key);
     return valid(kept) ? kept : null;
   } catch {
     return null;
@@ -94,7 +93,7 @@ async function join(offer) {
   actions.querySelector('button')?.setAttribute('disabled', '');
   text.textContent = 'Går med i listan …';
   try {
-    const joined = await rpc('accept_shopping_invitation', { invitation: current.id, secret: current.secret });
+    const joined = await rpc('accept_shopping_invitation', { code: current });
     await open(joined.list);
   } catch (error) {
     if (endings[error.hint]) {
@@ -128,7 +127,7 @@ async function show() {
   say('Hämtar inbjudan …');
   let offer;
   try {
-    offer = await rpc('shopping_invitation', { invitation: current.id, secret: current.secret });
+    offer = await rpc('shopping_invitation', { code: current });
   } catch (error) {
     trouble(error, show);
     return;
@@ -148,5 +147,7 @@ async function show() {
 }
 
 document.addEventListener('restfest:account', show);
+// Another invitation opened in the same tab changes only the fragment, which reloads nothing.
+window.addEventListener('hashchange', () => { if (location.hash.length > 1) show(); });
 window.addEventListener('online', () => { if (!actions.querySelector('[disabled]')) show(); });
 show();

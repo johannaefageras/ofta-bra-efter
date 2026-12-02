@@ -1,24 +1,27 @@
 // Account-scoped local copies and an outbox. account.js calls activate whenever sign-in changes;
 // app.js records each user action synchronously before saving its browser copy.
 //
-// A signed-in visitor has their own list and may be on lists others have shared with them
-// (supabase/migrations/…_shared_shopping_lists.sql). One of them is open at a time, the same one in
-// every tab, since app.js keeps the open list in one localStorage copy. Each list has its own cache and
-// outbox, under `restfest-shopping:<user>:` for the own list and `restfest-shopping:<user>/<list>:` for
-// a shared one. Changes queued for a list that is no longer open are still sent on the next refresh.
-// A list the server says the visitor can no longer reach is dropped from the device, unsent changes
-// included, and their own list opens instead.
+// A signed-in visitor has their main list, may have made more lists of their own, and may be on lists
+// others have shared with them (supabase/migrations/…_shared_shopping_lists.sql and
+// …_several_shopping_lists.sql). One of them is open at a time, the same one in every tab, since app.js
+// keeps the open list in one localStorage copy. Each list has its own cache and outbox, under
+// `restfest-shopping:<user>:` for the main list and `restfest-shopping:<user>/<list>:` for any other.
+// Changes queued for a list that is no longer open are still sent on the next refresh. A list the
+// server says the visitor can no longer reach, or that is gone, is dropped from the device, unsent
+// changes included, and the main list opens instead.
 import { applyShoppingChanges, shoppingStorage, shoppingSync } from './shopping-sync.js';
 
 export function createShoppingAccount({ client, currentUser }) {
   const ownerKey = 'restfest-shopping-owner';
   const guestKey = 'restfest-shopping-guest';
-  // {own: {id, title, members} | null, shared: [{id, title, role, owner}]}, as my_shopping_lists() last
-  // said. `title` is the name the owner gave the list, or null.
+  // {own: {id, title, members} | null, extra: [{id, title, members}], shared: [{id, title, role, owner}]},
+  // as my_shopping_lists() last said: the main list, the visitor's other lists, and other people's.
+  // `title` is the name the owner gave the list, or null. An index saved before …_several_shopping_lists.sql
+  // has no `extra`.
   const listsKey = id => `restfest-shopping-lists:${id}`;
-  // The shared list that is open, or null for the own list.
+  // The list that is open, or null for the main list.
   const choiceKey = id => `restfest-shopping-choice:${id}`;
-  const empty = { own: null, shared: [] };
+  const empty = { own: null, extra: [], shared: [] };
   const copies = new Map();
   const syncs = new Map();
   let owner;
@@ -35,10 +38,23 @@ export function createShoppingAccount({ client, currentUser }) {
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   const scope = (id, target) => target ? `${id}/${target}` : id;
   const isOpen = (id, target) => owner === id && list === target && currentUser() === id;
-  const lists = () => owner ? read(listsKey(owner), empty) : empty;
-  const entry = target => lists().shared.find(shared => shared.id === target) ?? null;
+  function indexOf(id) {
+    const index = read(listsKey(id), empty);
+    return { own: index.own ?? null, extra: Array.isArray(index.extra) ? index.extra : [], shared: Array.isArray(index.shared) ? index.shared : [] };
+  }
+  const lists = () => owner ? indexOf(owner) : { ...empty };
+  // A list other than the main one, with the visitor's role on it.
+  function entry(target, index = lists()) {
+    const mine = index.extra.find(made => made.id === target);
+    return mine ? { ...mine, role: 'owner' } : index.shared.find(shared => shared.id === target) ?? null;
+  }
   const role = () => list ? entry(list)?.role ?? 'viewer' : 'owner';
-  const shared = () => Boolean(list) || lists().own?.members > 0;
+  // Someone else may change the open list: it is shared with the visitor, or by them.
+  function shared() {
+    if (!list) return lists().own?.members > 0;
+    const open = entry(list);
+    return open?.role !== 'owner' || open.members > 0;
+  }
   const announce = () => document.dispatchEvent(new Event('restfest:shopping-lists'));
   function status(next) {
     state = next;
@@ -106,20 +122,23 @@ export function createShoppingAccount({ client, currentUser }) {
     syncs.set(key, engine);
     return engine;
   }
-  // A shared list's role or name as its last sync gave them: the page changes with them.
+  // A list's role or name as its last sync gave them: the page changes with them. The visitor's own
+  // lists only ever change name.
   function note(id, target, { role: next, title }) {
     if (owner !== id) return;
     const index = lists();
-    const known = index.shared.find(shared => shared.id === target);
-    if (!known || (known.role === next && (known.title ?? null) === title)) return;
-    Object.assign(known, { role: next, title });
-    if (list === target) opened = { ...known };
+    const mine = index.extra.find(made => made.id === target);
+    const known = mine ?? index.shared.find(shared => shared.id === target);
+    if (!known || ((known.title ?? null) === title && (mine || known.role === next))) return;
+    known.title = title;
+    if (!mine) known.role = next;
+    if (list === target) opened = entry(target, index);
     write(listsKey(id), index);
     announce();
   }
   // Shows the open list and starts syncing it.
   function open() {
-    opened = list ? { ...entry(list) } : null;
+    opened = list ? entry(list) : null;
     sync = syncFor(owner, list);
     retry = 0;
     write(ownerKey, scope(owner, list));
@@ -132,7 +151,7 @@ export function createShoppingAccount({ client, currentUser }) {
   // The remembered choice, if it is still one of the visitor's lists.
   function chosen(id) {
     const target = read(choiceKey(id), null);
-    return typeof target === 'string' && read(listsKey(id), empty).shared.some(shared => shared.id === target) ? target : null;
+    return typeof target === 'string' && entry(target, indexOf(id)) ? target : null;
   }
   // Another tab opened a different list: open the same one here. If that tab found the open list gone,
   // this one says so too.
@@ -157,26 +176,32 @@ export function createShoppingAccount({ client, currentUser }) {
     } catch {}
     copies.delete(scope(id, target));
     syncs.delete(scope(id, target));
-    const index = read(listsKey(id), empty);
-    if (index.shared.some(shared => shared.id === target)) {
-      write(listsKey(id), { ...index, shared: index.shared.filter(shared => shared.id !== target) });
+    const index = indexOf(id);
+    if (entry(target, index)) {
+      write(listsKey(id), { ...index, extra: index.extra.filter(made => made.id !== target),
+        shared: index.shared.filter(shared => shared.id !== target) });
     }
   }
-  // The server says this visitor is no longer on the list: removed by its owner, or the owner
-  // deleted their account. Changes they made after that never reach it. `known` is the list's entry,
-  // for its name in the message.
+  // The server says this visitor is no longer on the list: removed by its owner, or the owner deleted
+  // it or their account. Changes they made after that never reach it. `known` is the list's entry, for
+  // its name in the message.
   function lose(id, target, known = entry(target) ?? (target === list ? opened : null), message) {
     if (owner !== id) return;
+    const mine = known?.role === 'owner' || lists().extra.some(made => made.id === target);
     forgetList(id, target);
     if (list === target) {
-      notice = message ?? `Du har inte längre tillgång till ${listName(known)}. Din egen lista visas i stället.`;
+      notice = message ?? (mine
+        ? `Listan ${listName(known)} finns inte längre. ${home(true)} visas i stället.`
+        : `Du har inte längre tillgång till ${listName(known)}. ${home(true)} visas i stället.`);
       list = null;
       write(choiceKey(id), null);
       open();
     } else announce();
   }
   const listName = shared => shared?.title || (shared?.owner ? `${shared.owner}s lista` : 'den delade listan');
-  // A list the visitor can only read takes no changes: what they add goes to their own list, which opens.
+  // The main list in a message: by its name, else "din egen lista".
+  const home = (start = false) => lists().own?.title || (start ? 'Din egen lista' : 'din egen lista');
+  // A list the visitor can only read takes no changes: what they add goes to their main list, which opens.
   function writable() {
     follow();
     if (!owner || role() !== 'viewer') return;
@@ -184,22 +209,32 @@ export function createShoppingAccount({ client, currentUser }) {
     list = null;
     write(choiceKey(owner), null);
     open();
-    notice = `Du kan bara läsa ${listName(from)}, så varorna lades till i din egen lista.`;
+    notice = `Du kan bara läsa ${listName(from)}, så varorna lades till i ${home()}.`;
     announce();
   }
   async function refreshLists(force = false) {
     const id = owner;
     if (!id || (!force && Date.now() - listsFetched < 30000)) return false;
     listsFetched = Date.now();
+    // The index as it was when asked for. If it changes meanwhile, in this tab or another (a list made,
+    // renamed or left), the answer may not have the change yet: the next refresh asks again.
+    const asked = JSON.stringify(indexOf(id));
     try {
       const response = await rpc(id, 'my_shopping_lists', {});
       if (!response.ok) throw new Error('Shopping lists unavailable');
       const index = await response.json();
       if (owner !== id || !Array.isArray(index?.shared)) return false;
-      const before = read(listsKey(id), empty);
-      write(listsKey(id), { own: index.own ?? null, shared: index.shared });
-      for (const gone of before.shared.filter(old => !index.shared.some(shared => shared.id === old.id))) lose(id, gone.id, gone);
-      if (JSON.stringify(before) !== JSON.stringify(read(listsKey(id), empty))) announce();
+      if (JSON.stringify(indexOf(id)) !== asked) { listsFetched = 0; return false; }
+      const before = indexOf(id);
+      const fresh = { own: index.own ?? null, extra: Array.isArray(index.extra) ? index.extra : [], shared: index.shared };
+      write(listsKey(id), fresh);
+      for (const gone of before.extra) {
+        if (!fresh.extra.some(made => made.id === gone.id)) lose(id, gone.id, { ...gone, role: 'owner' });
+      }
+      for (const gone of before.shared) {
+        if (!fresh.shared.some(shared => shared.id === gone.id)) lose(id, gone.id, gone);
+      }
+      if (JSON.stringify(before) !== JSON.stringify(indexOf(id))) announce();
       return true;
     } catch {
       listsFetched = 0;
@@ -217,7 +252,7 @@ export function createShoppingAccount({ client, currentUser }) {
     }
     refreshLists();
     // Changes left in lists that are no longer open, sent quietly.
-    for (const target of [null, ...lists().shared.map(shared => shared.id)]) {
+    for (const target of [null, ...lists().extra.map(made => made.id), ...lists().shared.map(shared => shared.id)]) {
       if (target !== list && storageFor(id, target).pending().length) syncFor(id, target).refresh();
     }
     const ok = await current.refresh();
@@ -307,11 +342,11 @@ export function createShoppingAccount({ client, currentUser }) {
       announce();
     },
     status: () => state,
-    // The visitor's lists, and which is open: {own, shared, open: {id, role, owner} | null}. `open` is
-    // null while the own list is open, and for a signed-out visitor.
+    // The visitor's lists, and which is open: {own, extra, shared, open: {id, title, role, …} | null}.
+    // `open` is null while the main list is open, and for a signed-out visitor.
     lists: () => ({ ...lists(), open: list ? { ...(entry(list) ?? { id: list, owner: null }), role: role() } : null }),
     readOnly: () => Boolean(owner) && role() === 'viewer',
-    // Opens a shared list by id, or the own list with null.
+    // Opens a list by id, or the main list with null.
     choose(target) {
       target ||= null;
       if (!owner || currentUser() !== owner) return false;
@@ -325,19 +360,41 @@ export function createShoppingAccount({ client, currentUser }) {
       return true;
     },
     refreshLists: () => refreshLists(true),
-    // After leaving a list on purpose: no access message, just the own list.
-    left(target) { if (owner) lose(owner, target, entry(target), ''); },
-    // The own list has a new name (js/shopping-lists.js), shown before the next index refresh.
-    renamed(title) {
+    // After leaving a list, or deleting one of the visitor's own, on purpose: no message, just the
+    // main list.
+    left(target) {
+      if (!owner) return;
+      lose(owner, target, entry(target), '');
+    },
+    // A list the visitor has just made (js/shopping-lists.js): it opens, before the next index refresh.
+    created({ id: target, title }) {
+      if (!owner || typeof target !== 'string') return;
+      const index = lists();
+      if (!entry(target, index)) index.extra.push({ id: target, title: title ?? null, members: 0 });
+      write(listsKey(owner), index);
+      notice = null;
+      list = target;
+      write(choiceKey(owner), target);
+      open();
+    },
+    // One of the visitor's lists has a new name: the main list without `target`. Shown before the next
+    // index refresh.
+    renamed(title, target = null) {
       if (!owner) return;
       const index = lists();
-      if (index.own) { index.own.title = title ?? null; write(listsKey(owner), index); }
-      else write(listsKey(owner), { ...index, own: { id: null, title: title ?? null, members: 0 } });
+      if (target) {
+        const mine = index.extra.find(made => made.id === target);
+        if (!mine) return;
+        mine.title = title ?? null;
+        if (list === target) opened = entry(target, index);
+      } else if (index.own) index.own.title = title ?? null;
+      else index.own = { id: null, title: title ?? null, members: 0 };
+      write(listsKey(owner), index);
       announce();
     },
     // A one-time message for the shopping page, such as a lost list.
     takeNotice() { const message = notice; notice = null; return message; },
-    // Before adding from a recipe: opens the own list if the open one can only be read.
+    // Before adding from a recipe: opens the main list if the open one can only be read.
     writable() { activate(currentUser()); writable(); },
     change(changes) {
       // The marker changes first when someone signs in or out in another tab.

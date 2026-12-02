@@ -341,8 +341,16 @@
   gap: 8px;
   margin: 0 0 16px;
 }
-.shopping-list-choice {
+.shopping-list-choice,
+.shopping-list-new {
   cursor: pointer;
+}
+/* Not a list: a button for a new one, so it looks like an empty place in the row. */
+.shopping-list-new {
+  border-style: dashed;
+}
+.shopping-new-list .shopping-field {
+  margin-top: 16px;
 }
 .shopping-list-notice {
   margin: 0 0 16px;
@@ -391,53 +399,164 @@
   gap: 10px;
 }
 
-/* The owner's sharing dialog. Its heading and link buttons are the copy dialog's (shopping-share.css). */
+/* The owner's sharing dialog. Its heading is the copy dialog's (shopping-share.css). The one thing in it
+   that stands out is the finished link, drawn as a dashed note like a shared copy's edges. */
 .shopping-members-dialog {
-  max-width: 600px;
+  max-width: 560px;
   border-radius: var(--radius-card);
 }
+.shopping-invite {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
 .shopping-invite-roles {
-  margin: 0 0 16px;
+  width: 100%;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 .shopping-invite-roles legend {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
 }
-.shopping-invite-result .meta {
-  margin: 8px 0 0;
+.shopping-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
-.shopping-members-section {
-  margin-top: 22px;
+.shopping-role-choice {
+  display: flex;
+  cursor: pointer;
+}
+.shopping-role-choice > span {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+.shopping-role-choice strong {
+  font-weight: var(--font-weight-medium);
+}
+.shopping-role-choice strong + span {
+  color: var(--ink-soft);
+  font-size: var(--text-ui);
+  line-height: 1.35;
+}
+.shopping-role-choice:hover > span {
+  background: var(--hover);
+}
+.shopping-role-choice > input:checked + span {
+  background: var(--green);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.shopping-role-choice > input:checked + span strong + span {
+  color: var(--ink);
+}
+.shopping-role-choice > input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.shopping-invite-ticket {
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--cream);
+}
+.shopping-invite-ready {
+  margin: 0;
+  font-family: var(--font-display);
+  font-feature-settings: var(--display-features);
+  font-size: 22px;
+  letter-spacing: var(--track-display-sm);
+  line-height: var(--leading-display-sm);
+}
+.shopping-invite-link {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: var(--text-ui);
+  text-overflow: ellipsis;
+}
+.shopping-invite-about {
+  margin: 0;
+  font-size: var(--text-ui);
+  line-height: 1.45;
+}
+.shopping-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.shopping-invite-again {
+  margin-top: 4px;
+}
+.shopping-members-status {
+  margin: 12px 0 0;
+  font-size: var(--text-ui);
+  line-height: 1.45;
+}
+.shopping-members-status:empty {
+  display: none;
+}
+.shopping-people {
+  margin-top: 24px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: 1.5px solid var(--ink);
 }
-.shopping-members {
-  margin: 6px 0 0;
+.shopping-people-list {
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
-.shopping-member {
+.shopping-person {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 14px;
-  padding: 10px 0;
+  min-height: 56px;
+  padding: 8px 0;
   border-bottom: 1.5px dashed var(--line);
 }
-.shopping-member:last-child {
+.shopping-person:last-child {
   border-bottom: 0;
 }
-.shopping-member-name {
-  flex: 1 1 140px;
+.shopping-person-who {
+  flex: 1 1 160px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.shopping-person-name {
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
-.shopping-member .meta {
+.shopping-person-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.shopping-person-name .mini-badge {
+  margin-left: 4px;
+}
+.shopping-person .meta {
   margin: 0;
 }
-.shopping-member-role {
+.shopping-person-role {
   min-height: 40px;
   padding: 6px 10px;
   border: 1.5px solid var(--ink);
@@ -446,6 +565,11 @@
   color: var(--ink);
   font: inherit;
   font-size: var(--text-ui);
+}
+@media (max-width: 479px) {
+  .shopping-role-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Keep text on the kitchen's green and yellow cards as dark as their body copy. */

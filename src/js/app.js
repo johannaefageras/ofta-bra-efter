@@ -443,6 +443,17 @@ function addShoppingLines(lines) {
   return added;
 }
 
+// The list additions went to, for a message: "inköpslistan", or by its name when a signed-in visitor
+// has more than one list to choose between (js/shopping-account.js).
+function shoppingListLabel() {
+  const lists = window.restfestShopping?.lists?.();
+  if (!lists || !(lists.extra?.length || lists.shared?.length)) return "inköpslistan";
+  const open = lists.open;
+  if (!open) return lists.own?.title ? `listan ${lists.own.title}` : "din lista";
+  if (open.title) return `listan ${open.title}`;
+  return open.owner ? `${open.owner}s lista` : "den delade listan";
+}
+
 function updateShoppingButtons() {
   const count = shoppingRows().filter((item) => !item.checked).length;
   $("#shopping-count").textContent = count;
@@ -1869,8 +1880,8 @@ function enhanceRecipe(article) {
     saveShoppingItems(changes);
     showToast(
       buttons.length === 1
-        ? "1 råvara lades i inköpslistan"
-        : `${buttons.length} råvaror lades i inköpslistan`,
+        ? `1 råvara lades i ${shoppingListLabel()}`
+        : `${buttons.length} råvaror lades i ${shoppingListLabel()}`,
     );
   });
   shoppingItems = readShoppingItems() ?? shoppingItems;

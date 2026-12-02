@@ -1,6 +1,7 @@
 // Checks shared shopping lists in a browser, against the stand-in backend: an invitation link from the
 // owner's dialog, signing in from it and joining, both people's changes reaching each other, naming
-// the list, a role lowered to reading only, removal, and leaving. The two people are two hosts, localhost and 127.0.0.1,
+// the list, a role lowered to reading only, removal, and leaving; then a second list of the owner's,
+// shared, renamed and deleted. The two people are two hosts, localhost and 127.0.0.1,
 // so each has a browser storage of their own.
 //
 // A function for the Playwright tool (browser_run_code_unsafe with this file), not a script for node.
@@ -51,8 +52,9 @@ async (page) => {
   await page.fill('[data-shopping-page-list] [data-shopping-add] [name="text"]', '2 l mjölk');
   await page.click('[data-shopping-page-list] [data-shopping-add] [type="submit"]');
   await settle(page);
-  check('1 the own list says no one else sees it, and offers no list to choose', await page.locator('[data-shopping-list-picker]').isHidden()
-    && /Bara du ser/.test(await text(page, '[data-shopping-list-about]')), await text(page, '[data-shopping-list-about]'));
+  check('1 the own list says no one else sees it, and offers a new list but none to choose', await page.locator('[data-shopping-list-choice]').count() === 0
+    && await page.locator('[data-shopping-list-new]').isVisible()
+    && /Bara du ser/.test(await text(page, '[data-shopping-list-about]')) && !await page.locator('[data-shopping-delete]').count(), await text(page, '[data-shopping-list-about]'));
 
   // 2. The invitation link.
   await page.click('[data-shopping-invite]');
@@ -61,9 +63,11 @@ async (page) => {
   await page.click('[data-invite-form] [type="submit"]');
   await page.waitForFunction(() => document.querySelector('[data-invite-link]').value);
   const link = await page.inputValue('[data-invite-link]');
-  check('2 the owner gets a link with the invitation in its fragment', /\/inbjudan\.html#i=[0-9a-f-]{36}&s=[A-Za-z0-9_-]{43}$/.test(link), link);
-  const waiting = await page.locator('[data-invitations-list] li').count();
-  check('2 the dialog lists the waiting invitation', waiting === 1, waiting);
+  check('2 the owner gets a short link, its code in the fragment', /^http:\/\/localhost:8765\/inbjudan\/#[A-Za-z0-9_-]{22}$/.test(link), link);
+  const waiting = await page.locator('[data-members-list] .mini-badge').count();
+  const rows = await page.locator('[data-members-list] .shopping-person-name').allTextContents();
+  check('2 the list of people starts with the owner and ends with the waiting invitation', waiting === 1
+    && rows[0] === 'Du' && /^Inbjudan/.test(rows.at(-1)), rows);
   await page.click('[data-members-close]');
 
   // 3. Bo opens it signed out, signs in from it and joins.
@@ -74,7 +78,7 @@ async (page) => {
   check('3 signed out, the page asks Bo to sign in', /Logga in eller skapa ett konto/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
   await bo.click('[data-invitation-actions] a');
   await signIn(bo, 'bo@example.se');
-  check('3 back on the invitation, Bo sees who invites him and what he may do', bo.url().endsWith('/inbjudan.html')
+  check('3 back on the invitation, Bo sees who invites him and what he may do', bo.url().endsWith('/inbjudan/')
     && /Anna vill dela sin inköpslista med dig. Du kommer att kunna lägga till/.test(await text(bo, '[data-invitation-text]')), [bo.url(), await text(bo, '[data-invitation-text]')]);
   await bo.click('[data-invitation-actions] button');
   await bo.waitForURL(url => url.pathname.endsWith('inkopslista.html'));
@@ -115,7 +119,8 @@ async (page) => {
   // 5. Anna makes Bo a reader.
   await page.click('[data-shopping-invite]');
   await page.waitForSelector('[data-member-role]');
-  check('5 the dialog shows Bo as an editor', await page.inputValue('[data-member-role]') === 'editor' && await text(page, '[data-members-list] .shopping-member-name') === 'Bo');
+  check('5 the dialog shows Bo as an editor, after the owner', await page.inputValue('[data-member-role]') === 'editor'
+    && JSON.stringify(await page.locator('[data-members-list] .shopping-person-name').allTextContents()) === '["Du","Bo"]');
   await page.selectOption('[data-member-role]', 'viewer');
   await page.waitForFunction(() => /Ändrat/.test(document.querySelector('[data-members-status]').textContent));
   await page.click('[data-members-close]');
@@ -135,7 +140,7 @@ async (page) => {
   const dropped = await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Din inköpslista');
   check('6 a removed Bo gets his own list back, and is told why', dropped
     && /inte längre tillgång till Stugan/.test(await text(bo, '[data-shopping-list-notice]'))
-    && await bo.locator('[data-shopping-list-picker]').isHidden(), await text(bo, '[data-shopping-list-notice]'));
+    && await bo.locator('[data-shopping-list-choice]').count() === 0, await text(bo, '[data-shopping-list-notice]'));
   check('6 and nothing of Anna\'s list is left in his browser', !(await items(bo)).includes('2 l mjölk')
     && await bo.evaluate(() => !Object.keys(localStorage).some(key => /^restfest-shopping:[^:]+\//.test(key))), await items(bo));
 
@@ -161,6 +166,77 @@ async (page) => {
   await bo.goto(second.replace(anna, boSite));
   await settle(bo);
   check('7 a used link says so', /redan använts/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
+
+  // 8. Anna makes a second list, which opens empty beside the first.
+  await page.click('[data-shopping-list-new]');
+  await page.click('[data-new-list-form] [type="submit"]');
+  check('8 a new list needs a name', await page.locator('[data-shopping-new-list]').evaluate(dialog => dialog.open)
+    && await page.locator('#shopping-new-list-name:invalid').count() === 1);
+  await page.fill('#shopping-new-list-name', '  Fest ');
+  await page.click('[data-new-list-form] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('[data-shopping-new-list]').open);
+  await settle(page);
+  let choices = await page.locator('[data-shopping-list-choice]').allTextContents();
+  check('8 the new list opens, after the first in the row', JSON.stringify(choices) === '["Stugan","Fest"]'
+    && await text(page, '[data-shopping-list-choice][aria-pressed="true"]') === 'Fest' && await text(page, '#shopping-panel-title') === 'Fest'
+    && (await items(page)).length === 0 && await page.evaluate(() => document.activeElement?.name === 'text'), { choices, items: await items(page) });
+  await page.fill('[data-shopping-page-list] [data-shopping-add] [name="text"]', 'Tårta');
+  await page.click('[data-shopping-page-list] [data-shopping-add] [type="submit"]');
+  await settle(page);
+  s = await state();
+  check('8 what is added goes to the new list only', s.extra['anna@example.se'][0]?.items.some(item => item.text === 'Tårta')
+    && !s.shopping['anna@example.se'].some(item => item.text === 'Tårta'), s.extra);
+  check('8 a list beside the first can be deleted', await page.locator('[data-shopping-delete]').count() === 1);
+  await page.click('[data-shopping-list-choice]:text-is("Stugan")');
+  await settle(page);
+  check('8 the first list is as it was', (await items(page)).includes('2 l mjölk') && !(await items(page)).includes('Tårta'), await items(page));
+  await page.click('[data-shopping-list-choice]:text-is("Fest")');
+  await settle(page);
+
+  // 9. Anna shares it with Bo, who sees only that list of hers.
+  await page.click('[data-shopping-invite]');
+  check('9 the sharing dialog is for the open list', await text(page, '[data-members-title]') === 'Dela Fest.', await text(page, '[data-members-title]'));
+  await page.click('[data-invite-form] label:has(input[value="editor"])');
+  await page.click('[data-invite-form] [type="submit"]');
+  await page.waitForFunction(() => document.querySelector('[data-invite-link]').value);
+  const party = await page.inputValue('[data-invite-link]');
+  await page.click('[data-members-close]');
+  await bo.goto(party.replace(anna, boSite));
+  await settle(bo);
+  check('9 the invitation names the list', /inköpslista ”Fest” med dig/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
+  await bo.click('[data-invitation-actions] button');
+  await bo.waitForURL(url => url.pathname.endsWith('inkopslista.html'));
+  await settle(bo);
+  choices = await bo.locator('[data-shopping-list-choice]').allTextContents();
+  check('9 Bo has Fest, not Stugan', JSON.stringify(choices) === '["Din lista","Fest"]' && (await items(bo)).includes('Tårta'), { choices, items: await items(bo) });
+  // The count comes with the list index, which a page asks for at most every 30 seconds.
+  await page.reload();
+  await settle(page);
+  check('9 Anna\'s page says Fest is shared', /delar listan med 1 person/.test(await text(page, '[data-shopping-list-about]')), await text(page, '[data-shopping-list-about]'));
+
+  // 10. Anna renames it; then deletes it, and it leaves Bo's page too.
+  await page.click('[data-shopping-rename]');
+  await page.fill('[data-list-rename] [name="title"]', '');
+  await page.click('[data-list-rename] [type="submit"]');
+  check('10 a list beside the first keeps a name', await page.locator('[data-list-rename] [name="title"]:invalid').count() === 1);
+  await page.fill('[data-list-rename] [name="title"]', 'Kalas');
+  await page.click('[data-list-rename] [type="submit"]');
+  await page.waitForSelector('[data-shopping-rename]');
+  s = await state();
+  check('10 the name is the new list\'s, not the first one\'s', s.extra['anna@example.se'][0]?.title === 'Kalas' && s.lists['anna@example.se'].title === 'Stugan', { extra: s.extra, lists: s.lists });
+  check('10 Bo\'s page takes the name', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Kalas'));
+  await page.click('[data-shopping-delete]');
+  // The page counts the people on the list again before it asks.
+  await page.waitForSelector('[data-shopping-confirm][open]');
+  check('10 deleting asks first, and says who else loses it', /också för den du delar den med/.test(await text(page, '[data-confirm-text]')), await text(page, '[data-confirm-text]'));
+  await page.click('[data-confirm-ok]');
+  await settle(page);
+  s = await state();
+  choices = await page.locator('[data-shopping-list-choice]').allTextContents();
+  check('10 the list is deleted and the first one opens', s.extra['anna@example.se'].length === 0 && choices.length === 0
+    && await text(page, '#shopping-panel-title') === 'Stugan' && /Kalas är borttagen/.test(await text(page, '[data-shopping-list-notice]')), { choices, notice: await text(page, '[data-shopping-list-notice]') });
+  check('10 Bo loses it, and is told', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Din inköpslista')
+    && /inte längre tillgång till Kalas/.test(await text(bo, '[data-shopping-list-notice]')), await text(bo, '[data-shopping-list-notice]'));
   await bo.close();
   return results;
 }
