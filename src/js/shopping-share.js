@@ -49,7 +49,7 @@ export function openShoppingShare({ items, base, name }) {
     document.addEventListener('restfest:account', () => { if (dialog.open) dialog.close(); });
   }
   const current = ++generation;
-  dialog.querySelector('[data-share-art]').src = new URL('assets/icons/share.svg', base).href;
+  dialog.querySelector('[data-share-art]').src = new URL('assets/icons/paper-plane.svg', base).href;
   dialog.querySelector('[data-share-ready-art]').src = new URL('assets/icons/check-mark.svg', base).href;
   const form = dialog.querySelector('form');
   const title = form.elements.title;
