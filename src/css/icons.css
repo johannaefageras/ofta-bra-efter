@@ -75,6 +75,9 @@
 .fa-heart::before {
   content: "\f004";
 }
+.fa-circle-info::before {
+  content: "\f05a";
+}
 .fa-mobile-screen-button::before {
   content: "\f3cd";
 }

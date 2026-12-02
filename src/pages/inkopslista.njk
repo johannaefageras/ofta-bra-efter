@@ -62,8 +62,24 @@ const permalink = 'inkopslista.html';
           <fieldset class="shopping-invite-roles">
             <legend>Den du bjuder in</legend>
             <div class="shopping-role-options">
-              <label class="shopping-role-choice"><input class="sr-only" type="radio" name="role" value="viewer" checked><span><strong>Kan läsa</strong><span>Ser listan men kan inte ändra den</span></span></label>
-              <label class="shopping-role-choice"><input class="sr-only" type="radio" name="role" value="editor"><span><strong>Kan redigera</strong><span>Lägger till, bockar av och ändrar varor</span></span></label>
+              <div class="shopping-role-choice">
+                <input id="shopping-role-viewer" class="sr-only" type="radio" name="role" value="viewer" checked>
+                <label for="shopping-role-viewer"><strong>Kan läsa</strong></label>
+                <details class="shopping-role-info">
+                  <summary aria-label="Information om Kan läsa" aria-describedby="shopping-role-viewer-help"><i class="fas fa-circle-info" aria-hidden="true"></i></summary>
+                  <span class="shopping-role-tooltip" role="tooltip" aria-hidden="true">Ser listan men kan inte ändra den</span>
+                </details>
+                <span class="sr-only" id="shopping-role-viewer-help">Ser listan men kan inte ändra den</span>
+              </div>
+              <div class="shopping-role-choice">
+                <input id="shopping-role-editor" class="sr-only" type="radio" name="role" value="editor">
+                <label for="shopping-role-editor"><strong>Kan redigera</strong></label>
+                <details class="shopping-role-info">
+                  <summary aria-label="Information om Kan redigera" aria-describedby="shopping-role-editor-help"><i class="fas fa-circle-info" aria-hidden="true"></i></summary>
+                  <span class="shopping-role-tooltip" role="tooltip" aria-hidden="true">Lägger till, bockar av och ändrar varor</span>
+                </details>
+                <span class="sr-only" id="shopping-role-editor-help">Lägger till, bockar av och ändrar varor</span>
+              </div>
             </div>
           </fieldset>
           <button class="button primary" type="submit">Skapa inbjudningslänk</button>

@@ -465,40 +465,94 @@
   gap: 10px;
 }
 .shopping-role-choice {
+  position: relative;
   display: flex;
-  cursor: pointer;
-}
-.shopping-role-choice > span {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 12px 14px;
+  align-items: center;
+  min-width: 0;
+  min-height: 50px;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-button);
   background: var(--surface);
+  color: var(--ink);
+}
+.shopping-role-choice > label {
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px 12px 14px;
 }
 .shopping-role-choice strong {
   font-weight: var(--font-weight-medium);
 }
-.shopping-role-choice strong + span {
-  color: var(--ink-soft);
-  font-size: var(--text-ui);
-  line-height: 1.35;
-}
-.shopping-role-choice:hover > span {
+.shopping-role-choice:hover {
   background: var(--hover);
 }
-.shopping-role-choice > input:checked + span {
+.shopping-role-choice:has(> input:checked) {
   background: var(--green);
   box-shadow: 3px 3px 0 var(--ink);
 }
-.shopping-role-choice > input:checked + span strong + span {
-  color: var(--ink);
-}
-.shopping-role-choice > input:focus-visible + span {
+.shopping-role-choice:has(> input:focus-visible) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+.shopping-role-info {
+  position: relative;
+  flex: none;
+  margin-right: 7px;
+}
+.shopping-role-info > summary {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  list-style: none;
+}
+.shopping-role-info > summary::-webkit-details-marker {
+  display: none;
+}
+.shopping-role-info > summary .fas {
+  font-size: 15px;
+}
+.shopping-role-info > summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.shopping-role-info[open] > summary {
+  color: var(--ink);
+}
+.shopping-role-tooltip {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: min(250px, calc(100vw - 48px));
+  padding: 8px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.shopping-role-info:is([open], :has(> summary:focus-visible)) > .shopping-role-tooltip {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+@media (any-hover: hover) {
+  .shopping-role-info:hover > .shopping-role-tooltip {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
 }
 .shopping-invite-ticket {
   display: grid;
