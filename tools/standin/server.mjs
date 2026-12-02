@@ -32,6 +32,7 @@ function reset() {
     savedGenerated: [],      // {user_id, recipe_id, created_at}
     shopping: new Map(),     // user id → items, receipts and tombstones
     lists: new Map(),        // shared list id → its owner's user id
+    titles: new Map(),       // shared list id → the name its owner gave it
     members: new Map(),      // shared list id → Map(user id → {role, since})
     invitations: new Map(),  // id → {list, role, secret, created, expires, accepted, cancelled}
     bookOps: new Map(),      // user id → operation ids
@@ -337,14 +338,14 @@ const sharingCalls = {
   sync_shared_shopping_list(user, { list, changes = [] }) {
     const role = roleOn(list, user.id);
     if (!role) return pgError(403, '42501', 'No access to this shopping list.', 'no_access');
-    return [200, { role, items: applyShopping(state.lists.get(list), role === 'viewer' ? [] : changes) }];
+    return [200, { role, title: state.titles.get(list) ?? null, items: applyShopping(state.lists.get(list), role === 'viewer' ? [] : changes) }];
   },
   my_shopping_lists(user) {
     const own = listOf(user.id);
     return [200, {
-      own: own ? { id: own, members: state.members.get(own).size } : null,
+      own: own ? { id: own, title: state.titles.get(own) ?? null, members: state.members.get(own).size } : null,
       shared: [...state.members].filter(([, members]) => members.has(user.id))
-        .map(([id, members]) => ({ id, role: members.get(user.id).role, owner: nameOf(state.lists.get(id)) })),
+        .map(([id, members]) => ({ id, title: state.titles.get(id) ?? null, role: members.get(user.id).role, owner: nameOf(state.lists.get(id)) })),
     }];
   },
   shopping_list_sharing(user) {
@@ -369,7 +370,7 @@ const sharingCalls = {
     const role = roleOn(invitation.list, user.id);
     const status = role === 'owner' ? 'own' : role ? 'member' : invitation.accepted ? 'used'
       : invitation.cancelled ? 'cancelled' : invitation.expires <= Date.now() ? 'expired' : 'pending';
-    return [200, { status, role: invitation.role, owner: nameOf(state.lists.get(invitation.list)),
+    return [200, { status, role: invitation.role, owner: nameOf(state.lists.get(invitation.list)), title: state.titles.get(invitation.list) ?? null,
       list: ['own', 'member'].includes(status) ? invitation.list : null }];
   },
   accept_shopping_invitation(user, args) {
@@ -398,6 +399,13 @@ const sharingCalls = {
   remove_shopping_member(user, { member }) {
     state.members.get(listOf(user.id))?.delete(member);
     return [204, null];
+  },
+  rename_shopping_list(user, { new_title }) {
+    const title = String(new_title ?? '').replace(/\s+/g, ' ').trim() || null;
+    if (title?.length > 80) return pgError(400, '22023', 'The name is too long.', 'title_long');
+    if (title) state.titles.set(ownList(user.id), title);
+    else state.titles.delete(ownList(user.id));
+    return [200, { title }];
   },
   leave_shopping_list(user, { list }) {
     state.members.get(list)?.delete(user.id);
@@ -438,7 +446,7 @@ function snapshot() {
     // Each shared list by its owner, with who is on it.
     lists: Object.fromEntries([...state.lists].map(([id, owner]) => {
       const key = user => userKey([...state.users.values()].find(u => u.id === user) ?? { email: user });
-      return [key(owner), { id, members: Object.fromEntries([...state.members.get(id)].map(([member, { role }]) => [key(member), role])) }];
+      return [key(owner), { id, title: state.titles.get(id) ?? null, members: Object.fromEntries([...state.members.get(id)].map(([member, { role }]) => [key(member), role])) }];
     })),
     profiles: Object.fromEntries([...state.users.values()].map(user => [userKey(user), state.profiles.get(user.id)])),
     generated: [...state.generated.entries()].map(([id, g]) => ({ id, title: g.recipe.title })),

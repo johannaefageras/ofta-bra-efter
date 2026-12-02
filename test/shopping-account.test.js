@@ -23,6 +23,7 @@ function browser(t, initial = []) {
   const server = new Map();
   const access = new Map();
   const owners = new Map();
+  const titles = new Map();
   const seen = new Set();
   let user = null;
   let down = false;
@@ -42,7 +43,7 @@ function browser(t, initial = []) {
       const name = url.split('/rpc/')[1];
       if (name === 'my_shopping_lists') {
         return Response.json({ own: null, shared: [...access].filter(([key]) => key.endsWith(`:${caller}`))
-          .map(([key, role]) => ({ id: key.split(':')[0], role, owner: owners.get(key.split(':')[0]) ?? null })) });
+          .map(([key, role]) => ({ id: key.split(':')[0], title: titles.get(key.split(':')[0]) ?? null, role, owner: owners.get(key.split(':')[0]) ?? null })) });
       }
       const target = name === 'sync_shared_shopping_list' ? body.list : caller;
       const role = name === 'sync_shared_shopping_list' ? access.get(`${body.list}:${caller}`) : 'owner';
@@ -54,7 +55,7 @@ function browser(t, initial = []) {
         items = applyShoppingChanges(items, [change]);
       }
       server.set(target, items);
-      return Response.json(name === 'sync_shared_shopping_list' ? { role, items } : items);
+      return Response.json(name === 'sync_shared_shopping_list' ? { role, title: titles.get(body.list) ?? null, items } : items);
     },
   };
   for (const [key, value] of Object.entries(globals)) {
@@ -65,7 +66,7 @@ function browser(t, initial = []) {
   const client = async () => ({ auth: { getSession: async () => ({ data: { session: { user: { id: user }, access_token: 'token-' + user } } }) } });
   const bridge = () => createShoppingAccount({ client, currentUser: () => user });
   return {
-    bridge, server, storage, access, owners, document,
+    bridge, server, storage, access, owners, titles, document,
     user(id) { user = id; },
     down(value) { down = value; },
     calls: () => calls,
@@ -169,7 +170,7 @@ async function sharedSetup(t, role = 'editor') {
 
 test('a shared list opens in place of the own list and keeps its own copy', async t => {
   const { env, api } = await sharedSetup(t);
-  assert.deepEqual(api.lists().shared, [{ id: 'list-1', role: 'editor', owner: 'Bo' }]);
+  assert.deepEqual(api.lists().shared, [{ id: 'list-1', title: null, role: 'editor', owner: 'Bo' }]);
   assert.equal(api.lists().open, null, 'the own list is open first');
   assert.equal(api.choose('list-1'), true);
   await api.refresh();
@@ -295,4 +296,29 @@ test('a tab that hears another tab lost the open list says so too', async t => {
   window.dispatchEvent(Object.assign(new Event('storage'), { key: 'restfest-shopping-lists:A' }));
   assert.equal(other.lists().open, null);
   assert.match(other.takeNotice(), /inte längre tillgång till Bos lista/);
+});
+
+test('a name the owner gives the list arrives with the next sync and is used in messages', async t => {
+  const { env, api } = await sharedSetup(t);
+  api.choose('list-1');
+  await api.refresh();
+  env.titles.set('list-1', 'Stugan');
+  await api.refresh();
+  assert.equal(api.lists().open.title, 'Stugan');
+  assert.equal(api.lists().shared[0].title, 'Stugan');
+  env.access.delete('list-1:A');
+  await api.refresh();
+  await tick();
+  assert.match(api.takeNotice(), /inte längre tillgång till Stugan\./);
+});
+
+test('renaming the own list shows at once, before the next index refresh', async t => {
+  const { api } = await sharedSetup(t);
+  let announced = 0;
+  document.addEventListener('restfest:shopping-lists', () => announced++);
+  api.renamed('Hemma');
+  assert.equal(api.lists().own.title, 'Hemma');
+  assert.ok(announced > 0);
+  api.renamed(null);
+  assert.equal(api.lists().own.title, null);
 });

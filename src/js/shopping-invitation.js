@@ -13,7 +13,8 @@ const actions = document.querySelector('[data-invitation-actions]');
 const valid = value => typeof value?.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.id)
   && typeof value.secret === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value.secret);
 const roleText = role => role === 'editor' ? 'lägga till, bocka av och ändra varor' : 'läsa listan, men inte ändra den';
-const ownerList = owner => owner ? `${owner}s lista` : 'listan';
+// The list by the name its owner gave it, else by its owner.
+const listName = offer => offer.title ? `”${offer.title}”` : offer.owner ? `${offer.owner}s lista` : 'listan';
 // Answers that end the invitation for this visitor: what to say, and nothing to keep.
 const endings = {
   used: owner => `Inbjudan har redan använts. Be ${owner ?? 'den som bjöd in dig'} om en ny länk.`,
@@ -133,10 +134,10 @@ async function show() {
     return;
   }
   if (offer.status === 'pending') {
-    say(`${offer.owner ?? 'Någon'} vill dela sin inköpslista med dig. Du kommer att kunna ${roleText(offer.role)}.`,
+    say(`${offer.owner ?? 'Någon'} vill dela sin inköpslista${offer.title ? ` ”${offer.title}”` : ''} med dig. Du kommer att kunna ${roleText(offer.role)}.`,
       button('Gå med i listan', () => join(offer)));
   } else if (offer.status === 'member') {
-    say(`Du är redan med i ${ownerList(offer.owner)}.`, button('Öppna listan', () => open(offer.list)));
+    say(`Du är redan med i ${listName(offer)}.`, button('Öppna listan', () => open(offer.list)));
   } else if (offer.status === 'own') {
     forget();
     say('Det här är en inbjudan till din egen lista. Skicka länken till den du vill bjuda in.', toList());

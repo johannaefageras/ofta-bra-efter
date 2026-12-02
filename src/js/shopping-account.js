@@ -13,7 +13,8 @@ import { applyShoppingChanges, shoppingStorage, shoppingSync } from './shopping-
 export function createShoppingAccount({ client, currentUser }) {
   const ownerKey = 'restfest-shopping-owner';
   const guestKey = 'restfest-shopping-guest';
-  // {own: {id, members} | null, shared: [{id, role, owner}]}, as my_shopping_lists() last said.
+  // {own: {id, title, members} | null, shared: [{id, title, role, owner}]}, as my_shopping_lists() last
+  // said. `title` is the name the owner gave the list, or null.
   const listsKey = id => `restfest-shopping-lists:${id}`;
   // The shared list that is open, or null for the own list.
   const choiceKey = id => `restfest-shopping-choice:${id}`;
@@ -96,20 +97,22 @@ export function createShoppingAccount({ client, currentUser }) {
         }
         if (!response.ok) throw new Error('Shopping sync unavailable');
         const data = await response.json();
-        if (!Array.isArray(data?.items) || !['owner', 'editor', 'viewer'].includes(data.role)) throw new Error('Invalid shopping list');
-        noteRole(id, target, data.role);
+        if (!Array.isArray(data?.items) || !['owner', 'editor', 'viewer'].includes(data.role)
+          || (data.title != null && typeof data.title !== 'string')) throw new Error('Invalid shopping list');
+        note(id, target, { role: data.role, title: data.title ?? null });
         return data.items;
       },
     });
     syncs.set(key, engine);
     return engine;
   }
-  function noteRole(id, target, next) {
+  // A shared list's role or name as its last sync gave them: the page changes with them.
+  function note(id, target, { role: next, title }) {
     if (owner !== id) return;
     const index = lists();
     const known = index.shared.find(shared => shared.id === target);
-    if (!known || known.role === next) return;
-    known.role = next;
+    if (!known || (known.role === next && (known.title ?? null) === title)) return;
+    Object.assign(known, { role: next, title });
     if (list === target) opened = { ...known };
     write(listsKey(id), index);
     announce();
@@ -172,7 +175,7 @@ export function createShoppingAccount({ client, currentUser }) {
       open();
     } else announce();
   }
-  const listName = shared => shared?.owner ? `${shared.owner}s lista` : 'den delade listan';
+  const listName = shared => shared?.title || (shared?.owner ? `${shared.owner}s lista` : 'den delade listan');
   // A list the visitor can only read takes no changes: what they add goes to their own list, which opens.
   function writable() {
     follow();
@@ -324,6 +327,14 @@ export function createShoppingAccount({ client, currentUser }) {
     refreshLists: () => refreshLists(true),
     // After leaving a list on purpose: no access message, just the own list.
     left(target) { if (owner) lose(owner, target, entry(target), ''); },
+    // The own list has a new name (js/shopping-lists.js), shown before the next index refresh.
+    renamed(title) {
+      if (!owner) return;
+      const index = lists();
+      if (index.own) { index.own.title = title ?? null; write(listsKey(owner), index); }
+      else write(listsKey(owner), { ...index, own: { id: null, title: title ?? null, members: 0 } });
+      announce();
+    },
     // A one-time message for the shopping page, such as a lost list.
     takeNotice() { const message = notice; notice = null; return message; },
     // Before adding from a recipe: opens the own list if the open one can only be read.

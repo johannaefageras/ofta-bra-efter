@@ -17,8 +17,12 @@ const problems = {
   members_full: 'Listan har redan 20 personer. Ta bort någon innan du bjuder in fler.',
   invitations_full: '20 inbjudningar väntar redan. Återkalla någon av dem först.',
   invitations_daily: 'Du har skapat många inbjudningar i dag. Försök igen i morgon.',
+  title_long: 'Namnet får vara högst 80 tecken.',
 };
-const listName = owner => owner ? `${owner}s lista` : 'Delad lista';
+// A shared list by the name its owner gave it, else by its owner: "Stugan", "Annas lista".
+const listName = shared => shared?.title || (shared?.owner ? `${shared.owner}s lista` : 'Delad lista');
+// The owner is naming their own list: the form stays while syncs render the page around it.
+let renaming = false;
 const people = count => `${count} ${count === 1 ? 'person' : 'personer'}`;
 const signedIn = () => Boolean(account?.signedIn());
 
@@ -54,7 +58,7 @@ function showNotice(message) {
 
 // The row of lists above the panel: only when there is more than the visitor's own.
 function renderPicker(lists) {
-  const choices = [{ id: null, label: 'Din lista' }, ...lists.shared.map(shared => ({ id: shared.id, label: listName(shared.owner) }))];
+  const choices = [{ id: null, label: lists.own?.title || 'Din lista' }, ...lists.shared.map(shared => ({ id: shared.id, label: listName(shared) }))];
   picker.hidden = !signedIn() || choices.length < 2;
   if (picker.hidden) { picker.replaceChildren(); return; }
   const open = lists.open?.id ?? null;
@@ -68,37 +72,68 @@ function renderPicker(lists) {
   if (focused !== undefined) picker.querySelector(`[data-shopping-list-choice="${CSS.escape(focused)}"]`)?.focus();
 }
 
-// The line under the panel's title, with the visitor's one action on this list.
+// The owner's form for their list's name, in place of the line under the title.
+function renameForm(lists) {
+  const input = element('input', { name: 'title', type: 'text', maxLength: 80, autocomplete: 'off', value: lists.own?.title ?? '', placeholder: 'T.ex. Hemma' });
+  input.id = 'shopping-list-title';
+  input.setAttribute('aria-describedby', 'shopping-list-title-hint');
+  const cancel = element('button', { type: 'button', className: 'text-button' }, 'Avbryt');
+  cancel.dataset.listRenameCancel = '';
+  const status = element('p', { className: 'meta', id: 'shopping-list-title-hint' }, 'Alla som är med i listan ser namnet. Lämna tomt för att ta bort det.');
+  status.setAttribute('role', 'status');
+  const form = element('form', { className: 'shopping-list-rename' },
+    element('label', { className: 'shopping-field', htmlFor: 'shopping-list-title' }, element('span', {}, 'Listans namn'), input),
+    element('div', { className: 'shopping-list-rename-buttons' }, element('button', { type: 'submit', className: 'button' }, 'Spara'), cancel),
+    status);
+  form.dataset.listRename = '';
+  return form;
+}
+
+// The line under the panel's title, with what the visitor can do with this list.
 function renderAbout(lists) {
   if (!about) return;
   about.hidden = !signedIn();
   if (about.hidden) { about.replaceChildren(); return; }
   const open = lists.open;
+  if (open) renaming = false;
+  if (renaming) {
+    if (!about.querySelector('[data-list-rename]')) {
+      about.replaceChildren(renameForm(lists));
+      about.querySelector('input').focus();
+      about.querySelector('input').select();
+    }
+    return;
+  }
   let text;
-  let button;
+  let buttons;
   if (!open) {
     const count = Number(lists.own?.members ?? 0);
     text = count ? `Du delar listan med ${people(count)}.` : 'Bara du ser den här listan.';
-    button = element('button', { type: 'button', className: 'text-button' }, count ? 'Hantera delning ' : 'Bjud in ', icon('user-plus'));
-    button.dataset.shoppingInvite = '';
-    button.setAttribute('aria-haspopup', 'dialog');
+    const name = element('button', { type: 'button', className: 'text-button' }, 'Byt namn ', icon('pen-to-square'));
+    name.dataset.shoppingRename = '';
+    const invite = element('button', { type: 'button', className: 'text-button' }, count ? 'Hantera delning ' : 'Bjud in ', icon('user-plus'));
+    invite.dataset.shoppingInvite = '';
+    invite.setAttribute('aria-haspopup', 'dialog');
+    buttons = [name, invite];
   } else {
     const owner = open.owner ?? 'Ägaren';
     text = open.role === 'viewer'
       ? `${owner} delar listan med dig. Du kan läsa den men inte ändra den.`
       : `${owner} delar listan med dig. Du kan lägga till, bocka av och ändra varor.`;
-    button = element('button', { type: 'button', className: 'text-button' }, 'Lämna listan');
-    button.dataset.shoppingLeave = open.id;
-    button.setAttribute('aria-haspopup', 'dialog');
+    const leave = element('button', { type: 'button', className: 'text-button' }, 'Lämna listan');
+    leave.dataset.shoppingLeave = open.id;
+    leave.setAttribute('aria-haspopup', 'dialog');
+    buttons = [leave];
   }
-  const focused = document.activeElement && about.contains(document.activeElement);
-  about.replaceChildren(element('p', { className: 'meta' }, text), button);
-  if (focused) button.focus();
+  // Keep focus on the same button across a re-render.
+  const focused = about.contains(document.activeElement) ? Object.keys(document.activeElement.dataset ?? {})[0] : null;
+  about.replaceChildren(element('p', { className: 'meta' }, text), ...buttons);
+  if (focused) (buttons.find(button => focused in button.dataset) ?? buttons[0]).focus();
 }
 
 function render() {
   const lists = shopping?.lists?.() ?? { own: null, shared: [], open: null };
-  if (title) title.textContent = lists.open ? listName(lists.open.owner) : 'Din inköpslista';
+  if (title) title.textContent = lists.open ? listName(lists.open) : lists.own?.title || 'Din inköpslista';
   renderPicker(lists);
   renderAbout(lists);
   const message = shopping?.takeNotice?.();
@@ -309,6 +344,18 @@ if (account && shopping && picker) {
     render();
   });
   about?.addEventListener('click', event => {
+    if (event.target.closest('[data-shopping-rename]')) {
+      showNotice('');
+      renaming = true;
+      render();
+      return;
+    }
+    if (event.target.closest('[data-list-rename-cancel]')) {
+      renaming = false;
+      render();
+      about.querySelector('[data-shopping-rename]')?.focus();
+      return;
+    }
     if (event.target.closest('[data-shopping-invite]')) {
       sharing.open();
       return;
@@ -316,7 +363,7 @@ if (account && shopping && picker) {
     const leave = event.target.closest('[data-shopping-leave]');
     if (!leave) return;
     const list = leave.dataset.shoppingLeave;
-    const name = listName(shopping.lists().open?.owner);
+    const name = listName(shopping.lists().open);
     ask({
       heading: `Lämna ${name}?`,
       text: 'Du ser inte längre listan. Det du har lagt till ligger kvar. För att komma tillbaka behövs en ny inbjudan.',
@@ -329,6 +376,33 @@ if (account && shopping && picker) {
       },
       after: () => (picker.querySelector('[aria-pressed="true"]') ?? about.querySelector('button'))?.focus(),
     });
+  });
+  about?.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !event.target.closest('[data-list-rename]')) return;
+    event.preventDefault();
+    renaming = false;
+    render();
+    about.querySelector('[data-shopping-rename]')?.focus();
+  });
+  about?.addEventListener('submit', async event => {
+    const form = event.target.closest('[data-list-rename]');
+    if (!form) return;
+    event.preventDefault();
+    const submit = form.querySelector('[type="submit"]');
+    const status = form.querySelector('[role="status"]');
+    submit.disabled = true;
+    status.textContent = 'Sparar …';
+    try {
+      const saved = await call('rename_shopping_list', { new_title: form.elements.title.value });
+      shopping.renamed(saved.title);
+      renaming = false;
+      render();
+      showNotice(saved.title ? `Listan heter nu ${saved.title}.` : 'Listan har inget namn längre.');
+      about.querySelector('[data-shopping-rename]')?.focus();
+    } catch (error) {
+      status.textContent = error.message;
+      submit.disabled = false;
+    }
   });
   document.addEventListener('restfest:shopping-lists', render);
   document.addEventListener('restfest:account', render);

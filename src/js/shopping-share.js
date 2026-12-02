@@ -4,7 +4,8 @@ import { createShoppingCopyLink } from './shopping-copy-links.js';
 let dialog;
 let generation = 0;
 
-export function openShoppingShare({ items, base }) {
+// `name` starts the copy's name field: the open list's name, if it has one.
+export function openShoppingShare({ items, base, name }) {
   if (!dialog) {
     dialog = document.createElement('dialog');
     dialog.className = 'shopping-share-dialog';
@@ -58,7 +59,7 @@ export function openShoppingShare({ items, base }) {
   const status = dialog.querySelector('[data-share-status]');
   const copyButton = dialog.querySelector('[data-share-copy]');
   const send = dialog.querySelector('[data-share-send]');
-  title.value = 'Inköpslista';
+  title.value = name || 'Inköpslista';
   form.hidden = false;
   result.hidden = true;
   status.textContent = '';

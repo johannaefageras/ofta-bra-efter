@@ -2122,7 +2122,12 @@ document.addEventListener("click", async (event) => {
     if (owner !== shoppingOwner() || shoppingEditor) return;
     // Share the complete pending list even while the editor is filtered to one recipe.
     shoppingItems = readShoppingItems() ?? shoppingItems;
-    openShoppingShare({ items: [...shoppingItems.values()], base: siteBase });
+    const lists = window.restfestShopping?.lists?.();
+    openShoppingShare({
+      items: [...shoppingItems.values()],
+      base: siteBase,
+      name: (lists?.open ? lists.open.title : lists?.own?.title)?.slice(0, 80),
+    });
   } catch (error) {
     showToast(error.message || "Delningen kunde inte öppnas. Försök igen.");
   } finally {

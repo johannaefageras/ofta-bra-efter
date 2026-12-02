@@ -364,6 +364,22 @@
   align-items: center;
   gap: 6px;
 }
+/* The owner naming their list, in place of that line. */
+.shopping-list-rename {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+}
+.shopping-list-rename .meta {
+  margin: 0;
+}
+.shopping-list-rename-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
 
 /* inbjudan.html (js/shopping-invitation.js). */
 .shopping-invitation-who {

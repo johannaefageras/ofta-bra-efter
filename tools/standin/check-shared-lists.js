@@ -1,6 +1,6 @@
 // Checks shared shopping lists in a browser, against the stand-in backend: an invitation link from the
-// owner's dialog, signing in from it and joining, both people's changes reaching each other, a role
-// lowered to reading only, removal, and leaving. The two people are two hosts, localhost and 127.0.0.1,
+// owner's dialog, signing in from it and joining, both people's changes reaching each other, naming
+// the list, a role lowered to reading only, removal, and leaving. The two people are two hosts, localhost and 127.0.0.1,
 // so each has a browser storage of their own.
 //
 // A function for the Playwright tool (browser_run_code_unsafe with this file), not a script for node.
@@ -56,7 +56,8 @@ async (page) => {
 
   // 2. The invitation link.
   await page.click('[data-shopping-invite]');
-  await page.check('[data-invite-form] input[value="editor"]', { force: true });
+  // The radio itself is hidden (sr-only): people click its label, which looks like a button.
+  await page.click('[data-invite-form] label:has(input[value="editor"])');
   await page.click('[data-invite-form] [type="submit"]');
   await page.waitForFunction(() => document.querySelector('[data-invite-link]').value);
   const link = await page.inputValue('[data-invite-link]');
@@ -97,6 +98,20 @@ async (page) => {
   await settle(page);
   check('4 Anna\'s page says the list is shared', /delar listan med 1 person/.test(await text(page, '[data-shopping-list-about]')), await text(page, '[data-shopping-list-about]'));
 
+  // 4. Anna names the list: both pages use the name, and a copy starts with it.
+  await page.click('[data-shopping-rename]');
+  await page.fill('[data-list-rename] [name="title"]', '  Stugan ');
+  await page.click('[data-list-rename] [type="submit"]');
+  await page.waitForSelector('[data-shopping-rename]');
+  check('4 the owner names the list', await text(page, '#shopping-panel-title') === 'Stugan'
+    && /Listan heter nu Stugan/.test(await text(page, '[data-shopping-list-notice]')), [await text(page, '#shopping-panel-title'), await text(page, '[data-shopping-list-notice]')]);
+  check('4 and Bo\'s open page takes the name', await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Stugan'
+    && [...document.querySelectorAll('[data-shopping-list-choice]')].some(button => button.textContent === 'Stugan')));
+  await page.click('[data-shopping-page-list] [data-shopping-share]');
+  await page.waitForSelector('.shopping-share-dialog[open]');
+  check('4 a copy of the list starts with its name', await page.inputValue('.shopping-share-dialog [name="title"]') === 'Stugan', await page.inputValue('.shopping-share-dialog [name="title"]'));
+  await page.click('.shopping-share-dialog .dialog-close');
+
   // 5. Anna makes Bo a reader.
   await page.click('[data-shopping-invite]');
   await page.waitForSelector('[data-member-role]');
@@ -119,7 +134,7 @@ async (page) => {
   await page.click('[data-members-close]');
   const dropped = await until(bo, () => document.querySelector('#shopping-panel-title').textContent === 'Din inköpslista');
   check('6 a removed Bo gets his own list back, and is told why', dropped
-    && /inte längre tillgång till Annas lista/.test(await text(bo, '[data-shopping-list-notice]'))
+    && /inte längre tillgång till Stugan/.test(await text(bo, '[data-shopping-list-notice]'))
     && await bo.locator('[data-shopping-list-picker]').isHidden(), await text(bo, '[data-shopping-list-notice]'));
   check('6 and nothing of Anna\'s list is left in his browser', !(await items(bo)).includes('2 l mjölk')
     && await bo.evaluate(() => !Object.keys(localStorage).some(key => /^restfest-shopping:[^:]+\//.test(key))), await items(bo));
@@ -132,7 +147,7 @@ async (page) => {
   await page.click('[data-members-close]');
   await bo.goto(second.replace(anna, boSite));
   await settle(bo);
-  check('7 signed in, a new link is answered at once with its role', /kunna läsa listan/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
+  check('7 signed in, a new link is answered at once with the list\'s name and the role', /inköpslista ”Stugan” med dig.*kunna läsa listan/.test(await text(bo, '[data-invitation-text]')), await text(bo, '[data-invitation-text]'));
   await bo.click('[data-invitation-actions] button');
   await bo.waitForURL(url => url.pathname.endsWith('inkopslista.html'));
   await settle(bo);
@@ -141,7 +156,7 @@ async (page) => {
   await settle(bo);
   s = await state();
   check('7 leaving closes the list and says so', await text(bo, '#shopping-panel-title') === 'Din inköpslista'
-    && /Du har lämnat Annas lista/.test(await text(bo, '[data-shopping-list-notice]'))
+    && /Du har lämnat Stugan/.test(await text(bo, '[data-shopping-list-notice]'))
     && Object.keys(s.lists['anna@example.se'].members).length === 0, { notice: await text(bo, '[data-shopping-list-notice]'), lists: s.lists });
   await bo.goto(second.replace(anna, boSite));
   await settle(bo);

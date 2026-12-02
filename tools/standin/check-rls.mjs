@@ -350,6 +350,31 @@ check('the owner sees who is on the list, and no invitation still waiting', r.va
 r = await sharing(B);
 check('an editor sees no one on a list of their own', r.value?.members?.length === 0, r);
 
+// Names (…_shopping_list_titles.sql): set by the owner, seen by everyone on the list.
+const nameList = (uid, title) => attempt(uid, 'select public.rename_shopping_list($1) as r', [title]);
+r = await nameList(A, '  Stugan \n i   skogen ');
+check('the owner names their list, its white space tidied', r.value?.title === 'Stugan i skogen', r);
+r = await myLists(B);
+check('people on the list see its name in their index', r.value?.shared?.[0]?.title === 'Stugan i skogen', r);
+r = await sharedShop(B, aList);
+check('and with every sync, for pages already open', r.value?.title === 'Stugan i skogen', r);
+await nameList(B, 'Bos lista');
+r = await myLists(A);
+const bNamed = await myLists(B);
+check('an editor names only their own list', r.value?.own?.title === 'Stugan i skogen' && bNamed.value?.own?.title === 'Bos lista', { a: r.value?.own, b: bNamed.value?.own });
+r = await nameList(A, 'x'.repeat(81));
+check('a name over 80 characters is refused', r.error?.hint === 'title_long', r);
+r = await nameList(A, '   ');
+const cleared = await myLists(A);
+check('an empty name clears it', r.value?.title === null && cleared.value?.own?.title === null, { r, own: cleared.value?.own });
+await nameList(A, 'Stugan');
+const named = (await invite(A, 'viewer')).value;
+r = await preview(E, named);
+check('the invitation names the list', r.value?.status === 'pending' && r.value.title === 'Stugan', r);
+await attempt(A, 'select public.cancel_shopping_invitation($1) as r', [named.id]);
+r = await nameList(null, 'Utan konto');
+check('naming a list needs a sign-in', /permission denied/.test(r.error?.message ?? ''), r);
+
 const fromA = ids(await shop(A));
 r = await sharedShop(B, aList);
 check('the editor reads the owner\'s items', r.value?.role === 'editor' && ids(r.value.items) === fromA, r);
