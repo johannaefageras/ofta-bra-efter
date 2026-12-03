@@ -211,6 +211,9 @@ test('department sections follow displayed edits and keep counts, identities and
   assert.match(list.innerHTML, /data-shopping-department="produce"/);
   assert.match(list.innerHTML, /data-shopping-department="dairy"/);
   assert.match(list.innerHTML, /data-shopping-department="other"/);
+  assert.match(list.innerHTML,
+    /<h4 class="shopping-department-title"><img class="shopping-department-icon" src="[^"]*\/assets\/icons\/categories\/frukt-gront\.svg" alt="" width="44" height="44">Frukt &amp; grönt<\/h4>/,
+    'the heading shows its department picture, which adds nothing for a screen reader');
   assert.ok(list.innerHTML.indexOf('Frukt &amp; grönt') < list.innerHTML.indexOf('Mejeri &amp; ägg'));
   page.change([{ kind: 'edit', id: 'a', fields: { customText: '500 g fryst broccoli' } }]);
   assert.doesNotMatch(list.innerHTML, /data-shopping-department="dairy"/);

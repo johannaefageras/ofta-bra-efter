@@ -22,14 +22,42 @@
 }
 .ingredients > .shopping-department + .shopping-department { margin-top: 20px; }
 .shopping-department-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
-  padding: 14px 0 8px;
+  padding: 18px 0 6px;
   font-family: var(--font-body);
   font-feature-settings: var(--spot-features);
   font-size: 18px;
   font-weight: var(--font-weight-bold);
   line-height: 1.3;
   letter-spacing: 0;
+}
+/* The department's picture, in line with the checkboxes below it. 44px is the smallest at which the
+   drawings (several things each) still show what they are. Each is tilted a little, like a sticker
+   put on by hand: one way or the other along the store's order, fixed per department, so a picture
+   never turns when the sections above it come and go. */
+.shopping-department-icon {
+  flex: none;
+  object-fit: contain;
+  rotate: -4deg;
+}
+:is([data-shopping-department="bread"], [data-shopping-department="fish"],
+  [data-shopping-department="chilled"], [data-shopping-department="pantry"],
+  [data-shopping-department="drinks"], [data-shopping-department="frozen"],
+  [data-shopping-department="hygiene"], [data-shopping-department="pets"]) .shopping-department-icon {
+  rotate: 4deg;
+}
+/* Under Köpt the sections step back with their struck-through rows. */
+.shopping-bought .shopping-department-title {
+  padding-top: 14px;
+  color: var(--muted);
+}
+.shopping-bought .shopping-department-icon {
+  width: 32px;
+  height: 32px;
+  opacity: 0.55;
 }
 .shopping-department-items.ingredients { margin: 0; padding: 0; }
 .shopping-share-dialog { max-width: 600px; border-radius: var(--radius-card); }

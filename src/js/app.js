@@ -787,7 +787,7 @@ function renderShoppingList() {
         .map((section) => {
           const html = section.items.map(renderRow).join("");
           return section.id
-            ? `<li class="shopping-department" data-shopping-department="${section.id}"><h4 class="shopping-department-title">${escapeHtml(section.label)}</h4><ul class="ingredients shopping-department-items">${html}</ul></li>`
+            ? `<li class="shopping-department" data-shopping-department="${section.id}"><h4 class="shopping-department-title"><img class="shopping-department-icon" src="${escapeHtml(section.icon)}" alt="" width="44" height="44">${escapeHtml(section.label)}</h4><ul class="ingredients shopping-department-items">${html}</ul></li>`
             : html;
         })
         .join("");

@@ -72,7 +72,11 @@ async function openCopy() {
     list.replaceChildren(...departments.flatMap(department => {
       if (!department.id) return department.items.map(renderRow);
       const section = document.createElement('li'); section.className = 'shopping-department';
-      const heading = document.createElement('h2'); heading.className = 'shopping-department-title'; heading.textContent = department.label;
+      section.dataset.shoppingDepartment = department.id;
+      const heading = document.createElement('h2'); heading.className = 'shopping-department-title';
+      // The department's picture says what its name says, so it has no text of its own.
+      const icon = Object.assign(document.createElement('img'), { className: 'shopping-department-icon', src: department.icon, alt: '', width: 44, height: 44 });
+      heading.append(icon, department.label);
       const items = document.createElement('ul'); items.className = 'ingredients shopping-department-items';
       items.append(...department.items.map(renderRow)); section.append(heading, items); return [section];
     }));
