@@ -34,8 +34,10 @@ const stored = [
 
       <section class="privacy-card privacy-guest" aria-labelledby="privacy-guest-title">
         <h2 id="privacy-guest-title">Utan konto</h2>
-        <p>Du behöver inget konto för att använda sidan. Din kyllista, din inköpslista, din veckoplan och recepten du har sparat med hjärtat ligger i din egen webbläsare och skickas inte till oss. Sidorna och bilderna du öppnar sparas där också, så att de fungerar utan nät. De försvinner om du rensar webbläsarens data.</p>
-        <p>Väljer du att dela en inköpslista sparas en fristående kopia hos Supabase för att ge den en kort länk. Kopian innehåller listans namn, varor, mängder och anteckningar. Alla med länken kan öppna den utan konto. Kopian har ingen koppling till ditt konto och ligger kvar även om du raderar kontot. Den raderas när ingen har öppnat länken på ett år. Avbockningar sparas bara i mottagarens webbläsare.</p>
+        <div class="privacy-card-text">
+          <p>Du behöver inget konto för att använda sidan. Din kyllista, din inköpslista, din veckoplan och recepten du har sparat med hjärtat ligger i din egen webbläsare och skickas inte till oss. Sidorna och bilderna du öppnar sparas där också, så att de fungerar utan nät. De försvinner om du rensar webbläsarens data.</p>
+          <p>Väljer du att dela en inköpslista sparas en fristående kopia hos Supabase för att ge den en kort länk. Kopian innehåller listans namn, varor, mängder och anteckningar. Alla med länken kan öppna den utan konto. Kopian har ingen koppling till ditt konto och ligger kvar även om du raderar kontot. Den raderas när ingen har öppnat länken på ett år. Avbockningar sparas bara i mottagarens webbläsare.</p>
+        </div>
         <img class="privacy-art" src="assets/icons/house.svg" alt="" width="96" height="96">
       </section>
 
@@ -75,13 +77,17 @@ const stored = [
       {#- Dashed like the kitchen's empty lists: there are no advertising or tracking cookies to show. #}
       <section class="privacy-card privacy-cookies" aria-labelledby="privacy-cookies-title">
         <h2 id="privacy-cookies-title">Kakor</h2>
-        <p>Vi använder inga kakor för reklam eller statistik. När du loggar in sparas inloggningen i din webbläsare, så att du slipper logga in varje gång.</p>
+        <div class="privacy-card-text">
+          <p>Vi använder inga kakor för reklam eller statistik. När du loggar in sparas inloggningen i din webbläsare, så att du slipper logga in varje gång.</p>
+        </div>
         <img class="privacy-art" src="assets/icons/cinnamon-bun.svg" alt="" width="72" height="72">
       </section>
 
       <section class="privacy-card privacy-delete" aria-labelledby="privacy-delete-title">
         <h2 id="privacy-delete-title">Ta bort dina uppgifter</h2>
-        <p>Under <a href="konto.html">Konto</a> kan du ta bort ditt konto. Då raderas din inloggning, din profil, din receptsamling och dina inköpslistor direkt, också för dem du har delat dem med. Det du har lagt till i andras listor ligger kvar där. Recept du har hittat på ligger kvar på sina sidor, men utan koppling till dig. Har ingen annan sparat dem raderas de 30 dagar efter att de gjordes.</p>
+        <div class="privacy-card-text">
+          <p>Under <a href="konto.html">Konto</a> kan du ta bort ditt konto. Då raderas din inloggning, din profil, din receptsamling och dina inköpslistor direkt, också för dem du har delat dem med. Det du har lagt till i andras listor ligger kvar där. Recept du har hittat på ligger kvar på sina sidor, men utan koppling till dig. Har ingen annan sparat dem raderas de 30 dagar efter att de gjordes.</p>
+        </div>
       </section>
       {%- if site.contact %}
 
