@@ -846,19 +846,20 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
    margins keep its layout box at the shared 64 × 72 (52 × 58 under 1050px), so the
    greeting and the other elements keep their size; it grows up, down and to the left,
    and its right edge stays where the other pages' doodles end. max-width: none lifts
-   the global img cap, which would hold it to its 64px-wide wrapper. */
+   the global img cap, which would hold it to its 64px-wide wrapper. It's square, and changes with
+   Kön (profilePicture in lib/account-helpers.js). */
 [data-profile-page="profil"] .doodle-lineup img {
   transform: none;
   max-width: none;
-  width: 109px;
+  width: 140px;
   height: 140px;
-  margin: -34px 0 -34px -45px;
+  margin: -34px 0 -34px -76px;
 }
 @media (max-width: 1050px) {
   [data-profile-page="profil"] .doodle-lineup img {
-    width: 86px;
+    width: 110px;
     height: 110px;
-    margin: -26px 0 -26px -34px;
+    margin: -26px 0 -26px -58px;
   }
 }
 .profile-layout {

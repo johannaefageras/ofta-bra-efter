@@ -14,6 +14,7 @@ import {
   ageFromBirthYear,
   authErrorText,
   birthYearFromAge,
+  profilePicture,
   loginMethods,
   loginMethodsText,
   passwordProblem,
@@ -41,6 +42,7 @@ async function profilePage(db, user) {
   const genderInput = form.elements.namedItem("gender");
   const ageInput = form.elements.namedItem("age");
   const ageError = $("[data-age-error]");
+  const picture = $("[data-profile-picture]");
   const servingsDown = $('[data-servings-step="down"]', form);
   const servingsUp = $('[data-servings-step="up"]', form);
   let avoid = [];
@@ -104,6 +106,16 @@ async function profilePage(db, user) {
   }
   form.elements.namedItem("display_name").value = row?.display_name ?? "";
   genderInput.value = row?.gender ?? "";
+  // The picture beside "Profil." follows Kön as it's chosen, before it's saved too.
+  function drawPicture() {
+    const src = new URL(
+      assetUrl(`assets/icons/${profilePicture(genderInput.value)}.svg`),
+      location.href,
+    ).href;
+    if (picture.src !== src) picture.src = src;
+  }
+  drawPicture();
+  genderInput.addEventListener("change", drawPicture);
   ageInput.value = ageFromBirthYear(row?.birth_year) ?? "";
   for (const input of dietInputs)
     input.checked = (row?.diets ?? []).includes(input.value);

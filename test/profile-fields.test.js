@@ -34,3 +34,10 @@ test('the privacy page says which ages reach Anthropic, and that gender never do
   assert.match(recipes, /åldersgrupp/);
   assert.match(recipes, /kön skickas aldrig/i);
 });
+
+test('the page starts with the plain profile picture, square, for profile.js to change', () => {
+  const picture = page.match(/<div class="doodle-lineup">(<img [^>]*>)<\/div>/)?.[1];
+  assert.ok(picture, 'profil.njk has its picture');
+  for (const attribute of ['src="assets/icons/user-in-frame.svg"', 'width="140"', 'height="140"', 'data-profile-picture'])
+    assert.ok(picture.includes(attribute), attribute);
+});

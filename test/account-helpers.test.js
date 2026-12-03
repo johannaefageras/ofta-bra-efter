@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  addFood, ageFromBirthYear, applyQueue, authErrorText, birthYearFromAge, heartsToQueue, intendedSave, loginMethods, loginMethodsText, passwordProblem,
+  addFood, ageFromBirthYear, applyQueue, authErrorText, birthYearFromAge, profilePicture, heartsToQueue, intendedSave, loginMethods, loginMethodsText, passwordProblem,
   phoneDisplay, phoneNumber, queueChange, refusedForGood, resumeQueue, safeReturnPath, saveIntent, sendQueue,
   signedInAs, signInPage, stashQueue, withoutSent
 } from '../lib/account-helpers.js';
@@ -213,6 +213,14 @@ test('a birth year is shown as an age that grows by itself', () => {
 
 test('an age typed and shown again is the same age', () => {
   for (const age of [13, 36, 110]) assert.equal(ageFromBirthYear(birthYearFromAge(age, dec), dec), age);
+});
+
+// The picture beside "Profil." follows Kön.
+test('the profile picture is the woman or the man for those answers, and the plain one otherwise', () => {
+  assert.equal(profilePicture('woman'), 'user-in-frame-female');
+  assert.equal(profilePicture('man'), 'user-in-frame-male');
+  for (const other of ['other', 'undisclosed', '', null, undefined, 'Woman', 'female'])
+    assert.equal(profilePicture(other), 'user-in-frame', String(other));
 });
 
 test('authErrorText explains when a fresh sign-in is needed', () => {
