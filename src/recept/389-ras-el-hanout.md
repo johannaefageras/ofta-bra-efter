@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 12
   namn: "Ras el hanout"
+  bakgrund: lavendel
   hetta: "Mild"
   ursprung: "Marocko"
   passar: [gryta, kött, kyckling, grönsaker]

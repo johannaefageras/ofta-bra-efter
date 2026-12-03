@@ -1,5 +1,5 @@
 {#- A cake's card on tartor.html: the archive's recipe card (recipe-card.njk) with the drawing of the
-    whole cake on a coloured ground where that has the photo, as the pasta sorts' cards have theirs
+    whole cake on its ground (`bakgrund`, data-ground) where that has the photo, as the pasta sorts' cards have theirs
     (the photos are on the recipe and on its card in the archive). Then the cake's number
     as a badge like the recipe's (.mini-badge), its level's icon and name and, on the right, its
     origin's flag above the title, and what it is built
@@ -16,7 +16,7 @@
 {%- set cake = item.data.tarta -%}
 {%- set level = recipe.facts['Nivå'] -%}
 {%- set region = cake.ursprung | cakeRegion -%}
-<article class="archive-card cake-card" data-niva="{{ level }}" data-del="{{ cake.delar | join(' ') }}" data-ursprung="{{ region }}" data-search="{{ recipe.title }} {{ cake.ursprung }} {{ region }}{% for part in cake.delar %} {{ cakeParts[part].label }}{% endfor %}">
+<article class="archive-card cake-card" data-ground="{{ cake.bakgrund }}" data-niva="{{ level }}" data-del="{{ cake.delar | join(' ') }}" data-ursprung="{{ region }}" data-search="{{ recipe.title }} {{ cake.ursprung }} {{ region }}{% for part in cake.delar %} {{ cakeParts[part].label }}{% endfor %}">
           <div class="archive-card-art cake-card-art">
             <img src="{{ base }}assets/icons/tartor/{{ item.fileSlug }}.svg" alt="" width="512" height="512" loading="lazy" decoding="async">
             <span class="archive-time">{{ recipe.timeLabel }}</span>

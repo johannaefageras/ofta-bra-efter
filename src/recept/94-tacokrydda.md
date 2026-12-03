@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 5
   namn: "Tacokrydda"
+  bakgrund: salvia
   hetta: "Mild"
   ursprung: "USA"
   passar: [kött, soppa, potatis]

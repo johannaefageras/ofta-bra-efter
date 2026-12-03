@@ -1,6 +1,7 @@
 ---
 namn: Orzo
 bildAlt: Orzo, små risformade pastabitar
+bakgrund: salvia
 kategori: liten
 yta: slät
 koktid: [9, 11]

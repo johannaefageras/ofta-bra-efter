@@ -1,6 +1,7 @@
 ---
 namn: Conchiglie
 bildAlt: Conchiglie, räfflade snäckformade pastabitar
+bakgrund: salvia
 kategori: kort
 yta: räfflad
 koktid: [10, 13]

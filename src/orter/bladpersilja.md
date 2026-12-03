@@ -2,6 +2,7 @@
 namn: Bladpersilja
 latin: Petroselinum crispum var. neapolitanum
 bildAlt: Bladpersilja, platta mörkgröna blad, flikiga och tandade i kanten
+bakgrund: rosa
 alias: [slätbladig persilja, italiensk persilja, flat-leaf parsley, prezzemolo]
 
 typ: mjuk

@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 9
   namn: "Pumpapajkrydda"
+  bakgrund: salvia
   hetta: "Ingen"
   ursprung: "USA"
   passar: [sött, grönsaker, dryck]

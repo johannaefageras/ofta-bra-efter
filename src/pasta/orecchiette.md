@@ -1,6 +1,7 @@
 ---
 namn: Orecchiette
 bildAlt: Orecchiette, små skålformade pastaöron
+bakgrund: lavendel
 kategori: kort
 yta: räfflad
 koktid: [10, 13]

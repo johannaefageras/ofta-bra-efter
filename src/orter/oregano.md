@@ -2,6 +2,7 @@
 namn: Oregano
 latin: Origanum vulgare
 bildAlt: Oregano, små ovala blad på fyrkantiga stjälkar, och små rosa blommor i klasar
+bakgrund: lavendel
 alias: [kungsmynta, vild mejram, origano]
 
 typ: hård

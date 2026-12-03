@@ -16,6 +16,7 @@ facts:
 tarta:
   nr: 34
   namn: "Napoleontårta"
+  bakgrund: lavendel
   ursprung: "Ryssland"
   delar: [vaniljkram]
 pantryKeys: [vetemjol, smor, mjolk, agg]

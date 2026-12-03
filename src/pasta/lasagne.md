@@ -1,6 +1,7 @@
 ---
 namn: Lasagne
 bildAlt: Lasagne, breda platta pastaark
+bakgrund: salvia
 kategori: ark
 yta: slät
 koktid: [20, 40]

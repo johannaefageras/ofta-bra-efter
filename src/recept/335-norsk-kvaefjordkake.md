@@ -16,6 +16,7 @@ facts:
 tarta:
   nr: 32
   namn: "Kvæfjordkake"
+  bakgrund: lavendel
   ursprung: "Norge"
   delar: [vaniljkram, marang]
 pantryKeys: [mandel, agg, mjolk, gradde]

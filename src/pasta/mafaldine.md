@@ -1,6 +1,7 @@
 ---
 namn: Mafaldine
 bildAlt: Mafaldine, breda pastaband med krusiga kanter
+bakgrund: lavendel
 kategori: band
 yta: slät
 koktid: [7, 9]

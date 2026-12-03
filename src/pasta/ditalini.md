@@ -1,6 +1,7 @@
 ---
 namn: Ditalini
 bildAlt: Ditalini, små korta pastarör
+bakgrund: lavendel
 kategori: liten
 yta: slät
 koktid: [9, 11]

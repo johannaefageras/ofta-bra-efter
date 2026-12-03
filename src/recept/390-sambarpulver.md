@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 13
   namn: "Sambarpulver"
+  bakgrund: salvia
   hetta: "Medel"
   ursprung: "Sydindien"
   passar: [gryta, grönsaker, potatis, ris]

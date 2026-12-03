@@ -2,6 +2,7 @@
 namn: Ramslök
 latin: Allium ursinum
 bildAlt: Ramslök, breda blanka spetsovala blad och vita stjärnformade blommor
+bakgrund: smör
 alias: [björnlök, wild garlic, Bärlauch]
 
 typ: mjuk

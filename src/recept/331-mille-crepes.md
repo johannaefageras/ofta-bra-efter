@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 29
   namn: "Mille crêpes"
+  bakgrund: rosa
   ursprung: "Japan"
   delar: [vaniljkram, karamell]
 pantryKeys: [mjolk, agg, gradde]

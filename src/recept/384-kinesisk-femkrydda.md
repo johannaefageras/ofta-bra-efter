@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 6
   namn: "Kinesisk femkrydda"
+  bakgrund: rosa
   hetta: "Ingen"
   ursprung: "Kina"
   passar: [kött, grönsaker, sött]

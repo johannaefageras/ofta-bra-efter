@@ -183,6 +183,45 @@ test('an archive keeps one shuffle, with the original order used while filtered'
   assert.deepEqual(shown(grid), shuffled.slice(0, 12));
 });
 
+// The places in a grid of `columns` where a card has the ground of the one beside it or above it.
+const clashes = (grounds, columns) =>
+  grounds.flatMap((ground, place) => (place % columns && ground === grounds[place - 1]) || (place >= columns && ground === grounds[place - columns]) ? [place] : []);
+
+test('shuffled cards with their own ground are dealt so none of the first 12 has the ground beside or above it', () => {
+  // Shuffles from a seeded random, of a collection's 30 cards, ten of each ground.
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const shuffle = items => items.map(item => [random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
+  const cards = Array.from({ length: 30 }, (_, index) => ({ n: index + 1, dataset: { ground: 'abc'[index % 3] } }));
+  for (let round = 0; round < 20; round++) {
+    for (const columns of [2, 3, 4]) {
+      const dealt = [...api.spreadGrounds(shuffle(cards), columns)];
+      assert.deepEqual(dealt.map(card => card.n).sort((a, b) => a - b), cards.map(card => card.n));
+      assert.deepEqual(clashes(dealt.slice(0, 12).map(card => card.dataset.ground), columns), [], `${columns} across`);
+    }
+  }
+});
+
+test('cards without a ground of their own keep their shuffle', () => {
+  const cards = [1, 2, 3].map(n => ({ n, dataset: {} }));
+  assert.deepEqual([...api.spreadGrounds(cards, 3)], cards);
+});
+
+test('a shuffled collection is dealt by its grid\'s columns', () => {
+  const context = vm.createContext({
+    document: { createElement: fakeElement },
+    getComputedStyle: () => ({ gridTemplateColumns: '100px 100px 100px' }),
+  });
+  vm.runInContext('Math.random = () => 0;', context);
+  vm.runInContext(source, context);
+  const { grid, cards } = makeGrid(12);
+  cards.forEach((card, index) => { card.dataset.ground = 'abc'[Math.floor(index / 4)]; });
+  grid.setAttribute('data-random-order', '');
+  context.pagedGrid(grid).update();
+  // All but the last row, where the last cards may have no other ground left.
+  assert.deepEqual(clashes(grid.children.slice(0, 9).map(card => card.dataset.ground), 3), []);
+});
+
 test('copies sit where their cards do, counted in twelves, so they keep their ground and tilt', () => {
   const { grid, cards } = makeGrid(30);
   cards[1].hidden = true; cards[2].hidden = true;

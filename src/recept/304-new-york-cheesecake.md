@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 2
   namn: "New York cheesecake"
+  bakgrund: lavendel
   ursprung: "USA"
   delar: [farskost]
 pantryKeys: [farskost, creme-fraiche, hallon, jordgubbar]

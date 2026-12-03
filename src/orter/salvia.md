@@ -2,6 +2,7 @@
 namn: Salvia
 latin: Salvia officinalis
 bildAlt: Salvia, avlånga gråaktigt gröna blad med sammetslen, knottrig yta
+bakgrund: smör
 alias: [kryddsalvia, sage]
 
 typ: hård

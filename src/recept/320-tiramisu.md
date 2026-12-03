@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 18
   namn: "Tiramisu"
+  bakgrund: lavendel
   ursprung: "Italien"
   delar: []
 pantryKeys: [mascarpone, savoiardi, kaffe, agg]

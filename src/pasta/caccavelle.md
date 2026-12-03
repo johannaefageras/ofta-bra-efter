@@ -1,6 +1,7 @@
 ---
 namn: Caccavelle
 bildAlt: Caccavelle, jättestora skålformade pastaskal
+bakgrund: lavendel
 kategori: fylld
 yta: slät
 koktid: [10, 12]

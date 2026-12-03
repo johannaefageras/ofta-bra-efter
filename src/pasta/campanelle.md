@@ -1,6 +1,7 @@
 ---
 namn: Campanelle
 bildAlt: Campanelle, små klockformade strutar med krusig kant
+bakgrund: lavendel
 kategori: kort
 yta: slät
 koktid: [8, 10]

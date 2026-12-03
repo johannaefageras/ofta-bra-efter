@@ -2,6 +2,7 @@
 namn: Citrongräs
 latin: Cymbopogon citratus
 bildAlt: Citrongräs, styva ljusa stjälkar och långa smala gräsblad
+bakgrund: lavendel
 alias: [lemongrass, takhrai, sereh]
 
 typ: hård

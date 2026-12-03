@@ -1,6 +1,7 @@
 ---
 namn: Strozzapreti
 bildAlt: Strozzapreti, korta handrullade vridna pastasträngar
+bakgrund: rosa
 kategori: kort
 yta: slät
 koktid: [7, 9]

@@ -1,6 +1,7 @@
 ---
 namn: Gnocchi
 bildAlt: Gnocchi, små räfflade kuddar av potatis och mjöl
+bakgrund: rosa
 kategori: kort
 yta: räfflad
 koktid: [2, 4]

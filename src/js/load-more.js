@@ -6,7 +6,8 @@
 //
 // Cards past the current depth get data-paged-out. The pasta and cake filters hide cards with
 // `hidden`, and paging counts only the cards a filter left. Grids with data-random-order get one
-// shuffle per visit, used whenever there is no filter. Without JavaScript every card shows.
+// shuffle per visit, used whenever there is no filter; cards with their own ground are then dealt so
+// that matching colours don't touch (spreadGrounds). Without JavaScript every card shows.
 //
 // The block under a grid is the same as #archive-more in receptarkiv.njk: change the two together.
 
@@ -14,8 +15,9 @@ const loadMorePageSize = 12;
 // Copies in the faded row: four for the four-across pasta grid. CSS hides the ones a narrower grid
 // has no room for.
 const loadMorePreviewSize = 4;
-// A card's ground and drawing tilt follow its place in the grid (nth-child in kitchen.css): the
-// grounds repeat every three or four cards and the tilt every two, so every 12 places look the same.
+// A card's drawing tilt and, on the recipe grids, its ground follow its place in the grid (nth-child
+// in lists.css): the grounds repeat every four cards and the tilt every two, so every 12 places look
+// the same. The collections' cards carry their own ground (data-ground).
 const loadMorePlaceCycle = 12;
 const loadMorePagers = new WeakMap();
 let loadMoreGridCount = 0;
@@ -27,6 +29,31 @@ function shuffledCopy(items) {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
+}
+
+// The collections' cards carry their own ground (data-ground), and a plain shuffle nearly always puts
+// two of one colour side by side or one above the other. So the shuffled cards are dealt again, place
+// by place: each place takes the first card left in the shuffle whose ground differs from the one
+// beside it and the one above it. The shuffle still decides the order; the last few cards may have no
+// other ground left.
+function spreadGrounds(cards, columns) {
+  if (!cards.some((card) => card.dataset.ground)) return cards;
+  const left = [...cards];
+  const dealt = [];
+  while (left.length) {
+    const place = dealt.length;
+    const beside = place % columns ? dealt[place - 1].dataset.ground : undefined;
+    const above = dealt[place - columns]?.dataset.ground;
+    const index = left.findIndex((card) => card.dataset.ground !== beside && card.dataset.ground !== above);
+    dealt.push(...left.splice(Math.max(index, 0), 1));
+  }
+  return dealt;
+}
+
+// How many cards across the grid is now (1 where that can't be told).
+function gridColumns(grid) {
+  if (typeof getComputedStyle !== "function") return 1;
+  return getComputedStyle(grid).gridTemplateColumns.split(" ").length || 1;
 }
 
 function loadMoreCount(shown, total, noun) {
@@ -96,7 +123,7 @@ function pagedGrid(grid) {
   let depth = loadMorePageSize;
   let lastView;
   const originalOrder = grid.hasAttribute("data-random-order") ? [...grid.children] : null;
-  const randomOrder = originalOrder && shuffledCopy(originalOrder);
+  const randomOrder = originalOrder && spreadGrounds(shuffledCopy(originalOrder), gridColumns(grid));
   let order = originalOrder;
 
   const view = () => loadMoreView(grid.children, depth);

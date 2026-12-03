@@ -1,6 +1,7 @@
 ---
 namn: Paccheri
 bildAlt: Paccheri, stora breda släta pastarör
+bakgrund: rosa
 kategori: rör
 yta: slät
 koktid: [14, 16]

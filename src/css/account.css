@@ -796,8 +796,21 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
   white-space: nowrap;
   max-width: 18ch;
 }
+/* The framed profile doodle is taller than the other account doodles. Negative margins
+   keep its layout box at the shared 64 × 72 (52 × 58 under 1050px), so the greeting and
+   the other elements keep their size. */
 [data-profile-page="profil"] .doodle-lineup img {
   transform: none;
+  width: 72px;
+  height: 92px;
+  margin: -10px -4px;
+}
+@media (max-width: 1050px) {
+  [data-profile-page="profil"] .doodle-lineup img {
+    width: 58px;
+    height: 74px;
+    margin: -8px -3px;
+  }
 }
 .profile-layout {
   display: grid;

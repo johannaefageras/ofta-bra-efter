@@ -2,6 +2,7 @@
 namn: Selleriblad
 latin: Apium graveolens var. dulce
 bildAlt: Selleriblad, ljusgröna flikiga blad i toppen av en blekselleri
+bakgrund: lavendel
 alias: [sellerilöv, celery leaves]
 
 typ: mjuk

@@ -1,6 +1,7 @@
 ---
 namn: Cavatappi
 bildAlt: Cavatappi, räfflade pastarör vridna som en korkskruv
+bakgrund: lavendel
 kategori: rör
 yta: räfflad
 koktid: [7, 9]

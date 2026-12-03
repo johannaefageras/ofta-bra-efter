@@ -1,6 +1,7 @@
 ---
 namn: Sacchetti
 bildAlt: Sacchetti, fyllda pastaknyten ihopsnörda upptill som små påsar
+bakgrund: rosa
 kategori: fylld
 yta: slät
 koktid: [4, 6]

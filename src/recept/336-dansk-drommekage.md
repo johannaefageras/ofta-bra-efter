@@ -16,6 +16,7 @@ facts:
 tarta:
   nr: 33
   namn: "Drømmekage"
+  bakgrund: salvia
   ursprung: "Danmark"
   delar: [sockerbotten, karamell]
 pantryKeys: [kokosflingor, farinsocker, mjolk, smor]

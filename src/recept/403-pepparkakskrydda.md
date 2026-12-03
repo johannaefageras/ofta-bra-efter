@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 26
   namn: "Pepparkakskrydda"
+  bakgrund: rosa
   hetta: "Ingen"
   ursprung: "Sverige"
   passar: [sött, dryck]

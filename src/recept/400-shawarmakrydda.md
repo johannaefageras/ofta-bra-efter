@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 23
   namn: "Shawarmakrydda"
+  bakgrund: salvia
   hetta: "Mild"
   ursprung: "Levanten"
   passar: [kyckling, kött, grönsaker, ris]

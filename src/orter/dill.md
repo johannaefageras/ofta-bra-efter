@@ -2,6 +2,7 @@
 namn: Dill
 latin: Anethum graveolens
 bildAlt: Dill, trådfina blågröna blad i fjäderlika tofsar
+bakgrund: rosa
 alias: [bladdill, dill weed]
 
 typ: mjuk

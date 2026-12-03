@@ -1,6 +1,7 @@
 ---
 namn: Culurgiones
 bildAlt: Culurgiones, fyllda pastaknyten med en flätad söm som ett veteax
+bakgrund: rosa
 kategori: fylld
 yta: slät
 koktid: [4, 6]

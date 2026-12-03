@@ -219,6 +219,7 @@ The allowed values, with their labels and icons, are in [lib/orter.js](lib/orter
 tarta:
   nr: 15 # its number on tartor.html; the cakes have their own numbering, 1, 2, 3 … without gaps
   namn: "Prinsesstårta" # a short name, for the list on a base recipe's page
+  bakgrund: rosa # the colour behind its drawing on its card: lavendel, salvia or rosa
   ursprung: "Sverige" # shown on its card; the origin menu filters on its region (`regions` in lib/cakes.js)
   delar: [sockerbotten, vaniljkram, sylt, gradde, marsipan] # keys from `parts` in lib/cakes.js
 ```
@@ -226,7 +227,7 @@ tarta:
 1. Add the recipe as usual (above), with the `tarta` block. The level filter uses `facts: Nivå`.
 2. Use the whole cake as `image` and a piece as `cardImage`, e.g. `assets/recipes/317-prinsesstarta.png` and `317-prinsesstarta-bit.png`. The piece is the cake's card in the archive (on `tartor.html` the card has the drawing). The archive cards show a centered 16:9 crop of the photo.
 3. Add its two drawings, named the same way: `assets/icons/tartor/317-prinsesstarta.svg` (the whole cake, on its card on `tartor.html`) and `317-prinsesstarta-bit.svg` (a piece, in the box at the bottom of its recipe's page and in the list on the base recipe's page). Give them a square `viewBox`, like the pasta drawings, so they all show at the same size.
-4. Run `npm test`: it reports gaps or repeats in the numbering, unknown parts or levels, an origin that belongs to no region and missing drawings, icons or recipes.
+4. Run `npm test`: it reports gaps or repeats in the numbering, unknown parts or levels, an origin that belongs to no region, a `bakgrund` that is the same as the cake numbered before or after it or the colour of the cake itself, and missing drawings, icons or recipes.
 
 The parts, levels, regions and leftover recipes are in [lib/cakes.js](lib/cakes.js). A part with `grundrecept` links to its base recipe from `tartor.html`, and that recipe's page lists the cakes built with it. A cake's own page ends with its number, the parts it is built with (each a link to `tartor.html` filtered by it) and the cakes before and after it.
 
@@ -243,6 +244,7 @@ facts:
 krydda:
   nr: 1 # its number on kryddblandningar.html; the blends have their own numbering, 1, 2, 3 … without gaps
   namn: "Currypulver" # a short name, for the links to the blends before and after it
+  bakgrund: lavendel # the colour behind its drawing on its card: lavendel, salvia or rosa
   hetta: "Medel" # Ingen, Mild, Medel or Stark: the same as facts Hetta
   ursprung: "Indien" # the same as facts Ursprung; the origin menu filters on its region (`regions` in lib/spice-blends.js)
   passar: [gryta, kyckling, grönsaker] # 2–5 keys from `dishes` in lib/spice-blends.js
@@ -251,7 +253,7 @@ krydda:
 1. Add the recipe as usual (above), with the four facts in this order (Ger, Tid, Hetta, Ursprung) instead of Förberedelse, Tillagning, Portioner and Nivå, and the `krydda` block. Its steps are followed by the three notes `**Smak:**`, `**Hållbarhet:**` and `**Passar till:**`.
 2. Use the photo as both `image` and `cardImage`, e.g. `assets/recipes/380-currypulver.png`.
 3. Add its drawing, named the same way: `assets/icons/spice-blends/380-currypulver.svg`. It is the blend's card on `kryddblandningar.html` and sits in the box at the bottom of its recipe's page.
-4. Run `npm test`: it reports gaps or repeats in the numbering, facts in the wrong order or that disagree with the `krydda` block, unknown heat or dishes, an origin that belongs to no region, a yield without an amount and missing photos or drawings.
+4. Run `npm test`: it reports gaps or repeats in the numbering, facts in the wrong order or that disagree with the `krydda` block, unknown heat or dishes, an origin that belongs to no region, a yield without an amount, a `bakgrund` that is the same as the blend numbered before or after it or a colour its drawing is full of, and missing photos or drawings.
 
 The heat levels, dishes and regions are in [lib/spice-blends.js](lib/spice-blends.js). A blend's own page ends with its number, what it goes with (each a link to `kryddblandningar.html` filtered by it) and the blends before and after it.
 

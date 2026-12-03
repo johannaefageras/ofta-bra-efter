@@ -1,6 +1,7 @@
 ---
 namn: Linguine
 bildAlt: Linguine, lång pasta med platt oval genomskärning
+bakgrund: lavendel
 kategori: lång
 yta: slät
 koktid: [9, 11]

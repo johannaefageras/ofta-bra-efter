@@ -1,6 +1,7 @@
 ---
 namn: Foglie d'ulivo
 bildAlt: Foglie d'ulivo, gröna bladformade pastabitar
+bakgrund: salvia
 kategori: kort
 yta: slät
 koktid: [10, 12]

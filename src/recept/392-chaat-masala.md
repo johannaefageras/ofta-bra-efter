@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 15
   namn: "Chaat masala"
+  bakgrund: salvia
   hetta: "Mild"
   ursprung: "Indien"
   passar: [sallad, potatis, sött, dryck]

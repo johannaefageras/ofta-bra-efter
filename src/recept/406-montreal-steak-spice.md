@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 29
   namn: "Montreal steak spice"
+  bakgrund: lavendel
   hetta: "Medel"
   ursprung: "Kanada"
   passar: [kött, kyckling, potatis]

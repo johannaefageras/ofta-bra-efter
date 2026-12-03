@@ -1,6 +1,7 @@
 ---
 namn: Fusilli
 bildAlt: Fusilli, korta spiralvridna pastabitar
+bakgrund: rosa
 kategori: kort
 yta: slät
 koktid: [9, 11]

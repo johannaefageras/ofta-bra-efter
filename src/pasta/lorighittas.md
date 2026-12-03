@@ -1,6 +1,7 @@
 ---
 namn: Lorighittas
 bildAlt: Lorighittas, små flätade pastaringar
+bakgrund: salvia
 kategori: kort
 yta: räfflad
 koktid: [12, 15]

@@ -2,6 +2,7 @@
 namn: Bladselleri
 latin: Apium graveolens var. secalinum
 bildAlt: Bladselleri, blanka mörkgröna blad i djupa flikar på tunna stjälkar
+bakgrund: smör
 alias: [snittselleri, kinesisk selleri, leaf celery]
 
 typ: mjuk

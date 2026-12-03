@@ -1,6 +1,7 @@
 ---
 namn: Busiate
 bildAlt: Busiate, långa tätt vridna pastaspiraler
+bakgrund: rosa
 kategori: lång
 yta: slät
 koktid: [10, 12]

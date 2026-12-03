@@ -16,6 +16,7 @@ facts:
 tarta:
   nr: 31
   namn: "Kladdkaka"
+  bakgrund: salvia
   ursprung: "Sverige"
   delar: []
 pantryKeys: [choklad, kakao, agg, smor]

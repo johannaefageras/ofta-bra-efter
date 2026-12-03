@@ -1,6 +1,7 @@
 ---
 namn: Creste di gallo
 bildAlt: Creste di gallo, böjda pastarör med en krusig kam längs ryggen
+bakgrund: salvia
 kategori: rör
 yta: räfflad
 koktid: [8, 10]

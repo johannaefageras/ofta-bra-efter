@@ -1,6 +1,7 @@
 ---
 namn: Ravioli
 bildAlt: Ravioli, fyrkantig fylld pasta med tandade kanter
+bakgrund: lavendel
 kategori: fylld
 yta: slät
 koktid: [3, 5]

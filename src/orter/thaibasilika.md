@@ -2,6 +2,7 @@
 namn: Thaibasilika
 latin: Ocimum basilicum var. thyrsiflora
 bildAlt: Thaibasilika, smala spetsiga blad på lila stjälkar, med lila blomtoppar
+bakgrund: rosa
 alias: [horapha, Thai basil]
 
 typ: mjuk

@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 16
   namn: "Baharat"
+  bakgrund: lavendel
   hetta: "Mild"
   ursprung: "Mellanöstern"
   passar: [kött, kyckling, ris, soppa, grönsaker]

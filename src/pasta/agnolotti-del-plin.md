@@ -1,6 +1,7 @@
 ---
 namn: Agnolotti del plin
 bildAlt: Agnolotti del plin, små nypta pastapaket med köttfyllning
+bakgrund: salvia
 kategori: fylld
 yta: slät
 koktid: [2, 4]

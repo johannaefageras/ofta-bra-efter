@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 15
   namn: "Prinsesstårta"
+  bakgrund: rosa
   ursprung: "Sverige"
   delar: [sockerbotten, vaniljkram, sylt, gradde, marsipan]
 pantryKeys: [gradde, marsipan, hallonsylt, mjolk]

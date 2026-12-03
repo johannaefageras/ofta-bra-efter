@@ -2,6 +2,7 @@
 namn: Koriander
 latin: Coriandrum sativum
 bildAlt: Koriander, ljusgröna blad, rundade och flikiga nertill och fjäderlika högre upp på stjälken
+bakgrund: smör
 alias: [cilantro, dhania]
 
 typ: mjuk

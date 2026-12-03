@@ -1,6 +1,7 @@
 ---
 namn: Macaroni
 bildAlt: Macaroni, korta böjda pastarör
+bakgrund: rosa
 kategori: rör
 yta: slät
 koktid: [7, 9]

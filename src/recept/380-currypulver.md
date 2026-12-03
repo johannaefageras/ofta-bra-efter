@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 1
   namn: "Currypulver"
+  bakgrund: rosa
   hetta: "Medel"
   ursprung: "Indien"
   passar: [gryta, kyckling, grönsaker, ägg, soppa]

@@ -1,6 +1,7 @@
 ---
 namn: Farfalle
 bildAlt: Farfalle, fjärilsformad pasta med tandade kanter och nypt veck i mitten
+bakgrund: rosa
 kategori: kort
 yta: slät
 koktid: [10, 12]

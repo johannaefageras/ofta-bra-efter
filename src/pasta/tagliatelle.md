@@ -1,6 +1,7 @@
 ---
 namn: Tagliatelle
 bildAlt: Tagliatelle, platta band av äggpasta
+bakgrund: salvia
 kategori: band
 yta: slät
 koktid: [5, 7]

@@ -1,6 +1,7 @@
 ---
 namn: Trofie
 bildAlt: Trofie, korta tunna vridna pastaspiraler, smala i båda ändarna
+bakgrund: rosa
 kategori: kort
 yta: slät
 koktid: [10, 12]

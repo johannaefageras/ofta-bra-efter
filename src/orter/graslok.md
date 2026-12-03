@@ -2,6 +2,7 @@
 namn: Gräslök
 latin: Allium schoenoprasum
 bildAlt: Gräslök, långa runda ihåliga strån i en tät tuva
+bakgrund: rosa
 alias: [chives, ciboulette]
 
 typ: mjuk

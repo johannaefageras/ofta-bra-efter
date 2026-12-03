@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 27
   namn: "Chai masala"
+  bakgrund: lavendel
   hetta: "Mild"
   ursprung: "Indien"
   passar: [dryck, sött]

@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 21
   namn: "Boston cream pie"
+  bakgrund: salvia
   ursprung: "USA"
   delar: [sockerbotten, vaniljkram, ganache]
 pantryKeys: [mjolk, agg, choklad, gradde]

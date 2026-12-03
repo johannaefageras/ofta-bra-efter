@@ -1,6 +1,7 @@
 ---
 namn: Spaghetti
 bildAlt: Spaghetti, lång rund pasta
+bakgrund: lavendel
 kategori: lång
 yta: slät
 koktid: [9, 12]

@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 27
   namn: "Cassata siciliana"
+  bakgrund: rosa
   ursprung: "Italien"
   delar: [sockerbotten, marsipan]
 pantryKeys: [ricotta, marsipan, kanderad-frukt]

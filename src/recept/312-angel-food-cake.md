@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 10
   namn: "Angel food cake"
+  bakgrund: salvia
   ursprung: "USA"
   delar: []
 pantryKeys: [aggvita, citron, bar]

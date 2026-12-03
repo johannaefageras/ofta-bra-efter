@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 12
   namn: "Sachertorte"
+  bakgrund: salvia
   ursprung: "Österrike"
   delar: [sylt]
 pantryKeys: [choklad, aprikosmarmelad, agg]

@@ -1,6 +1,7 @@
 ---
 namn: Gemelli
 bildAlt: Gemelli, korta pastabitar som ser ut som två tvinnade strängar
+bakgrund: salvia
 kategori: kort
 yta: slät
 koktid: [8, 10]

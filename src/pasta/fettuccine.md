@@ -1,6 +1,7 @@
 ---
 namn: Fettuccine
 bildAlt: Fettuccine, platta band av äggpasta rullade i nystan
+bakgrund: lavendel
 kategori: band
 yta: slät
 koktid: [5, 7]

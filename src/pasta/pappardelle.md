@@ -1,6 +1,7 @@
 ---
 namn: Pappardelle
 bildAlt: Pappardelle, breda band av äggpasta
+bakgrund: salvia
 kategori: band
 yta: slät
 koktid: [6, 8]

@@ -1,6 +1,7 @@
 ---
 namn: Corzetti
 bildAlt: Corzetti, runda platta pastamynt med präglat mönster
+bakgrund: lavendel
 kategori: kort
 yta: räfflad
 koktid: [3, 5]

@@ -59,8 +59,8 @@ import {writeOfflineWorker} from './tools/offline-worker.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
 import {dishes as spiceDishes, heatLevels as spiceHeat, regions as spiceRegions, sortSpiceBlends, spiceChoices, spiceNeighbours, spiceRegion} from './lib/spice-blends.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
-import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
-import {dishes as herbDishes, finds as herbFinds, herbChoices, herbFind, herbGround, herbNeighbours, herbsBySlug, herbsUsing, keeps as herbKeeps, sharedHerbRecipes, sortHerbs, tastes as herbTastes, types as herbTypes} from './lib/orter.js';
+import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
+import {dishes as herbDishes, finds as herbFinds, herbChoices, herbFind, herbNeighbours, herbsBySlug, herbsUsing, keeps as herbKeeps, sharedHerbRecipes, sortHerbs, tastes as herbTastes, types as herbTypes} from './lib/orter.js';
 
 const recipes = api => api.getFilteredByGlob('src/recept/*.md')
   .sort((a, b) => parseInt(a.fileSlug, 10) - parseInt(b.fileSlug, 10));
@@ -145,7 +145,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter('filterDoughs', filterDoughs);
   eleventyConfig.addFilter('pastasBySlug', pastasBySlug);
   eleventyConfig.addFilter('pastaNeighbours', pastaNeighbours);
-  eleventyConfig.addFilter('pastaGround', pastaGround);
   eleventyConfig.addFilter('cookingTime', cookingTime);
   // On a recipe's page: the fresh sorts whose grundrecept it is.
   eleventyConfig.addFilter('pastasMadeWith', pastasMadeWith);
@@ -164,7 +163,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter('herbChoices', herbChoices);
   eleventyConfig.addFilter('herbsBySlug', herbsBySlug);
   eleventyConfig.addFilter('herbNeighbours', herbNeighbours);
-  eleventyConfig.addFilter('herbGround', herbGround);
   eleventyConfig.addFilter('herbFind', herbFind);
   eleventyConfig.addFilter('herbsUsing', herbsUsing);
   eleventyConfig.addFilter('sharedHerbRecipes', sharedHerbRecipes);

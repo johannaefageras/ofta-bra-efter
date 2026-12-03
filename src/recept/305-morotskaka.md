@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 3
   namn: "Morotskaka"
+  bakgrund: rosa
   ursprung: "USA"
   delar: [farskost]
 pantryKeys: [morot, farskost, pekannotter]

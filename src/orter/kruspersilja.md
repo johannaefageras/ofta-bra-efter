@@ -2,6 +2,7 @@
 namn: Kruspersilja
 latin: Petroselinum crispum var. crispum
 bildAlt: Kruspersilja, tätt krusiga mörkgröna blad som små tofsar
+bakgrund: rosa
 alias: [krusig persilja, curly parsley]
 
 typ: mjuk

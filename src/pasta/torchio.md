@@ -1,6 +1,7 @@
 ---
 namn: Torchio
 bildAlt: Torchio, små räfflade koner som vrider sig upp mot en öppen mynning
+bakgrund: rosa
 kategori: kort
 yta: räfflad
 koktid: [10, 13]

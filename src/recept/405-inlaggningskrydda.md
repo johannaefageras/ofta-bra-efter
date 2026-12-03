@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 28
   namn: "Inläggningskrydda"
+  bakgrund: rosa
   hetta: "Mild"
   ursprung: "Europa"
   passar: [grönsaker, fisk, kött]

@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 14
   namn: "Pavlova"
+  bakgrund: salvia
   ursprung: "Australien"
   delar: [marang, gradde]
 pantryKeys: [aggvita, gradde, passionsfrukt, mango]

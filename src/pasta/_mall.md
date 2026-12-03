@@ -15,6 +15,10 @@
 # ─────────────────────────────────────────────────────────────
 namn: ""
 bildAlt: ""
+# rosa | lavendel | salvia. Färgen bakom teckningen på kortet och
+# omslaget. Inte samma som sorterna före och efter i bokstavsordning
+# (testet säger till).
+bakgrund: rosa
 
 # lång | kort | rör | band | liten | fylld | ark
 kategori: kort

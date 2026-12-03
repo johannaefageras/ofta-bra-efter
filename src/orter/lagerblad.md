@@ -2,6 +2,7 @@
 namn: Lagerblad
 latin: Laurus nobilis
 bildAlt: Lagerblad, ovala läderartade blad, blanka och mörkgröna, med spetsig ände
+bakgrund: rosa
 alias: [bay leaf, laurier]
 
 typ: hård

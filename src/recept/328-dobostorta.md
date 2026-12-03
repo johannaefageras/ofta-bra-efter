@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 26
   namn: "Dobostorta"
+  bakgrund: lavendel
   ursprung: "Ungern"
   delar: [sockerbotten, smorkram, karamell]
 pantryKeys: [choklad, smor, agg, hasselnot]

@@ -1,5 +1,5 @@
 {#- A pasta sort's card on pastasorter.html, built like the recipe cards in the archive (recipe-card.njk):
-    the drawing on a coloured ground with the cooking time in the corner, then the form and region,
+    the drawing on its ground (`bakgrund`, data-ground) with the cooking time in the corner, then the form and region,
     the name, the intro and the sauces. The name links to the sort's page and covers the whole card
     (.recipe-main-link); src/js/pasta.js opens the sort in the dialog instead.
     The data attributes are what the filter and the search compare (pasta.js): data-kategori, -sas,
@@ -9,7 +9,7 @@
     collections.pastas. -#}
 {%- macro pastaCard(pasta, base) -%}
 {%- set d = pasta.data -%}
-<article class="archive-card pasta-card" data-slug="{{ pasta.fileSlug }}" data-kategori="{{ d.kategori }}" data-sas="{{ d.saser | join(' ') }}" data-deg="{{ d.deg | filterDoughs | join(' ') }}" data-region="{{ d.region or '' }}" data-search="{{ d.namn }}{% for name in d.alias %} {{ name }}{% endfor %}{% if d.region %} {{ d.region }}{% endif %}">
+<article class="archive-card pasta-card" data-slug="{{ pasta.fileSlug }}" data-ground="{{ d.bakgrund }}" data-kategori="{{ d.kategori }}" data-sas="{{ d.saser | join(' ') }}" data-deg="{{ d.deg | filterDoughs | join(' ') }}" data-region="{{ d.region or '' }}" data-search="{{ d.namn }}{% for name in d.alias %} {{ name }}{% endfor %}{% if d.region %} {{ d.region }}{% endif %}">
           <div class="archive-card-art pasta-card-art">
             <img src="{{ base }}assets/icons/pasta/{{ pasta.fileSlug }}.svg" alt="" width="512" height="512" loading="lazy" decoding="async">
             <span class="archive-time">{{ d | cookingTime | keepRanges }}</span>

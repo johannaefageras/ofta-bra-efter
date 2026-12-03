@@ -1,6 +1,7 @@
 ---
 namn: Stelline
 bildAlt: Stelline, pyttesmå stjärnformade pastabitar
+bakgrund: salvia
 kategori: liten
 yta: slät
 koktid: [5, 7]

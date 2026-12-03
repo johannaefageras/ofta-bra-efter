@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 24
   namn: "Berbere"
+  bakgrund: rosa
   hetta: "Stark"
   ursprung: "Etiopien"
   passar: [gryta, kyckling, kött, grönsaker]

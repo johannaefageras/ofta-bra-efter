@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 3
   namn: "Chilikrydda"
+  bakgrund: salvia
   hetta: "Mild"
   ursprung: "USA"
   passar: [gryta, kött, grönsaker, soppa]

@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 1
   namn: "Chokladtårta"
+  bakgrund: rosa
   ursprung: "USA"
   delar: [ganache]
 pantryKeys: [choklad, kakao, karnmjolk, gradde]

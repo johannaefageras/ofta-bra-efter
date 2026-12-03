@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 14
   namn: "Jerkkrydda"
+  bakgrund: lavendel
   hetta: "Stark"
   ursprung: "Jamaica"
   passar: [kyckling, kött, skaldjur, grönsaker]

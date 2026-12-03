@@ -1,6 +1,7 @@
 ---
 namn: Pici
 bildAlt: Pici, tjock handrullad lång pasta
+bakgrund: lavendel
 kategori: lång
 yta: slät
 koktid: [18, 21]

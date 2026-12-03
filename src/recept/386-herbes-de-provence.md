@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 8
   namn: "Herbes de Provence"
+  bakgrund: rosa
   hetta: "Ingen"
   ursprung: "Frankrike"
   passar: [kyckling, kött, grönsaker, potatis, tomat]

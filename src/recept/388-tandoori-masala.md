@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 11
   namn: "Tandoori masala"
+  bakgrund: salvia
   hetta: "Mild"
   ursprung: "Indien"
   passar: [kyckling, fisk, kött, grönsaker]

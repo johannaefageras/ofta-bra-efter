@@ -2,6 +2,7 @@
 namn: Citronverbena
 latin: Aloysia citrodora
 bildAlt: Citronverbena, långa smala spetsiga blad som sitter tre och tre runt stjälken
+bakgrund: smör
 alias: [verveine, hierba luisa, lemon verbena]
 
 typ: hård

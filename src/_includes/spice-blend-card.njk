@@ -7,13 +7,14 @@
     The data attributes are what the filter and the search compare (src/js/kryddblandningar.js):
     data-hetta, -passar and -region are named after the filter's fields, which are also the query string.
     data-passar is a list, separated by spaces, and data-region is the region of the blend's origin, which
-    the origin menu offers; the search also has the origin itself and every ingredient.
+    the origin menu offers; the search also has the origin itself and every ingredient. data-ground is the
+    colour behind the drawing, the blend's own `bakgrund` (lib/spice-blends.js, lists.css).
     `item` is an item of collections.spiceBlends (lib/spice-blends.js). -#}
 {%- macro spiceCard(item, base) -%}
 {%- set recipe = item.data.recipe -%}
 {%- set blend = item.data.krydda -%}
 {%- set region = blend.ursprung | spiceRegion -%}
-<article class="archive-card spice-card" data-hetta="{{ blend.hetta }}" data-passar="{{ blend.passar | join(' ') }}" data-region="{{ region }}" data-search="{{ recipe.title }} {{ blend.namn }} {{ blend.ursprung }} {{ region }}{% for key in blend.passar %} {{ spiceDishes[key].label }}{% endfor %}{% for ingredient in recipe.ingredients %} {{ ingredient.name }}{% endfor %}">
+<article class="archive-card spice-card" data-ground="{{ blend.bakgrund }}" data-hetta="{{ blend.hetta }}" data-passar="{{ blend.passar | join(' ') }}" data-region="{{ region }}" data-search="{{ recipe.title }} {{ blend.namn }} {{ blend.ursprung }} {{ region }}{% for key in blend.passar %} {{ spiceDishes[key].label }}{% endfor %}{% for ingredient in recipe.ingredients %} {{ ingredient.name }}{% endfor %}">
           <div class="archive-card-art spice-card-art">
             <img src="{{ base }}assets/icons/spice-blends/{{ item.fileSlug }}.svg" alt="" width="512" height="512" loading="lazy" decoding="async">
             <span class="archive-time">{{ recipe.timeLabel }}</span>

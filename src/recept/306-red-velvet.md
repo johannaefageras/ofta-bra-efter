@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 4
   namn: "Red velvet"
+  bakgrund: lavendel
   ursprung: "USA"
   delar: [smorkram, farskost]
 pantryKeys: [karnmjolk, farskost, mjolk]

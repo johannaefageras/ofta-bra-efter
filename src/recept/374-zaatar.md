@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 10
   namn: "Za'atar"
+  bakgrund: lavendel
   hetta: "Ingen"
   ursprung: "Levanten"
   passar: [bröd, ägg, grönsaker, kyckling]

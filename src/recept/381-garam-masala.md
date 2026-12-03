@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 2
   namn: "Garam masala"
+  bakgrund: lavendel
   hetta: "Mild"
   ursprung: "Indien"
   passar: [gryta, kyckling, grönsaker]

@@ -2,6 +2,7 @@
 namn: Mejram
 latin: Origanum majorana
 bildAlt: Mejram, små ovala gråaktigt gröna blad, lite ludna, och små runda blomknoppar
+bakgrund: rosa
 alias: [kryddmejram, marjoram, Majoran]
 
 typ: mjuk

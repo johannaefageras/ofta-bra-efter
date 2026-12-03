@@ -1,6 +1,7 @@
 ---
 namn: Penne
 bildAlt: Penne, korta snedskurna pastarör med räfflor
+bakgrund: rosa
 kategori: rör
 yta: räfflad
 koktid: [10, 12]

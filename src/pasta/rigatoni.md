@@ -1,6 +1,7 @@
 ---
 namn: Rigatoni
 bildAlt: Rigatoni, stora räfflade pastarör med raka ändar
+bakgrund: salvia
 kategori: rör
 yta: räfflad
 koktid: [12, 14]

@@ -158,8 +158,8 @@ function recipeHtml(recipe, data) {
       ${recipe.beforeYouStart ? `<p class="recipe-tip"><b>Bra att veta.</b> ${escapeHtml(recipe.beforeYouStart)}</p>` : ""}
       <section class="recipe-section" aria-labelledby="ingredients-heading">
         <div class="recipe-section-heading">
-          <h2 id="ingredients-heading" class="cook-ingredient-heading"><img src="${squareIconPath("clipboard-2")}" alt="" width="24" height="24">Det här behöver du</h2>
           <span data-book-save></span>
+          <h2 id="ingredients-heading" class="cook-ingredient-heading"><img src="${squareIconPath("pushpin-blue")}" alt="" width="24" height="24">Det här behöver du</h2>
         </div>
         ${
           recipe.pantryKeys.length

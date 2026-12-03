@@ -1,6 +1,7 @@
 ---
 namn: Vermicelli
 bildAlt: Vermicelli, lång rund pasta som är något grövre än spaghetti
+bakgrund: lavendel
 kategori: lång
 yta: slät
 koktid: [10, 12]

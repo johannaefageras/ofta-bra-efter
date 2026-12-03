@@ -2,8 +2,7 @@
     ground, with when it goes into the pan in the corner, then its taste and where it is found, the
     name, the intro and what it goes with. The name links to the herb's page and covers the whole card
     (.recipe-main-link); src/js/orter.js opens the herb in the dialog instead.
-    The ground comes from the card's place in the grid, pink, lavender and butter in turn
-    (kitchen.css), and orter.js gives the cover in the dialog the same one.
+    The ground is the herb's own (`bakgrund`, data-ground; lib/orter.js), as is its cover's.
     The data attributes are what the filter and the search compare (orter.js): data-typ, -smak, -hitta
     and -passar are named after the filter's fields, which are also the query string, and data-search
     holds the name, the other names and the Latin one. data-smak and data-passar are lists, separated
@@ -11,7 +10,7 @@
 {%- macro herbCard(herb, base) -%}
 {%- set d = herb.data -%}
 {%- set taste = d.smak[0] -%}
-<article class="archive-card ort-card" data-slug="{{ herb.fileSlug }}" data-typ="{{ d.typ }}" data-smak="{{ d.smak | join(' ') }}" data-hitta="{{ d.hitta }}" data-passar="{{ d.passar | join(' ') }}" data-search="{{ d.namn }}{% for name in d.alias %} {{ name }}{% endfor %} {{ d.latin }}">
+<article class="archive-card ort-card" data-slug="{{ herb.fileSlug }}" data-ground="{{ d.bakgrund }}" data-typ="{{ d.typ }}" data-smak="{{ d.smak | join(' ') }}" data-hitta="{{ d.hitta }}" data-passar="{{ d.passar | join(' ') }}" data-search="{{ d.namn }}{% for name in d.alias %} {{ name }}{% endfor %} {{ d.latin }}">
           <div class="archive-card-art ort-card-art">
             <img src="{{ base }}assets/icons/orter/{{ herb.fileSlug }}.svg" alt="" width="300" height="400" loading="lazy" decoding="async">
             <span class="archive-time">{{ herbTypes[d.typ].when | capitalize }}</span>

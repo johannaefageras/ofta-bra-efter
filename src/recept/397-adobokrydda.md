@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 20
   namn: "Adobokrydda"
+  bakgrund: rosa
   hetta: "Ingen"
   ursprung: "Puerto Rico"
   passar: [kyckling, kött, fisk, ris, ägg]

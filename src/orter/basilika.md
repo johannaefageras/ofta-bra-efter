@@ -2,6 +2,7 @@
 namn: Basilika
 latin: Ocimum basilicum 'Genovese'
 bildAlt: Basilika, stora blanka blad som välver sig lite, med tydliga nerver
+bakgrund: smör
 alias: [sötbasilika, basilico, sweet basil]
 
 typ: mjuk

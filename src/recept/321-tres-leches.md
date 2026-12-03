@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 19
   namn: "Tres leches"
+  bakgrund: salvia
   ursprung: "Latinamerika"
   delar: [sockerbotten, gradde]
 pantryKeys: [kondenserad-mjolk, osotad-kondenserad-mjolk, gradde, jordgubbar]

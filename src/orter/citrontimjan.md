@@ -2,6 +2,7 @@
 namn: Citrontimjan
 latin: Thymus × citriodorus
 bildAlt: Citrontimjan, små ovala blad på tunna träiga kvistar, gröna eller med gul kant
+bakgrund: lavendel
 alias: [lemon thyme]
 
 typ: hård

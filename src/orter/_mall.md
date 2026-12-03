@@ -20,6 +20,10 @@ latin: ""
 # Omslaget: namnet och hur bladen ser ut.
 # T.ex. "Basilika, stora blanka blad med tydliga nerver".
 bildAlt: ""
+# rosa | lavendel | smör. Färgen bakom buketten på kortet och
+# omslaget. Inte samma färg som blommorna eller stjälkarna, och inte
+# samma som örterna före och efter i bokstavsordning (testet säger till).
+bakgrund: rosa
 # Andra namn som någon kan söka på, svenska eller utländska. Tomt är ok.
 alias: []
 

@@ -2,6 +2,7 @@
 namn: Libbsticka
 latin: Levisticum officinale
 bildAlt: Libbsticka, stora blanka mörkgröna blad i breda flikar, som en jättelik selleri
+bakgrund: lavendel
 alias: [libsticka, lovage, Maggikraut]
 
 typ: mjuk

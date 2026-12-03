@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 8
   namn: "Lemon drizzle cake"
+  bakgrund: salvia
   ursprung: "Storbritannien"
   delar: []
 pantryKeys: [citron, smor, yoghurt]

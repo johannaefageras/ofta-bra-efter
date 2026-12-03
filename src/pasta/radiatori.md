@@ -1,6 +1,7 @@
 ---
 namn: Radiatori
 bildAlt: Radiatori, korta pastabitar med veckade lameller som ett värmeelement
+bakgrund: salvia
 kategori: kort
 yta: räfflad
 koktid: [8, 11]

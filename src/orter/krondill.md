@@ -2,6 +2,7 @@
 namn: Krondill
 latin: Anethum graveolens
 bildAlt: Krondill, höga stjälkar med platta blomkronor i gult och grönt
+bakgrund: lavendel
 alias: [dillkronor]
 
 typ: hård

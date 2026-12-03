@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 17
   namn: "Ubetårta"
+  bakgrund: rosa
   ursprung: "Filippinerna"
   delar: [gradde]
 pantryKeys: [kokosmjolk, gradde, agg]

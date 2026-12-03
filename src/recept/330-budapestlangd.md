@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 28
   namn: "Budapestlängd"
+  bakgrund: lavendel
   ursprung: "Sverige"
   delar: [marang, gradde]
 pantryKeys: [hasselnot, aggvita, mandarin, gradde]

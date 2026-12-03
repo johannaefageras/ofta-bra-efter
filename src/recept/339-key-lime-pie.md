@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 36
   namn: "Key lime pie"
+  bakgrund: lavendel
   ursprung: "USA"
   delar: [gradde]
 pantryKeys: [lime, kondenserad-mjolk, kex, agg]

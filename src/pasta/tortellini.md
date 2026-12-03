@@ -1,6 +1,7 @@
 ---
 namn: Tortellini
 bildAlt: Tortellini, små ringformade fyllda pastabitar av äggpasta
+bakgrund: lavendel
 kategori: fylld
 yta: slät
 koktid: [3, 5]

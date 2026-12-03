@@ -2,6 +2,7 @@
 namn: Bronsfänkål
 latin: Foeniculum vulgare 'Purpureum'
 bildAlt: Bronsfänkål, trådfina fjäderlika blad i brunrött och brons
+bakgrund: rosa
 alias: [kryddfänkål, bronze fennel]
 
 typ: mjuk

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
-import {dishes, finds, herbFind, herbGround, herbNeighbours, herbsUsing, keeps, sharedHerbRecipes, tastes, types} from '../lib/orter.js';
+import {dishes, finds, grounds, herbFind, herbNeighbours, herbsUsing, keeps, sharedHerbRecipes, sortHerbs, tastes, types} from '../lib/orter.js';
 
 const src = path => new URL(`../src/${path}`, import.meta.url);
 const slugs = readdirSync(src('orter/'))
@@ -24,6 +24,24 @@ const sized = (list, min, max) => isList(list) && list.length >= min && list.len
 
 test('there are herbs', () => {
   assert.ok(herbs.length > 0);
+});
+
+test('every herb has its own ground, unlike the herbs before and after it A–Ö, and none its flowers\' colour', () => {
+  assert.deepEqual(grounds, ['rosa', 'lavendel', 'smör']);
+  assert.deepEqual(problems(data => grounds.includes(data.bakgrund) ? [] : [`bakgrund: ${data.bakgrund}`]), []);
+  // A filter shows the cards A–Ö, so herbs next to each other there differ.
+  const sorted = sortHerbs(herbs);
+  assert.deepEqual(sorted.filter((item, index) => item.data.bakgrund === sorted[index + 1]?.data.bakgrund).map(item => item.slug), []);
+  for (const ground of grounds)
+    assert.ok(herbs.filter(item => item.data.bakgrund === ground).length >= herbs.length / 4, ground);
+  // From the drawings: purple flowers or stems, yellow flowers or bulbs, pink flowers.
+  const clashes = {
+    lavendel: ['bronsfankal', 'graslok', 'lavendel', 'pepparmynta', 'thaibasilika'],
+    smör: ['citrongras', 'citrontimjan', 'krondill'],
+    rosa: ['oregano', 'sommarkyndel']
+  };
+  for (const [ground, clashing] of Object.entries(clashes))
+    assert.deepEqual(herbs.filter(item => clashing.includes(item.slug) && item.data.bakgrund === ground).map(item => item.slug), [], `on ${ground}`);
 });
 
 test('every herb has its text', () => {
@@ -110,19 +128,20 @@ test('a herb says where it is found, with its season when it has one', () => {
   assert.equal(herbFind({hitta: 'vilt', sasong: 'april–maj'}), 'Plocka vild, april–maj');
 });
 
-test('a herb has its neighbours A–Ö and the ground its card had before the shuffle', () => {
+test('a herb has its neighbours A–Ö', () => {
   const items = ['a', 'b', 'c', 'd'].map(slug => item(slug));
   assert.deepEqual(herbNeighbours(items, 'a'), {previous: undefined, next: items[1]});
   assert.deepEqual(herbNeighbours(items, 'c'), {previous: items[1], next: items[3]});
   assert.deepEqual(herbNeighbours(items, 'x'), {});
-  assert.deepEqual(['a', 'b', 'c', 'd'].map(slug => herbGround(items, slug)), ['pink', 'lavender', 'butter', 'pink']);
 });
 
-test('the grounds are the same in the page, the dialog and the stylesheet', () => {
-  const script = readFileSync(src('js/orter.js'), 'utf8');
-  assert.match(script, /const grounds = \["pink", "lavender", "butter"\]/);
+test('the card, the page\'s cover and so the dialog\'s show the herb\'s own ground, which the stylesheet has', () => {
+  assert.match(readFileSync(src('_includes/ort-card.njk'), 'utf8'), /data-ground="\{\{ d\.bakgrund \}\}"/);
+  assert.match(readFileSync(src('_includes/layouts/ort.njk'), 'utf8'), /ort-view-art" data-ground="\{\{ bakgrund \}\}"/);
+  assert.doesNotMatch(readFileSync(src('js/orter.js'), 'utf8'), /dataset\.ground/);
   const css = readFileSync(src('css/lists.css'), 'utf8');
-  assert.match(css, /\.ort-card:nth-child\(3n \+ 1\) \.ort-card-art \{\s*background: var\(--pink\)/);
-  assert.match(css, /\.ort-card:nth-child\(3n \+ 2\) \.ort-card-art,/);
-  assert.match(css, /\.ort-card:nth-child\(3n \+ 3\) \.ort-card-art,/);
+  for (const ground of grounds)
+    assert.match(css, new RegExp(`\\.archive-card\\[data-ground="${ground}"\\] \\.archive-card-art`), ground);
+  for (const ground of ['lavendel', 'smör'])
+    assert.match(css, new RegExp(`\\.dialog-top\\.ort-view-art\\[data-ground="${ground}"\\]`), ground);
 });

@@ -1,6 +1,7 @@
 ---
 namn: Capellini
 bildAlt: Capellini, hårfin lång pasta rullad i små nystan
+bakgrund: rosa
 kategori: lång
 yta: slät
 koktid: [3, 5]

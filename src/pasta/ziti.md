@@ -1,6 +1,7 @@
 ---
 namn: Ziti
 bildAlt: Ziti, långa släta pastarör med raka ändar
+bakgrund: salvia
 kategori: rör
 yta: slät
 koktid: [11, 13]

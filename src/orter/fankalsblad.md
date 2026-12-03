@@ -2,6 +2,7 @@
 namn: Fänkålsblad
 latin: Foeniculum vulgare var. azoricum
 bildAlt: Fänkålsblad, ljusgröna fjäderlika blad på tjocka stjälkar från en fänkålsknöl
+bakgrund: lavendel
 alias: [fänkålsblast, finocchio]
 
 typ: mjuk

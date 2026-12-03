@@ -2,6 +2,7 @@
 namn: Sommarkyndel
 latin: Satureja hortensis
 bildAlt: Sommarkyndel, smala mjuka blad på tunna rödaktiga stjälkar
+bakgrund: smör
 alias: [kyndel, bönört, Bohnenkraut, summer savory]
 
 typ: hård

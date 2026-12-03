@@ -2,6 +2,7 @@
 namn: Lavendel
 latin: Lavandula angustifolia
 bildAlt: Lavendel, smala gråaktigt gröna blad och lila blomax på tunna stänglar
+bakgrund: smör
 alias: [smalbladig lavendel, äkta lavendel, lavender]
 
 typ: hård

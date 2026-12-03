@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 16
   namn: "Battenbergkaka"
+  bakgrund: salvia
   ursprung: "Storbritannien"
   delar: [sylt, marsipan]
 pantryKeys: [mandelmjol, marsipan, aprikosmarmelad]

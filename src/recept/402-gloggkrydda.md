@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 25
   namn: "Glöggkrydda"
+  bakgrund: lavendel
   hetta: "Ingen"
   ursprung: "Sverige"
   passar: [dryck, sött]

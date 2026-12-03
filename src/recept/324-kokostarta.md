@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 22
   namn: "Kokostårta"
+  bakgrund: lavendel
   ursprung: "USA"
   delar: [marang]
 pantryKeys: [kokosmjolk, kokosflingor, aggvita]

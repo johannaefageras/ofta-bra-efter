@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 4
   namn: "Italiensk örtkrydda"
+  bakgrund: lavendel
   hetta: "Ingen"
   ursprung: "USA"
   passar: [tomat, kött, bröd, grönsaker, potatis]

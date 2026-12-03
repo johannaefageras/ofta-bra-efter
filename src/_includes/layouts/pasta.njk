@@ -17,12 +17,11 @@ stylesheets: [lists.css]
 {%- set tryIn = collections.recipes | recipesById(recept) -%}
 {%- set homemade = (collections.recipes | recipesById([grundrecept]))[0] if deg == 'färsk' or deg == 'båda' -%}
 {%- set neighbours = collections.pastas | pastaNeighbours(slug) -%}
-{%- set ground = collections.pastas | pastaGround(slug) -%}
 {%- set originPlace = ursprung.plats or region -%}
   <main id="main" class="wrap recipe-page pasta-page">
     <a class="text-button recipe-page-back" href="{{ base }}{{ back.path }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ back.label }}</a>
     <article class="pasta-view" data-pasta-view="{{ slug }}">
-      <div class="dialog-top pasta-view-art" data-ground="{{ ground }}">
+      <div class="dialog-top pasta-view-art" data-ground="{{ bakgrund }}">
         <img src="{{ base }}assets/covers/pasta/{{ slug }}.svg" alt="{{ bildAlt }}" width="1672" height="941" fetchpriority="high">
       </div>
       <div class="dialog-main">

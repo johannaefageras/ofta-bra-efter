@@ -1,6 +1,7 @@
 ---
 namn: Bucatini
 bildAlt: Bucatini, tjock spaghetti med hål i mitten
+bakgrund: lavendel
 kategori: lång
 yta: slät
 koktid: [9, 11]

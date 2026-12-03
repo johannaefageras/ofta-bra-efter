@@ -34,6 +34,13 @@ const cardPhotoSizes =
 const squareIconPath = (name) => assetUrl(`assets/icons/${name}.svg`);
 const squareIcon = (name, size = 22) =>
   `<img src="${squareIconPath(name)}" alt="" width="${size}" height="${size}">`;
+const recipePushpinColors = ["blue", "green", "orange", "pink", "purple", "red", "yellow"];
+function randomizeRecipePushpin(article) {
+  const icon = $("#ingredients-heading img", article);
+  if (!icon) return;
+  const color = recipePushpinColors[Math.floor(Math.random() * recipePushpinColors.length)];
+  icon.src = squareIconPath(`pushpin-${color}`);
+}
 // Small UI icons from css/icons.css, which says how to add one. Arrows, chevrons and close buttons
 // use the bold weight (fas), which matches the label font's strokes; far is the regular weight.
 const faIcon = (name, weight = "fas") =>
@@ -1806,6 +1813,7 @@ function enhanceRecipeShare(article, title) {
 
 // Wires up a recipe's interactive parts, on its own page or in the dialog.
 function enhanceRecipe(article) {
+  randomizeRecipePushpin(article);
   enhanceServings(article);
   // Step checks, timers and screen-on (cooking.js), before the ingredient progress below is drawn,
   // as it restores checked ingredients too. If it fails, the rest of the recipe still works.

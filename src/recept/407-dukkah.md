@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 30
   namn: "Dukkah"
+  bakgrund: rosa
   hetta: "Ingen"
   ursprung: "Egypten"
   passar: [bröd, ägg, grönsaker, fisk, sallad]

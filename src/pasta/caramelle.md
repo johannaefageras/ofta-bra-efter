@@ -1,6 +1,7 @@
 ---
 namn: Caramelle
 bildAlt: Caramelle, fylld pasta vriden i båda ändar som inslaget godis
+bakgrund: salvia
 kategori: fylld
 yta: slät
 koktid: [4, 6]

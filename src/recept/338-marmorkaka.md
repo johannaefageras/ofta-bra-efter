@@ -16,6 +16,7 @@ facts:
 tarta:
   nr: 35
   namn: "Marmorkaka"
+  bakgrund: salvia
   ursprung: "Tyskland"
   delar: []
 pantryKeys: [kakao, choklad, smor, agg]

@@ -20,7 +20,6 @@
   const content = document.getElementById("ort-dialog-content");
   const pageLink = dialog.querySelector(".pasta-dialog-page");
   const steps = [...dialog.querySelectorAll("[data-step]")];
-  const grounds = ["pink", "lavender", "butter"]; // the cards' grounds in turn, as in kitchen.css
 
   // ---------- The filter ----------
 
@@ -195,10 +194,7 @@
     if (current !== request) return;
 
     content.replaceChildren(document.importNode(herb.article, true));
-    // The cover on its card's ground: the cards take pink, lavender and butter in turn (kitchen.css),
-    // and the list may have been shuffled since the page was built.
-    const place = [...grid.children].indexOf(bySlug.get(slug));
-    content.querySelector(".ort-view-art").dataset.ground = grounds[place % grounds.length];
+    // The cover keeps the page's ground, the herb's own (`bakgrund`), which its card has too.
     pageLink.href = linkOf(slug);
     const shown = visibleCards();
     const index = shown.indexOf(bySlug.get(slug));

@@ -2,6 +2,7 @@
 namn: Trädgårdssyra
 latin: Rumex rugosus
 bildAlt: Trädgårdssyra, stora pilformade ljusgröna blad, lite rynkiga, på långa skaft
+bakgrund: rosa
 alias: [syra, oseille, garden sorrel]
 
 typ: mjuk

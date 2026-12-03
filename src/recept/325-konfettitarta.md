@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 23
   namn: "Konfettitårta"
+  bakgrund: rosa
   ursprung: "USA"
   delar: [smorkram]
 pantryKeys: [strossel, smor, aggvita]

@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 9
   namn: "Pineapple upside-down cake"
+  bakgrund: rosa
   ursprung: "USA"
   delar: [karamell]
 pantryKeys: [ananas, farinsocker, karnmjolk]

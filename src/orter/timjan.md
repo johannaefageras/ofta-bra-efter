@@ -2,6 +2,7 @@
 namn: Timjan
 latin: Thymus vulgaris
 bildAlt: Timjan, små smala gråaktigt gröna blad med inrullade kanter, på tunna träiga kvistar
+bakgrund: lavendel
 alias: [kryddtimjan, thyme, thym]
 
 typ: hård

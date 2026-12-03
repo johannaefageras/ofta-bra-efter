@@ -1,6 +1,7 @@
 ---
 namn: Cannelloni
 bildAlt: Cannelloni, stora raka pastarör för fyllning
+bakgrund: salvia
 kategori: rör
 yta: slät
 koktid: [30, 40]

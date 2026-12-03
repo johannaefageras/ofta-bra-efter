@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 13
   namn: "Operatårta"
+  bakgrund: rosa
   ursprung: "Frankrike"
   delar: [sockerbotten, smorkram, ganache]
 pantryKeys: [mandelmjol, choklad, kaffe, smor]

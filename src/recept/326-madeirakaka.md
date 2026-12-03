@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 24
   namn: "Madeirakaka"
+  bakgrund: lavendel
   ursprung: "Storbritannien"
   delar: []
 pantryKeys: [citron, smor, suckat]

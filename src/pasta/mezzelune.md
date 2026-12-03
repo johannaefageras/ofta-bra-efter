@@ -1,6 +1,7 @@
 ---
 namn: Mezzelune
 bildAlt: Mezzelune, halvmånformad fylld pasta
+bakgrund: rosa
 kategori: fylld
 yta: slät
 koktid: [3, 5]

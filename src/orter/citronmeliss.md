@@ -2,6 +2,7 @@
 namn: Citronmeliss
 latin: Melissa officinalis
 bildAlt: Citronmeliss, ljusgröna hjärtformade blad med naggad kant och skrynklig yta
+bakgrund: smör
 alias: [hjärtansfröjd, meliss, lemon balm]
 
 typ: mjuk

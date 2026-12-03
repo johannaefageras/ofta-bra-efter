@@ -2,6 +2,7 @@
 namn: Rosmarin
 latin: Salvia rosmarinus
 bildAlt: Rosmarin, smala barrliknande blad, mörkgröna ovanpå och gråvita under, på träiga kvistar
+bakgrund: lavendel
 alias: [Rosmarinus officinalis, rosemary]
 
 typ: hård

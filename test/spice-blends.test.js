@@ -7,7 +7,7 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import {recipeServings} from '../lib/recipe-amounts.js';
-import {dishes, heatLevels, regions, sortSpiceBlends, spiceChoices, spiceNeighbours, spiceRegion} from '../lib/spice-blends.js';
+import {dishes, grounds, heatLevels, regions, sortSpiceBlends, spiceChoices, spiceNeighbours, spiceRegion} from '../lib/spice-blends.js';
 
 const src = path => new URL(`../src/${path}`, import.meta.url);
 const blends = readdirSync(src('recept/'))
@@ -102,6 +102,20 @@ test('the neighbours of a blend are the blends numbered before and after it, and
   assert.deepEqual(slugs(spiceNeighbours(items, 'a')), [undefined, 'b']);
   assert.deepEqual(slugs(spiceNeighbours(items, 'c')), ['b', undefined]);
   assert.deepEqual(spiceNeighbours(items, 'not-a-blend'), {});
+});
+
+test('every blend has its own ground, unlike the blends numbered before and after it, and none its drawing\'s colour', () => {
+  assert.deepEqual(grounds, ['lavendel', 'salvia', 'rosa']);
+  assert.deepEqual(problems(krydda => grounds.includes(krydda.bakgrund) ? [] : [`bakgrund: ${krydda.bakgrund}`]), []);
+  // A filter shows the cards in number order, so blends next to each other there differ.
+  const sorted = sortSpiceBlends(blends);
+  assert.deepEqual(sorted.filter((item, index) => item.data.krydda.bakgrund === sorted[index + 1]?.data.krydda.bakgrund).map(item => item.fileSlug), []);
+  for (const ground of grounds)
+    assert.ok(blends.filter(item => item.data.krydda.bakgrund === ground).length >= blends.length / 4, ground);
+  // From the drawings, by number: green herbs, nori or dill; lavender flowers, grapes or red onion; pink rosebuds.
+  const clashes = {salvia: [4, 8, 10, 17, 18, 22, 28], lavendel: [8, 15, 20], rosa: [12, 18]};
+  for (const [ground, numbers] of Object.entries(clashes))
+    assert.deepEqual(blends.filter(item => numbers.includes(item.data.krydda.nr) && item.data.krydda.bakgrund === ground).map(item => item.data.krydda.nr), [], `on ${ground}`);
 });
 
 test('the icons the collection and its recipe pages use exist', () => {

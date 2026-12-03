@@ -2,6 +2,7 @@
 namn: Fransk dragon
 latin: Artemisia dracunculus var. sativa
 bildAlt: Fransk dragon, smala mörkgröna blad, lätt vridna, på tunna stjälkar
+bakgrund: rosa
 alias: [estragon, french tarragon]
 
 typ: mjuk

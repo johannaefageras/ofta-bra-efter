@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 7
   namn: "Cajunkrydda"
+  bakgrund: salvia
   hetta: "Stark"
   ursprung: "USA"
   passar: [fisk, kyckling, skaldjur, gryta, potatis]

@@ -1,6 +1,7 @@
 ---
 namn: Gramigna
 bildAlt: Gramigna, korta krulliga pastarör
+bakgrund: lavendel
 kategori: kort
 yta: slät
 koktid: [6, 8]

@@ -2,6 +2,7 @@
 namn: Kinesisk gräslök
 latin: Allium tuberosum
 bildAlt: Kinesisk gräslök, platta smala blad som band, och vita stjärnformade blommor
+bakgrund: lavendel
 alias: [vitlöksgräslök, jiucai, nira, buchu, garlic chives]
 
 typ: mjuk

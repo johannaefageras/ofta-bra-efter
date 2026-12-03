@@ -2,6 +2,7 @@
 namn: Vinterkyndel
 latin: Satureja montana
 bildAlt: Vinterkyndel, små smala styva och blanka blad på träiga kvistar
+bakgrund: lavendel
 alias: [winter savory, pèbre d'ase]
 
 typ: hård

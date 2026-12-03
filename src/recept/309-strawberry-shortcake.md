@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 7
   namn: "Strawberry shortcake"
+  bakgrund: rosa
   ursprung: "Japan"
   delar: [sockerbotten, gradde]
 pantryKeys: [jordgubbar, gradde, agg]

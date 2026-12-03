@@ -1,6 +1,7 @@
 ---
 namn: Rotini
 bildAlt: Rotini, korta tätt vridna pastaspiraler
+bakgrund: rosa
 kategori: kort
 yta: slät
 koktid: [8, 10]

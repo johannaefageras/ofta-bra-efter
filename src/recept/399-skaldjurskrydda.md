@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 22
   namn: "Skaldjurskrydda"
+  bakgrund: rosa
   hetta: "Mild"
   ursprung: "USA"
   passar: [skaldjur, fisk, potatis, kyckling, soppa]

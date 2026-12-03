@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 17
   namn: "Shichimi togarashi"
+  bakgrund: rosa
   hetta: "Medel"
   ursprung: "Japan"
   passar: [soppa, ris, kyckling, ägg]

@@ -2,6 +2,7 @@
 namn: Dragon
 latin: Artemisia dracunculus
 bildAlt: Dragon, långa smala släta blad på höga ljusgröna stjälkar
+bakgrund: lavendel
 alias: [rysk dragon, estragon, tarragon]
 
 typ: mjuk

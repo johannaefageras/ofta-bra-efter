@@ -1,6 +1,7 @@
 ---
 namn: Calamarata
 bildAlt: Calamarata, tjocka breda pastaringar som liknar bläckfiskringar
+bakgrund: rosa
 kategori: rör
 yta: slät
 koktid: [12, 15]

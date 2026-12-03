@@ -1,6 +1,7 @@
 ---
 namn: Casarecce
 bildAlt: Casarecce, korta S-formade pastarullar med en ränna i mitten
+bakgrund: rosa
 kategori: kort
 yta: slät
 koktid: [9, 11]

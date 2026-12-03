@@ -1,6 +1,7 @@
 ---
 namn: Ruote
 bildAlt: Ruote, hjulformad pasta med nav och ekrar
+bakgrund: lavendel
 kategori: kort
 yta: slät
 koktid: [10, 12]

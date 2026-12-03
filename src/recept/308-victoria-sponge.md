@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 6
   namn: "Victoria sponge"
+  bakgrund: salvia
   ursprung: "Storbritannien"
   delar: [smorkram, sylt]
 pantryKeys: [smor, agg, hallon]

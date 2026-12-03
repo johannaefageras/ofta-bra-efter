@@ -2,6 +2,7 @@
 namn: Pepparmynta
 latin: Mentha × piperita
 bildAlt: Pepparmynta, mörkgröna spetsiga blad med sågad kant på lila stjälkar
+bakgrund: rosa
 alias: [peppermint]
 
 typ: mjuk

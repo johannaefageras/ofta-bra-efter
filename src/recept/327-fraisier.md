@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 25
   namn: "Fraisier"
+  bakgrund: salvia
   ursprung: "Frankrike"
   delar: [sockerbotten, vaniljkram, marsipan]
 pantryKeys: [jordgubbar, mandelmjol, marsipan, mjolk]

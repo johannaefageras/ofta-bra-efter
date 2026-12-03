@@ -2,6 +2,7 @@
 namn: Grönmynta
 latin: Mentha spicata
 bildAlt: Grönmynta, ljusgröna spetsiga blad med sågad kant och tydliga nerver
+bakgrund: smör
 alias: [mynta, spearmint]
 
 typ: mjuk

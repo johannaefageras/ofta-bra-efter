@@ -18,12 +18,11 @@ stylesheets: [lists.css]
 {%- set useIn = collections.recipes | recipesById(recept) -%}
 {%- set grow = (collections.recipes | recipesById([odla]))[0] if odla -%}
 {%- set neighbours = collections.herbs | herbNeighbours(slug) -%}
-{%- set ground = collections.herbs | herbGround(slug) -%}
 {%- set taste = smak[0] -%}
   <main id="main" class="wrap recipe-page ort-page">
     <a class="text-button recipe-page-back" href="{{ base }}{{ back.path }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ back.label }}</a>
     <article class="ort-view" data-ort-view="{{ slug }}">
-      <div class="dialog-top ort-view-art" data-ground="{{ ground }}">
+      <div class="dialog-top ort-view-art" data-ground="{{ bakgrund }}">
         <img src="{{ base }}assets/covers/orter/{{ slug }}.svg" alt="{{ bildAlt }}" width="1536" height="864" fetchpriority="high">
       </div>
       <div class="dialog-main">

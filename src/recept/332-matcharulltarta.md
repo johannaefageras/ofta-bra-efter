@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 30
   namn: "Matcharulltårta"
+  bakgrund: lavendel
   ursprung: "Japan"
   delar: [gradde]
 pantryKeys: [matcha, gradde, agg]

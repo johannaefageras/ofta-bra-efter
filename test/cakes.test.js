@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
-import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags, leftoverRecipes, levels, parts, regions, sortCakes} from '../lib/cakes.js';
+import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags, grounds, leftoverRecipes, levels, parts, regions, sortCakes} from '../lib/cakes.js';
 
 const src = path => new URL(`../src/${path}`, import.meta.url);
 const cakes = readdirSync(src('recept/'))
@@ -19,6 +19,24 @@ const cakes = readdirSync(src('recept/'))
 
 // Each cake's problems, as "id: problem" lines; none passes.
 const problems = check => cakes.flatMap(({fileSlug, data}) => check(data.tarta, data).map(problem => `${fileSlug}: ${problem}`));
+
+test('every cake has its own ground, unlike the cakes numbered before and after it, and none its own colour', () => {
+  assert.deepEqual(grounds, ['lavendel', 'salvia', 'rosa']);
+  assert.deepEqual(problems(tarta => grounds.includes(tarta.bakgrund) ? [] : [`bakgrund: ${tarta.bakgrund}`]), []);
+  // A filter shows the cards in number order, so cakes next to each other there differ.
+  const sorted = sortCakes(cakes);
+  assert.deepEqual(sorted.filter((item, index) => item.data.tarta.bakgrund === sorted[index + 1]?.data.tarta.bakgrund).map(item => item.fileSlug), []);
+  for (const ground of grounds)
+    assert.ok(cakes.filter(item => item.data.tarta.bakgrund === ground).length >= cakes.length / 4, ground);
+  // From the drawings: green sponge, marzipan or filling; purple ube; pink cream or squares.
+  const clashes = {
+    salvia: ['317-prinsesstarta', '329-cassata-siciliana', '332-matcharulltarta', '339-key-lime-pie'],
+    lavendel: ['319-ubetarta'],
+    rosa: ['318-battenbergkaka', '327-fraisier']
+  };
+  for (const [ground, clashing] of Object.entries(clashes))
+    assert.deepEqual(cakes.filter(item => clashing.includes(item.fileSlug) && item.data.tarta.bakgrund === ground).map(item => item.fileSlug), [], `on ${ground}`);
+});
 
 test('there are cakes, numbered 1, 2, 3 … without gaps or repeats', () => {
   assert.ok(cakes.length > 0);

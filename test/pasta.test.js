@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
-import {doughs, forms, pastasMadeWith, sauces} from '../lib/pasta.js';
+import {doughs, forms, grounds, pastasMadeWith, sauces, sortPastas} from '../lib/pasta.js';
 import pastaFolder from '../src/pasta/pasta.11tydata.js';
 
 const src = path => new URL(`../src/${path}`, import.meta.url);
@@ -23,6 +23,16 @@ const isList = value => Array.isArray(value);
 
 test('there are pasta sorts', () => {
   assert.ok(pastas.length > 0);
+});
+
+test('every sort has its own ground, unlike the sorts before and after it A–Ö, and each ground has a quarter', () => {
+  assert.deepEqual(grounds, ['rosa', 'lavendel', 'salvia']);
+  assert.deepEqual(problems(data => grounds.includes(data.bakgrund) ? [] : [`bakgrund: ${data.bakgrund}`]), []);
+  // A filter shows the cards A–Ö, so sorts next to each other there differ.
+  const sorted = sortPastas(pastas);
+  assert.deepEqual(sorted.filter((item, index) => item.data.bakgrund === sorted[index + 1]?.data.bakgrund).map(item => item.slug), []);
+  for (const ground of grounds)
+    assert.ok(pastas.filter(item => item.data.bakgrund === ground).length >= pastas.length / 4, ground);
 });
 
 test('every sort has its text', () => {

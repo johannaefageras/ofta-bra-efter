@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 20
   namn: "Lava cake"
+  bakgrund: lavendel
   ursprung: "Frankrike"
   delar: [ganache]
 pantryKeys: [choklad, smor, agg]

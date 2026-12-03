@@ -18,6 +18,7 @@ facts:
 tarta:
   nr: 11
   namn: "Swiss roll"
+  bakgrund: rosa
   ursprung: "Storbritannien"
   delar: [sockerbotten, sylt, gradde]
 pantryKeys: [agg, hallonsylt, gradde]

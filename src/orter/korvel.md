@@ -2,6 +2,7 @@
 namn: Körvel
 latin: Anthriscus cerefolium
 bildAlt: Körvel, tunna ljusgröna blad, fint flikiga som en späd persilja
+bakgrund: smör
 alias: [trädgårdskörvel, cerfeuil, chervil]
 
 typ: mjuk

@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 19
   namn: "Peri-peri"
+  bakgrund: salvia
   hetta: "Stark"
   ursprung: "Moçambique"
   passar: [kyckling, skaldjur, potatis]

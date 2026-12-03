@@ -701,6 +701,22 @@
 .archive-card:nth-child(4n + 4) .archive-card-art {
   background: var(--lavender);
 }
+/* The collections' drawings, a pasta sort's, a herb's, a cake's and a spice blend's, on the ground the
+   item names in its file (`bakgrund`, data-ground on its card) wherever the shuffle puts its card, so
+   the colours mix instead of running down the columns. Each collection's lib/ file says which grounds
+   it uses: pink, lavender and sage, or for the green herbs pink, lavender and butter. */
+.archive-card[data-ground="rosa"] .archive-card-art {
+  background: var(--pink);
+}
+.archive-card[data-ground="lavendel"] .archive-card-art {
+  background: var(--lavender);
+}
+.archive-card[data-ground="salvia"] .archive-card-art {
+  background: var(--sage);
+}
+.archive-card[data-ground="smör"] .archive-card-art {
+  background: var(--butter);
+}
 .archive-card-art > img {
   object-fit: contain;
   transform: rotate(-6deg);
@@ -981,16 +997,6 @@
   }
 }
 
-/* The drawings are yellow, so their grounds are pink, lavender and sage, not the archive's butter. */
-.pasta-card:nth-child(3n + 1) .pasta-card-art {
-  background: var(--pink);
-}
-.pasta-card:nth-child(3n + 2) .pasta-card-art {
-  background: var(--lavender);
-}
-.pasta-card:nth-child(3n + 3) .pasta-card-art {
-  background: var(--sage);
-}
 /* Placed, not in the flow, like the guide cards' drawings, so every card's ground keeps the archive's
    16:9 whatever the drawing's proportions. The cakes' cards on tartor.html place theirs the same way. */
 .pasta-card-art > img,
@@ -1061,8 +1067,8 @@
   font-size: var(--text-ui);
 }
 /* A sort, on its own page (framed like a recipe's page) and in the dialog. It opens with its cover, a
-   wide pattern of the pasta across the whole width, on its card's ground (data-ground, from
-   pastaGround in lib/pasta.js), cut to a band like a recipe's photo (.dialog-top.has-photo). */
+   wide pattern of the pasta across the whole width, on its card's ground (data-ground, the sort's
+   `bakgrund`), cut to a band like a recipe's photo (.dialog-top.has-photo). */
 .recipe-page .pasta-view {
   border: 2px solid var(--ink);
   border-radius: 12px;
@@ -1073,10 +1079,10 @@
   height: auto;
   background: var(--pink);
 }
-.pasta-view-art[data-ground="lavender"] {
+.pasta-view-art[data-ground="lavendel"] {
   background: var(--lavender);
 }
-.pasta-view-art[data-ground="sage"] {
+.pasta-view-art[data-ground="salvia"] {
   background: var(--sage);
 }
 .dialog-top.pasta-view-art > img {
@@ -1206,22 +1212,20 @@
   }
 }
 
-/* The drawings are green, so the cards take pink, lavender and butter in turn, not the archive's
-   grounds, and the cover in the dialog takes its card's (orter.js; on a herb's own page, herbGround in
-   lib/orter.js). The bouquets stand upright, so the ground is 4:3 like the cakes', and the drawing
-   ends above the corner box saying when the herb goes in. */
+/* The bouquets are green, so a herb's ground is pink, lavender or butter (`bakgrund`, data-ground: see
+   .archive-card[data-ground] above), and its cover, on its page and so in the dialog, has the same one.
+   The bouquets stand upright, so the ground is 4:3 like the cakes', and the drawing ends above the
+   corner box saying when the herb goes in. */
 .archive-card-art.ort-card-art {
   aspect-ratio: 4 / 3;
 }
-.ort-card:nth-child(3n + 1) .ort-card-art {
+.dialog-top.ort-view-art[data-ground="rosa"] {
   background: var(--pink);
 }
-.ort-card:nth-child(3n + 2) .ort-card-art,
-.dialog-top.ort-view-art[data-ground="lavender"] {
+.dialog-top.ort-view-art[data-ground="lavendel"] {
   background: var(--lavender);
 }
-.ort-card:nth-child(3n + 3) .ort-card-art,
-.dialog-top.ort-view-art[data-ground="butter"] {
+.dialog-top.ort-view-art[data-ground="smör"] {
   background: var(--butter);
 }
 .ort-card-art > img {
@@ -1481,22 +1485,8 @@
   line-height: 1.5;
 }
 
-/* The cakes' drawings on their cards, placed like the pasta sorts' (.pasta-card-art above), on the
-   same three grounds in another order: the cards come in number order, and in this one no cake gets
-   a ground of its own colour (the green Prinsesstårta, Cassata and Matcharulltårta are on pink, the
-   purple Ubetårta on sage). The filter hides cards without moving them, so a cake keeps its ground. */
-.cake-card:nth-child(3n + 1) .cake-card-art,
-.spice-card:nth-child(3n + 1) .spice-card-art {
-  background: var(--lavender);
-}
-.cake-card:nth-child(3n + 2) .cake-card-art,
-.spice-card:nth-child(3n + 2) .spice-card-art {
-  background: var(--sage);
-}
-.cake-card:nth-child(3n + 3) .cake-card-art,
-.spice-card:nth-child(3n + 3) .spice-card-art {
-  background: var(--pink);
-}
+/* The cakes' and the spice blends' drawings on their cards, placed like the pasta sorts'
+   (.pasta-card-art above), each on its own ground (.archive-card[data-ground] above). */
 /* A taller ground than the archive's 16:9, so the drawing is bigger and its stand ends above the
    cooking time in the corner, which is long on some ("5 tim 10 min + över natten"). */
 .archive-card-art.cake-card-art,

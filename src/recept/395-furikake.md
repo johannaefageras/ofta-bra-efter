@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 18
   namn: "Furikake"
+  bakgrund: lavendel
   hetta: "Ingen"
   ursprung: "Japan"
   passar: [ris, fisk, ägg, grönsaker]

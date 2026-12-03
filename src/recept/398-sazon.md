@@ -19,6 +19,7 @@ facts:
 krydda:
   nr: 21
   namn: "Sazón"
+  bakgrund: salvia
   hetta: "Ingen"
   ursprung: "Puerto Rico"
   passar: [ris, gryta, kyckling, soppa]

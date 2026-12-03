@@ -17,6 +17,7 @@ facts:
 tarta:
   nr: 5
   namn: "Schwarzwaldtårta"
+  bakgrund: rosa
   ursprung: "Tyskland"
   delar: [sockerbotten, gradde]
 pantryKeys: [surkorsbar, mascarpone, gradde, choklad]
