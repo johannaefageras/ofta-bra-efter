@@ -110,14 +110,19 @@ const nonFoodMeals = ["spa", "household", "pets", "garden"];
 const isFood = (recipe) =>
   !recipe.meals.some((meal) => nonFoodMeals.includes(meal));
 
-// The diet options supported by account preferences.
+// The diets the archive filters by and an account can choose (profil.html), in the order both show
+// them. The database and generate-recipe keep the same list (profiles_diets_check, dietKeys in
+// supabase/functions/_shared/preferences.ts).
 const dietTags = [
-  "Vegetarian",
-  "Vegan",
-  "Dairy free",
+  "Lactose free",
   "Egg free",
   "Gluten free",
-  "Lactose free",
+  "Dairy free",
+  "Nut free",
+  "Shellfish free",
+  "Soy free",
+  "Vegan",
+  "Vegetarian",
 ];
 
 // Vegan and dairy-free recipes also satisfy the diets they include.

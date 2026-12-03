@@ -46,18 +46,19 @@ async function profilePage(db, user) {
     )
     .join("");
   const dietInputs = [...dietBox.querySelectorAll("input")];
-  // Included diets follow their parent: Vegan covers Dairy free, which covers Lactose free.
-  // Parents come before their dependent diets in dietTags, so clearing them updates the chain.
+  // Included diets follow their parent: Vegan covers Dairy free, which covers Lactose free. Only the
+  // diets ticked by hand count as parents (impliedTags already lists all that each includes), so
+  // clearing Vegan clears everything it ticked, whatever order dietTags shows them in.
   function followDiets() {
+    const included = new Set(
+      dietInputs
+        .filter((input) => input.checked && !input.disabled)
+        .flatMap((input) => impliedTags[input.value] ?? []),
+    );
     for (const input of dietInputs) {
-      const included = dietInputs.some(
-        (parent) =>
-          parent.checked &&
-          (impliedTags[parent.value] ?? []).includes(input.value),
-      );
-      if (included) input.checked = true;
+      if (included.has(input.value)) input.checked = true;
       else if (input.disabled) input.checked = false;
-      input.disabled = included;
+      input.disabled = included.has(input.value);
     }
   }
 

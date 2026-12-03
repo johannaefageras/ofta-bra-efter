@@ -894,9 +894,11 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
 .account-group legend {
   padding: 0;
 }
+/* Three by three, like the archive's diet filter (.archive-diet-filters). */
 .account-checks {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
   margin-bottom: 14px;
 }
@@ -932,6 +934,20 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
   height: 18px;
   margin: 0;
   accent-color: var(--ink);
+}
+/* Too narrow for a box beside each name (a phone, or the two columns around 800px): three across
+   still, with the box above its name, as the archive puts the icon above. */
+@container (max-width: 459px) {
+  .account-check {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 3px;
+    font-size: clamp(12px, 3.5vw, 14px);
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
 }
 .account-add {
   display: flex;
@@ -1169,7 +1185,7 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
     display: none;
   }
   .account-checks {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
   .account-login-summary {
     align-items: flex-start;

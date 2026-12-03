@@ -63,17 +63,6 @@ let savedOnly =
 let revealedSavedFilters = false;
 let archiveSortChosen = false;
 const archivePageSize = loadMorePageSize;
-const archiveDietTags = [
-  "Lactose free",
-  "Egg free",
-  "Gluten free",
-  "Dairy free",
-  "Nut free",
-  "Shellfish free",
-  "Soy free",
-  "Vegan",
-  "Vegetarian",
-];
 let archiveVisibleCount = archivePageSize;
 let archiveViewKey = "";
 let archiveItems = [];
@@ -1355,12 +1344,12 @@ function setupTagPicker() {
   const list = $("#recipe-tag-suggestions");
   const empty = $(".tag-picker-empty");
   // Diet has its own buttons, so it stays out of the tag suggestions.
-  const dietKeys = archiveDietTags.flatMap((tag) => [
+  const dietKeys = dietTags.flatMap((tag) => [
     searchKey(tag),
     searchKey(recipeTagLabels[tag]),
   ]);
   const tags = [...new Set(foodRecipes.flatMap((recipe) => recipe.tags ?? []))]
-    .filter((tag) => !archiveDietTags.includes(tag))
+    .filter((tag) => !dietTags.includes(tag))
     .map((tag) => {
       const label = recipeTagLabels[tag] ?? tag;
       return { tag, label, labelKey: searchKey(label), tagKey: searchKey(tag) };
@@ -1534,7 +1523,7 @@ if (archiveSearch) {
       renderArchive();
     });
   });
-  $("#diet-filters").innerHTML = archiveDietTags
+  $("#diet-filters").innerHTML = dietTags
     .map(
       (tag) =>
         `<button type="button" class="food-filter" data-diet-filter="${tag}" aria-pressed="false">${squareIcon(tagIcons[tag], 48)}<span>${recipeTagLabels[tag]}</span></button>`,

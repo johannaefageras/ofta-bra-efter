@@ -52,7 +52,7 @@ function page(count = 29) {
   }));
   $('#archive-sort-match').hidden = true;
   const archiveSort = { value: 'title', setValue(value) { this.value = value; } };
-  const { allTags, recipeTagLabels } = taxonomy();
+  const { allTags, recipeTagLabels, dietTags } = taxonomy();
   const context = vm.createContext({
     $, recipes, archiveSearch: $('#recipe-search'), archiveSort,
     savedOnly: false, saved: new Set(), quickOnly: false, meatFreeOnly: false, budgetOnly: false,
@@ -64,7 +64,7 @@ function page(count = 29) {
     searchKey: value => value.toLocaleLowerCase('sv-SE'), allTags,
     hasTag: (recipe, tag) => allTags(recipe).includes(tag),
     mealTypes: { main: { label: 'Huvudrätt' } }, mealName: () => 'Huvudrätt',
-    recipeTagLabels, foodGroups: {},
+    recipeTagLabels, dietTags, foodGroups: {},
     archiveCard: recipe => `<article data-id="${recipe.id}"></article>`,
     document: { querySelectorAll: () => [] },
     window: { matchMedia: () => ({ matches: false }) },

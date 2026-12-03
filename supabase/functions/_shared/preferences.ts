@@ -2,15 +2,20 @@
 // Nothing here uses Deno, so `npm test` can run it (test/preferences.test.js).
 
 // The site's diet tags (dietTags in src/js/recipes.js), in the order they're listed.
-export const dietKeys = ['Vegetarian', 'Vegan', 'Dairy free', 'Egg free', 'Gluten free', 'Lactose free'] as const;
+export const dietKeys = [
+  'Lactose free', 'Egg free', 'Gluten free', 'Dairy free', 'Nut free', 'Shellfish free', 'Soy free', 'Vegan', 'Vegetarian'
+] as const;
 
 const dietWords: Record<string, string> = {
-  Vegetarian: 'vegetariskt',
-  Vegan: 'veganskt',
-  'Dairy free': 'mjölkfritt',
+  'Lactose free': 'laktosfritt',
   'Egg free': 'äggfritt',
   'Gluten free': 'glutenfritt',
-  'Lactose free': 'laktosfritt'
+  'Dairy free': 'mjölkfritt',
+  'Nut free': 'nötfritt',
+  'Shellfish free': 'skaldjursfritt',
+  'Soy free': 'sojafritt',
+  Vegan: 'veganskt',
+  Vegetarian: 'vegetariskt'
 };
 
 // Included diets (impliedTags in src/js/recipes.js) needn't be said twice.

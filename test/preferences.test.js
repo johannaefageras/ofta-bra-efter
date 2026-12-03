@@ -3,9 +3,9 @@ import test from 'node:test';
 import { cleanPreferences, dietKeys, hasPreferences, preferencesPrompt } from '../supabase/functions/_shared/preferences.ts';
 import { taxonomy } from '../lib/taxonomy.js';
 
-test('the profile, archive and recipe generator share the six diet choices', () => {
+test('the profile, archive and recipe generator share the nine diet choices', () => {
   assert.deepEqual(taxonomy().dietTags, [...dietKeys]);
-  assert.equal(dietKeys.length, 6);
+  assert.equal(dietKeys.length, 9);
   assert.equal(taxonomy().tagLabel('Lactose free'), 'Laktosfritt');
 });
 
@@ -15,6 +15,12 @@ test('lactose-free is saved and sent as its own preference', () => {
   assert.match(preferencesPrompt(prefs), /- Kost: laktosfritt\./);
   assert.equal(preferencesPrompt(prefs).includes('mjölkfritt'), false);
   assert.equal(taxonomy().allTags({tags: ['Lactose free']}).includes('Dairy free'), false);
+});
+
+test('nut-, shellfish- and soy-free are kept and said in the prompt', () => {
+  const prefs = cleanPreferences({diets: ['Soy free', 'nut free', 'Shellfish free']});
+  assert.deepEqual(prefs.diets, ['Nut free', 'Shellfish free', 'Soy free']);
+  assert.match(preferencesPrompt(prefs), /- Kost: nötfritt, skaldjursfritt, sojafritt\./);
 });
 
 test('dairy-free and vegan diets include lactose-free without repeating it in the prompt', () => {
@@ -37,8 +43,8 @@ test('cleanPreferences keeps known diets, cleans foods, bounds servings', () => 
 });
 
 test('cleanPreferences puts diets in a fixed order and drops repeated foods', () => {
-  assert.deepEqual(cleanPreferences({diets: ['Gluten free', 'Vegetarian'], avoid: ['Svamp', 'svamp']}),
-    {diets: ['Vegetarian', 'Gluten free'], avoid: ['Svamp'], servings: null, max_cooking_minutes: null});
+  assert.deepEqual(cleanPreferences({diets: ['Vegetarian', 'Gluten free'], avoid: ['Svamp', 'svamp']}),
+    {diets: ['Gluten free', 'Vegetarian'], avoid: ['Svamp'], servings: null, max_cooking_minutes: null});
 });
 
 test('a cooking-time preference works on its own and includes preparation time', () => {
