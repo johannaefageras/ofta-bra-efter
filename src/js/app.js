@@ -1724,6 +1724,8 @@ function enhanceServings(article) {
   const up = $('[data-servings-step="up"]', article);
   $("[data-servings-fallback]", article).hidden = true;
   $(".recipe-servings-stepper", article).hidden = false;
+  const unit = $("#recipe-servings-unit", article);
+  if (unit) unit.hidden = false;
   // The − and + buttons step to the next whole number, and below 1 to a half. They set the field
   // and send it an input event, so they scale the amounts the same way typing does.
   const stepTo = (value) => {
@@ -1751,6 +1753,9 @@ function enhanceServings(article) {
         factor === 1 ? original : formatAmount(amount * factor);
     }
     $("[data-servings-note]", article).hidden = factor === 1;
+    // A spice blend's unit after the number, in the plural above one: 1 flaska vin, 2 flaskor vin.
+    if (unit)
+      unit.textContent = current <= 1 ? unit.dataset.unitOne : unit.dataset.unitMany;
     article.querySelectorAll(".cook-ingredient").forEach((row) => {
       const text = $("[data-ingredient-name]", row).textContent;
       const button = $("[data-shopping-ingredient]", row);

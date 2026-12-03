@@ -58,14 +58,16 @@
 {%- endmacro -%}
 {#- The "Samlingar" menu in the footer, built like "Recept" above and opening upwards beside it: the
     pasta sorts (src/pages/pastasorter.njk), the herbs (src/pages/orter.njk), the cakes
-    (src/pages/tartor.njk) and Scrollstopp (src/pages/scrollstopp.njk). The word is marked as the
-    current page on all four and on a pasta sort's or a herb's own page; the cakes' and Scrollstopp's
-    recipes are in the archive, so their pages are not. -#}
+    (src/pages/tartor.njk), the spice blends (src/pages/kryddblandningar.njk) and Scrollstopp
+    (src/pages/scrollstopp.njk). The word is marked as the current page on all five and on a pasta
+    sort's or a herb's own page; the cakes', the spice blends' and Scrollstopp's recipes are in the
+    archive, so their pages are not. -#}
 {%- macro collectionsMenu(base, url) %}
         {%- set entries = [
           {path: 'pastasorter.html', key: 'pasta', icon: 'spaghetti', label: 'Pasta', note: 'Sorter, såser och rester', current: url == '/pastasorter.html' or url.startsWith('/pasta/')},
           {path: 'orter.html', key: 'herbs', icon: 'windowsill-herbs', label: 'Örter', note: 'Knippet som slokar i kylen', current: url == '/orter.html' or url.startsWith('/orter/')},
           {path: 'tartor.html', key: 'cakes', icon: 'birthday-cake', label: 'Tårtor', note: 'Världens mest kända tårtor', current: url == '/tartor.html'},
+          {path: 'kryddblandningar.html', key: 'spices', icon: 'spice-blend', label: 'Kryddblandningar', note: 'Trettio blandningar att göra själv', current: url == '/kryddblandningar.html'},
           {path: 'scrollstopp.html', key: 'scrollstopp', icon: 'camera', label: 'Scrollstopp', note: 'Bak att visa upp', current: url == '/scrollstopp.html'}
         ] %}
         <details class="nav-menu">

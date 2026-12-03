@@ -1,0 +1,105 @@
+---
+layout: layouts/base.njk
+permalink: kryddblandningar.html
+title: Kryddblandningar
+description: "Trettio kryddblandningar att göra själv, från currypulver och garam masala till za'atar och glöggkrydda: hur heta de är, var de kommer ifrån och vad de passar till."
+back: {path: receptarkiv.html, label: Till receptarkivet}
+archivePicker: true
+stylesheets: [lists.css]
+scripts: [kryddblandningar.js]
+---
+{#- The spice blends: archive recipes with a `krydda` block (lib/spice-blends.js), by their number, as
+    cards (spice-blend-card.njk), laid out like tartor.html: the search, a row of heat buttons and one of
+    what the blends go with, the count with the origin menu on the right (by region: lib/spice-blends.js),
+    and the cards. Without JavaScript the filter stays hidden and the cards are links to the recipes. With
+    it (src/js/kryddblandningar.js) the filter narrows the cards; a card opens its recipe in the recipe
+    dialog, as in the archive (data-open, app.js).
+    The choices are the values the blends have (spiceChoices in lib/spice-blends.js). Their field names,
+    hetta, passar and region, are also the query string (kryddblandningar.html?passar=kyckling) and the
+    cards' data attributes. -#}
+{%- from 'spice-blend-card.njk' import spiceCard with context -%}
+{%- set choices = collections.spiceBlends | spiceChoices -%}
+  <main id="main" class="wrap archive-page spice-index">
+    <section class="greeting archive-greeting" aria-labelledby="spice-index-title">
+      <div>
+        <a class="text-button archive-back" href="{{ back.path }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ back.label }}</a>
+        <h1 id="spice-index-title"><span class="marker">Kryddblandningar.</span></h1>
+        <p class="greeting-intro">Här är {{ collections.spiceBlends.length }} kryddblandningar från hela världen att blanda själv. Rosta de hela kryddorna, mal dem och häll upp i en burk: de smakar mer än burkarna i affären, och du bestämmer själv hur heta och salta de blir.</p>
+      </div>
+      <div class="greeting-aside" aria-hidden="true">
+        <img src="assets/icons/spice-blend.svg" alt="" width="160" height="160">
+      </div>
+    </section>
+
+    <section class="recipes-section archive-recipes pasta-list spice-list" aria-labelledby="spice-list-title">
+      <h2 id="spice-list-title" class="eyebrow">Hitta en kryddblandning</h2>
+      <form id="spice-filter" class="archive-controls spice-controls" role="search" aria-labelledby="spice-list-title" hidden>
+        <div class="archive-search">
+          <label for="spice-search">Sök på namn, land eller krydda</label>
+          <div class="archive-search-field">
+            <img src="assets/icons/magnifying-glass.svg" alt="" width="23" height="23">
+            <input id="spice-search" name="q" type="search" placeholder="T.ex. kardemumma, Indien eller kyckling" autocomplete="off">
+          </div>
+        </div>
+        <details class="archive-filter-panel">
+          <summary>
+            <img src="assets/icons/filter-funnel.svg" alt="" width="18" height="18">
+            <span>Filter</span>
+            <span class="archive-filter-count" hidden>0</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </summary>
+          <div class="archive-filter-panel-body">
+            <div class="archive-filters">
+              <p class="filter-label" id="spice-hetta-label">Hetta</p>
+              <div class="archive-quick-filters" role="group" aria-labelledby="spice-hetta-label">
+                {%- for level in choices.heat %}
+                <button class="food-filter" type="button" data-hetta="{{ level }}" aria-pressed="false"><img src="assets/icons/chili-pepper.svg" alt="" width="22" height="22">{{ level }}</button>
+                {%- endfor %}
+              </div>
+            </div>
+            <div class="archive-filters">
+              <p class="filter-label" id="spice-passar-label">Passar till</p>
+              <div class="archive-quick-filters" role="group" aria-labelledby="spice-passar-label">
+                {%- for key in choices.dishes %}
+                <button class="food-filter" type="button" data-passar="{{ key }}" aria-pressed="false"><img src="assets/icons/{{ spiceDishes[key].icon }}.svg" alt="" width="22" height="22">{{ spiceDishes[key].label }}</button>
+                {%- endfor %}
+              </div>
+            </div>
+          </div>
+        </details>
+      </form>
+      <div class="archive-results-row">
+        <div class="spice-results">
+          <p id="spice-count" class="meta archive-results" role="status">{{ collections.spiceBlends.length }} kryddblandningar</p>
+          <button id="spice-reset" class="text-button pasta-reset" type="button" data-spice-clear hidden>Rensa filtren</button>
+        </div>
+        <div id="spice-region-field" class="archive-sort" hidden>
+          <span class="sr-only" id="spice-region-label">Ursprung</span>
+          <details id="spice-region" class="meal-picker">
+            <summary aria-labelledby="spice-region-label spice-region-value">
+              <img src="assets/icons/globe.svg" alt="" width="24" height="24">
+              <span id="spice-region-value">Hela världen</span>
+              <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="meal-picker-options" role="group" aria-labelledby="spice-region-label">
+              <button type="button" tabindex="-1" data-value="" aria-pressed="true"><img src="assets/icons/globe.svg" alt="" width="24" height="24"><span>Hela världen</span><img src="assets/icons/check-mark.svg" alt="" width="16" height="16"></button>
+              {%- for region in choices.regions %}
+              <button type="button" tabindex="-1" data-value="{{ region }}" aria-pressed="false"><img src="assets/icons/{{ spiceRegions[region].icon }}.svg" alt="" width="24" height="24"><span>{{ region }}</span><img src="assets/icons/check-mark.svg" alt="" width="16" height="16"></button>
+              {%- endfor %}
+            </div>
+          </details>
+        </div>
+      </div>
+      <div id="spice-grid" class="recipe-grid" data-load-more="kryddblandningar" data-random-order>
+        {%- for item in collections.spiceBlends %}
+        {{ spiceCard(item, '') }}
+        {%- endfor %}
+      </div>
+      <div id="spice-empty" class="empty-saved" hidden>
+        <img src="assets/icons/book-search.svg" width="52" height="52" alt="">
+        <h3>Inga träffar.</h3>
+        <p>Ingen kryddblandning passar alla valen. Prova en annan kombination.</p>
+        <button class="text-button" type="button" data-spice-clear>Rensa filtren</button>
+      </div>
+    </section>
+  </main>

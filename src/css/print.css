@@ -153,6 +153,13 @@ body:has(#recipe-dialog[open]) > :not(#recipe-dialog) {
   padding: 0;
   text-align: start;
 }
+/* A spice blend's yield, the number up against its unit: 4,5 msk. */
+.recipe-servings-row {
+  gap: 0 0.3em;
+}
+.recipe-servings-row .recipe-servings-input {
+  text-align: end;
+}
 
 /* Timers and finished steps are for cooking along: on paper a time is text and a step its number. */
 .cook-time {

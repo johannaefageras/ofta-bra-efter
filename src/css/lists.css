@@ -994,7 +994,8 @@
 /* Placed, not in the flow, like the guide cards' drawings, so every card's ground keeps the archive's
    16:9 whatever the drawing's proportions. The cakes' cards on tartor.html place theirs the same way. */
 .pasta-card-art > img,
-.cake-card-art > img {
+.cake-card-art > img,
+.spice-card-art > img {
   position: absolute;
   inset: 11% 12%;
   width: 76%;
@@ -1003,16 +1004,19 @@
   transition: transform 0.2s ease;
 }
 .pasta-card:nth-child(even) .pasta-card-art > img,
-.cake-card:nth-child(even) .cake-card-art > img {
+.cake-card:nth-child(even) .cake-card-art > img,
+.spice-card:nth-child(even) .spice-card-art > img {
   transform: rotate(5deg);
 }
 .pasta-card:hover .pasta-card-art > img,
-.cake-card:hover .cake-card-art > img {
+.cake-card:hover .cake-card-art > img,
+.spice-card:hover .spice-card-art > img {
   transform: rotate(0deg) scale(1.06);
 }
 @media (prefers-reduced-motion: reduce) {
   .pasta-card-art > img,
-  .cake-card-art > img {
+  .cake-card-art > img,
+  .spice-card-art > img {
     transition: none;
   }
 }
@@ -1374,13 +1378,17 @@
 /* Cakes: tartor.html (pages/tartor.njk) lists the cakes, archive recipes with a `tarta` block
    (lib/cakes.js), as recipe cards with their number, level and origin (cake-card.njk). A card opens
    its recipe in the recipe dialog. The page is built like pastasorter.html, from the archive's parts,
-   and shares its results row and reset button (.pasta-list, .pasta-reset). */
+   and shares its results row and reset button (.pasta-list, .pasta-reset).
+   Spice blends: kryddblandningar.html (pages/kryddblandningar.njk) is built the same way, with its own
+   cards (spice-blend-card.njk: number, heat and origin), so each rule below names both. */
 
-.cake-index .greeting-aside {
+.cake-index .greeting-aside,
+.spice-index .greeting-aside {
   align-self: center;
   margin-top: 0;
 }
-.cake-index .greeting-aside > img {
+.cake-index .greeting-aside > img,
+.spice-index .greeting-aside > img {
   width: auto;
   height: clamp(120px, 13vw, 160px);
 }
@@ -1388,12 +1396,14 @@
 /* No menu beside the search, so the search takes the whole row; the level and part buttons are the
    rows below it. */
 @media (min-width: 900px) {
-  .archive-controls.cake-controls {
+  .archive-controls.cake-controls,
+  .archive-controls.spice-controls {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.cake-card .archive-meal-type img {
+.cake-card .archive-meal-type img,
+.spice-card .archive-meal-type img {
   object-fit: contain;
 }
 
@@ -1402,7 +1412,8 @@
    right, no taller than the level's icon. The card's body sets its lines at their own width
    (align-items: flex-start), so this one is stretched across the card for the flag to reach the edge.
    An origin written out instead of a flag (Latinamerika) moves to a line of its own on a narrow card. */
-.cake-card .archive-card-body > .archive-meal-type {
+.cake-card .archive-card-body > .archive-meal-type,
+.spice-card .archive-card-body > .archive-meal-type {
   align-self: stretch;
   flex-wrap: wrap;
 }
@@ -1416,17 +1427,27 @@
   flex-shrink: 0;
   margin-inline-start: auto;
 }
+/* A spice blend's origin, where a cake has its flag: the map pin and the name, on the right. */
+.spice-origin {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
 
 /* The count and "Rensa filtren" side by side, with the origin menu on the right of the row. On phones
    the three don't fit on one line, so the count and the button stack and the menu stays beside them. */
-.cake-results {
+.cake-results,
+.spice-results {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
 }
 @media (max-width: 519px) {
-  .cake-results {
+  .cake-results,
+  .spice-results {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
@@ -1464,21 +1485,26 @@
    same three grounds in another order: the cards come in number order, and in this one no cake gets
    a ground of its own colour (the green Prinsesstårta, Cassata and Matcharulltårta are on pink, the
    purple Ubetårta on sage). The filter hides cards without moving them, so a cake keeps its ground. */
-.cake-card:nth-child(3n + 1) .cake-card-art {
+.cake-card:nth-child(3n + 1) .cake-card-art,
+.spice-card:nth-child(3n + 1) .spice-card-art {
   background: var(--lavender);
 }
-.cake-card:nth-child(3n + 2) .cake-card-art {
+.cake-card:nth-child(3n + 2) .cake-card-art,
+.spice-card:nth-child(3n + 2) .spice-card-art {
   background: var(--sage);
 }
-.cake-card:nth-child(3n + 3) .cake-card-art {
+.cake-card:nth-child(3n + 3) .cake-card-art,
+.spice-card:nth-child(3n + 3) .spice-card-art {
   background: var(--pink);
 }
 /* A taller ground than the archive's 16:9, so the drawing is bigger and its stand ends above the
    cooking time in the corner, which is long on some ("5 tim 10 min + över natten"). */
-.archive-card-art.cake-card-art {
+.archive-card-art.cake-card-art,
+.archive-card-art.spice-card-art {
   aspect-ratio: 4 / 3;
 }
-.cake-card-art > img {
+.cake-card-art > img,
+.spice-card-art > img {
   inset: 6% 12% 19%;
   height: 75%;
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { amountParts, recipeServings } from '../lib/recipe-amounts.js';
+import { amountParts, recipeServings, servingsUnit } from '../lib/recipe-amounts.js';
 
 const values = text => amountParts(text).filter(part => part.amount != null).map(part => part.amount);
 
@@ -51,4 +51,12 @@ test('keeps the original yield context and uses the start of a range as the defa
   assert.equal(recipeServings('4–6 som tillbehör').value, 4);
   assert.equal(recipeServings('ca 30 flarn').value, 30);
   assert.equal(recipeServings(undefined), null);
+});
+
+test('the unit after a yield, singular and plural, for the Ger stepper', () => {
+  assert.deepEqual(servingsUnit('ca 6 msk'), { one: 'msk', many: 'msk' });
+  assert.deepEqual(servingsUnit('ca 4½ msk'), { one: 'msk', many: 'msk' });
+  assert.deepEqual(servingsUnit('ca 2 dl'), { one: 'dl', many: 'dl' });
+  assert.deepEqual(servingsUnit('1 flaska vin'), { one: 'flaska vin', many: 'flaskor vin' });
+  assert.equal(servingsUnit('4'), null);
 });

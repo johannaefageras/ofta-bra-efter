@@ -1182,6 +1182,22 @@ body:has(#shopping-dialog[open]) {
   cursor: default;
 }
 
+/* Ger on a spice blend's page: the unit sits after the stepper, outside its box, − 6 + msk. */
+.recipe-servings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+.recipe-servings-row .recipe-servings-stepper {
+  margin: 0;
+}
+.recipe-servings-unit {
+  white-space: nowrap;
+}
+
 .recipe-tags {
   display: flex;
   flex-wrap: wrap;

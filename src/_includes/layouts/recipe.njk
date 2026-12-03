@@ -24,9 +24,9 @@ layout: layouts/base.njk
         <h1 id="recipe-title" data-print-url="{{ recipe.url | replace('https://', '') }}" class="recipe-heading">{{ recipe.title | headingBreaks }}</h1>
         <p class="dialog-intro">{{ recipe.description }}</p>
         {#- An illustrated icon per fact label, from assets/icons/. Nivå uses the difficulty's icon.
-            factIcons has the labels every type
-            shares, and typeFactIcons what a Mer än mat type shows instead or has of its own (Odlingstid,
-            Väntetid). A label in neither shows without an icon.
+            factIcons has the labels every type shares and a spice blend's own four (Ger, Tid, Hetta,
+            Ursprung: lib/spice-blends.js), and typeFactIcons what a Mer än mat type shows instead or has
+            of its own (Odlingstid, Väntetid). A label in neither shows without an icon.
             The icon is inside the dt, as a div in a dl may only hold dt and dd. #}
         {%- set factIcons = {
           'Förberedelse': 'cutting-board' if recipe.food else 'bubbles',
@@ -34,7 +34,11 @@ layout: layouts/base.njk
           'Portioner': 'cutlery',
           'Nivå': recipe.difficultyIcon,
           'Räcker till': 'jam-jar',
-          'Verkningstid': 'kitchen-timer'
+          'Verkningstid': 'kitchen-timer',
+          'Ger': 'spice-bowl',
+          'Tid': 'timer',
+          'Hetta': 'chili-pepper',
+          'Ursprung': 'map-pin'
         } %}
         {%- set typeFactIcons = {
           spa: {
@@ -72,11 +76,17 @@ layout: layouts/base.njk
               {#- Without JavaScript the box shows the value as written, like the others. With it, that
                   gives way to a stepper, − number +, which scales the ingredient amounts. -#}
               <span data-servings-fallback>{{ value | keepRanges }}</span>
+              {#- A spice blend's yield keeps its unit after the stepper, − 6 + msk, in the plural above one;
+                  app.js shows it with the stepper and keeps it in step. #}
+              {%- if recipe.servingsUnit %}<span class="recipe-servings-row">{% endif %}
               <span class="recipe-servings-stepper" hidden>
                 <button class="recipe-servings-step" type="button" data-servings-step="down" aria-label="Minska {{ stepNoun }}"></button>
-                <input class="recipe-servings-input" type="number" min="0.5" step="0.5" value="{{ recipe.servings.value }}" inputmode="decimal" aria-labelledby="recipe-servings-label" aria-describedby="recipe-servings-help">
+                <input class="recipe-servings-input" type="number" min="0.5" step="0.5" value="{{ recipe.servings.value }}" inputmode="decimal" aria-labelledby="recipe-servings-label{% if recipe.servingsUnit %} recipe-servings-unit{% endif %}" aria-describedby="recipe-servings-help">
                 <button class="recipe-servings-step" type="button" data-servings-step="up" aria-label="Öka {{ stepNoun }}"></button>
               </span>
+              {%- if recipe.servingsUnit %}
+              <span id="recipe-servings-unit" class="recipe-servings-unit" data-unit-one="{{ recipe.servingsUnit.one }}" data-unit-many="{{ recipe.servingsUnit.many }}" hidden>{{ recipe.servingsUnit.one if recipe.servings.value <= 1 else recipe.servingsUnit.many }}</span></span>
+              {%- endif %}
               <span id="recipe-servings-help" class="sr-only">Ändra värdet för att räkna om mängderna i ingredienslistan.</span>
               {%- else %}
               {{ value | keepRanges }}
@@ -249,6 +259,36 @@ layout: layouts/base.njk
             <a class="text-button cake-place-all" href="{{ base }}tartor.html">Alla tårtor</a>
             {%- if nearby.next %}
             <a class="text-button cake-place-next" href="{{ base }}recept/{{ nearby.next.fileSlug }}.html" data-open="{{ nearby.next.fileSlug }}" rel="next">{{ nearby.next.data.tarta.namn }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            {%- endif %}
+          </nav>
+        </section>
+        {%- endif %}
+        {#- A spice blend (lib/spice-blends.js): its place among the blends on kryddblandningar.html, like the
+            cakes' box above, with its drawing (its card there has the same). Each dish it goes with links
+            to the blends that share it (kryddblandningar.html?passar=), and the blends before and after it
+            open in the dialog when it is one. #}
+        {%- if krydda %}
+        {%- set nearby = collections.spiceBlends | spiceNeighbours(recipe.id) %}
+        <section class="cake-place spice-place" aria-labelledby="spice-place-heading">
+          <img class="cake-place-art" src="{{ base }}assets/icons/spice-blends/{{ recipe.id }}.svg" alt="" width="160" height="160" loading="lazy">
+          <div class="cake-place-text">
+            <h2 id="spice-place-heading">Kryddblandning nr {{ krydda.nr }} av {{ collections.spiceBlends.length }}</h2>
+            {%- if krydda.passar.length %}
+            <p>Fler blandningar som passar till</p>
+            <ul class="cake-place-parts">
+              {%- for key in krydda.passar %}
+              <li><a href="{{ base }}kryddblandningar.html?passar={{ key }}"><img src="{{ base }}assets/icons/{{ spiceDishes[key].icon }}.svg" alt="" width="24" height="24">{{ spiceDishes[key].label }}</a></li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </div>
+          <nav class="cake-place-nav" aria-label="Fler kryddblandningar">
+            {%- if nearby.previous %}
+            <a class="text-button" href="{{ base }}recept/{{ nearby.previous.fileSlug }}.html" data-open="{{ nearby.previous.fileSlug }}" rel="prev"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ nearby.previous.data.krydda.namn }}</a>
+            {%- endif %}
+            <a class="text-button cake-place-all" href="{{ base }}kryddblandningar.html">Alla kryddblandningar</a>
+            {%- if nearby.next %}
+            <a class="text-button cake-place-next" href="{{ base }}recept/{{ nearby.next.fileSlug }}.html" data-open="{{ nearby.next.fileSlug }}" rel="next">{{ nearby.next.data.krydda.namn }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             {%- endif %}
           </nav>
         </section>

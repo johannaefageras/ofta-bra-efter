@@ -230,6 +230,31 @@ tarta:
 
 The parts, levels, regions and leftover recipes are in [lib/cakes.js](lib/cakes.js). A part with `grundrecept` links to its base recipe from `tartor.html`, and that recipe's page lists the cakes built with it. A cake's own page ends with its number, the parts it is built with (each a link to `tartor.html` filtered by it) and the cakes before and after it.
 
+## Add or edit spice blends
+
+`kryddblandningar.html` lists the spice blends as cards with a filter for heat, what they go with and region. The blends are ordinary archive recipes, so a card opens the recipe in the recipe dialog, and they also appear in the archive under **Grundrecept**. What makes a recipe a blend is a `krydda` block in its front matter:
+
+```yaml
+facts:
+  Ger: "ca 6 msk" # the yield; the − / + stepper on the recipe's page scales it and keeps its unit
+  Tid: "15 min"
+  Hetta: "Medel"
+  Ursprung: "Indien"
+krydda:
+  nr: 1 # its number on kryddblandningar.html; the blends have their own numbering, 1, 2, 3 … without gaps
+  namn: "Currypulver" # a short name, for the links to the blends before and after it
+  hetta: "Medel" # Ingen, Mild, Medel or Stark: the same as facts Hetta
+  ursprung: "Indien" # the same as facts Ursprung; the origin menu filters on its region (`regions` in lib/spice-blends.js)
+  passar: [gryta, kyckling, grönsaker] # 2–5 keys from `dishes` in lib/spice-blends.js
+```
+
+1. Add the recipe as usual (above), with the four facts in this order (Ger, Tid, Hetta, Ursprung) instead of Förberedelse, Tillagning, Portioner and Nivå, and the `krydda` block. Its steps are followed by the three notes `**Smak:**`, `**Hållbarhet:**` and `**Passar till:**`.
+2. Use the photo as both `image` and `cardImage`, e.g. `assets/recipes/380-currypulver.png`.
+3. Add its drawing, named the same way: `assets/icons/spice-blends/380-currypulver.svg`. It is the blend's card on `kryddblandningar.html` and sits in the box at the bottom of its recipe's page.
+4. Run `npm test`: it reports gaps or repeats in the numbering, facts in the wrong order or that disagree with the `krydda` block, unknown heat or dishes, an origin that belongs to no region, a yield without an amount and missing photos or drawings.
+
+The heat levels, dishes and regions are in [lib/spice-blends.js](lib/spice-blends.js). A blend's own page ends with its number, what it goes with (each a link to `kryddblandningar.html` filtered by it) and the blends before and after it.
+
 ## Add or edit Scrollstopp recipes
 
 `scrollstopp.html` lists baking, desserts and drinks for teenagers as tall cards, 12 at a time, with no filter. Like the cakes, they are ordinary archive recipes, so a card opens the recipe in the recipe dialog, and they also appear in the archive under their categories. What makes a recipe part of Scrollstopp is a `scrollstopp` block in its front matter:

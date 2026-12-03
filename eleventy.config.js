@@ -14,6 +14,8 @@
 //   orter/             the herbs, one Markdown file each, listed on orter.html: see
 //                      orter/orter.11tydata.js and orter/_mall.md
 //                      The cakes on tartor.html are recipes in recept/ with a `tarta` block: see lib/cakes.js
+//                      The spice blends on kryddblandningar.html are recipes in recept/ with a `krydda`
+//                      block: see lib/spice-blends.js
 //   _includes/layouts/ base.njk (every page shares it), recipe.njk, listing.njk, guide.njk, pasta.njk
 //                      and ort.njk
 //   _includes/         snippets the layouts include, e.g. recipe-card.njk
@@ -38,6 +40,7 @@
 //   pastas             every pasta sort, A–Ö by name (lib/pasta.js)
 //   herbs              every herb, A–Ö by name (lib/orter.js)
 //   cakes              the recipes on tartor.html, by their number there (lib/cakes.js)
+//   spiceBlends        the recipes on kryddblandningar.html, by their number there (lib/spice-blends.js)
 //   scrollstopp        the recipes on scrollstopp.html, by their number there (lib/scrollstopp.js)
 // Eleventy also makes a collection per tag from the recipes' `tags`, e.g. collections.Vegan.
 
@@ -54,6 +57,7 @@ import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
 import {minifyAssets} from './tools/minify.mjs';
 import {writeOfflineWorker} from './tools/offline-worker.mjs';
 import {scrollstoppFiles, scrollstoppNeighbours, sortScrollstopp} from './lib/scrollstopp.js';
+import {dishes as spiceDishes, heatLevels as spiceHeat, regions as spiceRegions, sortSpiceBlends, spiceChoices, spiceNeighbours, spiceRegion} from './lib/spice-blends.js';
 import {baseRecipes, cakeChoices, cakeNeighbours, cakeRegion, cakesMadeWith, flags as cakeFlags, leftoverRecipes, levels as cakeLevels, parts as cakeParts, sortCakes} from './lib/cakes.js';
 import {cookingTime, doughs, filterDoughs, forms, freshPastaRecipe, pastaChoices, pastaGround, pastaNeighbours, pastaRegionFlag, pastasBySlug, pastasMadeWith, sauceLabels, sauces, sortPastas} from './lib/pasta.js';
 import {dishes as herbDishes, finds as herbFinds, herbChoices, herbFind, herbGround, herbNeighbours, herbsBySlug, herbsUsing, keeps as herbKeeps, sharedHerbRecipes, sortHerbs, tastes as herbTastes, types as herbTypes} from './lib/orter.js';
@@ -110,6 +114,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection('pastas', api => sortPastas(api.getFilteredByGlob('src/pasta/*.md')));
   eleventyConfig.addCollection('herbs', api => sortHerbs(api.getFilteredByGlob('src/orter/*.md')));
   eleventyConfig.addCollection('cakes', api => sortCakes(recipes(api)));
+  eleventyConfig.addCollection('spiceBlends', api => sortSpiceBlends(recipes(api)));
   eleventyConfig.addCollection('scrollstopp', api => sortScrollstopp(recipes(api)));
 
   // foods.json divided between data/recipe-index.js (the foods the recipes use, on every page) and
@@ -183,6 +188,17 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData('cakeFlags', cakeFlags);
   eleventyConfig.addGlobalData('cakeBaseRecipes', baseRecipes());
   eleventyConfig.addGlobalData('cakeLeftovers', leftoverRecipes);
+
+  // For the spice blends (lib/spice-blends.js): kryddblandningar.html's filter choices, the region a
+  // blend's origin belongs to and, on a blend's page, the blends before and after it. `items` is
+  // collections.spiceBlends. Then the heat levels, the dishes with their labels and icons, and the
+  // regions with their icons and origins, for the page, the cards and a blend's recipe page.
+  eleventyConfig.addFilter('spiceChoices', spiceChoices);
+  eleventyConfig.addFilter('spiceRegion', spiceRegion);
+  eleventyConfig.addFilter('spiceNeighbours', spiceNeighbours);
+  eleventyConfig.addGlobalData('spiceHeat', spiceHeat);
+  eleventyConfig.addGlobalData('spiceDishes', spiceDishes);
+  eleventyConfig.addGlobalData('spiceRegions', spiceRegions);
 
   // For Scrollstopp (lib/scrollstopp.js): a recipe's TikTok files, for its page and its card, and on its
   // page the recipes before and after it. `items` is collections.scrollstopp.

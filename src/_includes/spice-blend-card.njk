@@ -1,0 +1,29 @@
+{#- A spice blend's card on kryddblandningar.html: the archive's recipe card (recipe-card.njk) with the
+    blend's drawing on a coloured ground where that has the photo, as the cakes' cards have theirs (the
+    photos are on the recipe and on its card in the archive). Then the blend's number as a badge like the
+    recipe's (.mini-badge), how hot it is with the chili, and on the right where it comes from with the map
+    pin, above the title; and what it goes with as the chips. The title opens the recipe in the recipe
+    dialog, as on the archive's cards (data-open, app.js).
+    The data attributes are what the filter and the search compare (src/js/kryddblandningar.js):
+    data-hetta, -passar and -region are named after the filter's fields, which are also the query string.
+    data-passar is a list, separated by spaces, and data-region is the region of the blend's origin, which
+    the origin menu offers; the search also has the origin itself and every ingredient.
+    `item` is an item of collections.spiceBlends (lib/spice-blends.js). -#}
+{%- macro spiceCard(item, base) -%}
+{%- set recipe = item.data.recipe -%}
+{%- set blend = item.data.krydda -%}
+{%- set region = blend.ursprung | spiceRegion -%}
+<article class="archive-card spice-card" data-hetta="{{ blend.hetta }}" data-passar="{{ blend.passar | join(' ') }}" data-region="{{ region }}" data-search="{{ recipe.title }} {{ blend.namn }} {{ blend.ursprung }} {{ region }}{% for key in blend.passar %} {{ spiceDishes[key].label }}{% endfor %}{% for ingredient in recipe.ingredients %} {{ ingredient.name }}{% endfor %}">
+          <div class="archive-card-art spice-card-art">
+            <img src="{{ base }}assets/icons/spice-blends/{{ item.fileSlug }}.svg" alt="" width="512" height="512" loading="lazy" decoding="async">
+            <span class="archive-time">{{ recipe.timeLabel }}</span>
+            <button class="favorite" data-save="{{ recipe.id }}" aria-label="Spara {{ recipe.title }}" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i></button>
+          </div>
+          <div class="archive-card-body">
+            <p class="archive-meal-type"><span class="mini-badge cake-number">Nr {{ blend.nr }}</span><img src="{{ base }}assets/icons/chili-pepper.svg" alt="" width="20" height="20">{{ blend.hetta }}<span class="spice-origin"><img src="{{ base }}assets/icons/map-pin.svg" alt="" width="20" height="20">{{ blend.ursprung }}</span></p>
+            <h3><a class="recipe-main-link" href="{{ base }}recept/{{ recipe.id }}.html" data-open="{{ recipe.id }}">{{ recipe.title | headingBreaks }}</a></h3>
+            <p class="archive-description">{{ recipe.description }}</p>
+            <div class="ingredient-chips">{% for key in blend.passar %}<span>{{ spiceDishes[key].label }}</span>{% endfor %}</div>
+          </div>
+        </article>
+{%- endmacro %}

@@ -247,9 +247,11 @@ test('long card grids ask to be paged, and the page is ready for it', () => {
   assert.match(read('pages/orter.njk'), /ort-shared[\s\S]*class="recipe-grid" data-load-more="recept"/);
   assert.match(read('pages/tartor.njk'), /id="cake-grid" class="recipe-grid" data-load-more="tårtor"/);
   assert.match(read('pages/tartor.njk'), /cake-leftovers[\s\S]*class="recipe-grid" data-load-more="recept"/);
+  assert.match(read('pages/kryddblandningar.njk'), /id="spice-grid" class="recipe-grid" data-load-more="kryddblandningar"/);
   assert.match(read('js/pasta.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
   assert.match(read('js/orter.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
   assert.match(read('js/tartor.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
+  assert.match(read('js/kryddblandningar.js'), /pagedGrid\(grid\)\.update\(JSON\.stringify\(chosen\), \{ filtered \}\)/);
 });
 
 test('if the pager never takes over, every card shows once the page has loaded', () => {
