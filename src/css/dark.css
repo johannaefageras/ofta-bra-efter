@@ -101,9 +101,3 @@
   --ink: #151515;
   color: var(--ink);
 }
-/* The shopping list's department pictures are drawn in black on no ground of their own. A light edge
-   around each, like a die-cut sticker's, keeps their outlines on the dark page (shopping-share.css). */
-.shopping-department-icon {
-  filter: drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink))
-    drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink));
-}
