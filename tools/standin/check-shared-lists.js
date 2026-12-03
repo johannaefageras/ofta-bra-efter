@@ -1,6 +1,6 @@
 // Checks shared shopping lists in a browser, against the stand-in backend: an invitation link from the
 // owner's dialog, signing in from it and joining, both people's changes reaching each other, naming
-// the list and picking its icon, a role lowered to reading only, removal, and leaving; then a second
+// the list, picking its icon and describing it, a role lowered to reading only, removal, and leaving; then a second
 // list of the owner's, with an icon of its own, shared, renamed and deleted; last, a new account
 // confirmed from its mail in a tab of its own. The two people are two hosts, localhost and 127.0.0.1,
 // so each has a browser storage of their own.
@@ -127,6 +127,35 @@ async (page) => {
     && /picker\/house\.svg$/.test(document.querySelector('#shopping-panel-title img')?.src ?? '')
     && [...document.querySelectorAll('[data-shopping-list-choice]')].some(button => button.textContent === 'Stugan'
       && /picker\/house\.svg$/.test(button.querySelector('img')?.src ?? ''))));
+  // 4. Anna writes a description: it shows under the name on both pages, in her lines, and goes again.
+  check('4 a list has no description at first', await page.locator('[data-shopping-list-description]').isHidden()
+    && await bo.locator('[data-shopping-list-description]').isHidden());
+  await page.click('[data-shopping-edit]');
+  await page.waitForSelector('[data-shopping-list-dialog][open]');
+  check('4 the dialog has an empty description', await page.inputValue('#shopping-list-description') === '');
+  await page.fill('#shopping-list-description', '  Till   helgen.\n\n\n\nHandla på fredag.  ');
+  await page.click('[data-list-form] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('[data-shopping-list-dialog]').open);
+  const describedAs = 'Till helgen.\n\nHandla på fredag.';
+  check('4 the description shows under the title', await page.evaluate(() => {
+    const shown = document.querySelector('[data-shopping-list-description]');
+    return !shown.hidden && shown.previousElementSibling?.id === 'shopping-panel-title' && shown.textContent;
+  }) === describedAs && /Beskrivningen är sparad/.test(await text(page, '[data-shopping-list-notice]'))
+    && await page.locator('[data-shopping-list-description]').evaluate(node => getComputedStyle(node).whiteSpace) === 'pre-line',
+  [await text(page, '[data-shopping-list-description]'), await text(page, '[data-shopping-list-notice]')]);
+  check('4 Bo\'s open page takes it too', await until(bo, expected => {
+    const shown = document.querySelector('[data-shopping-list-description]');
+    return !shown.hidden && shown.textContent === expected;
+  }, describedAs), await text(bo, '[data-shopping-list-description]'));
+  await page.click('[data-shopping-edit]');
+  await page.waitForSelector('[data-shopping-list-dialog][open]');
+  check('4 and the dialog shows it again to change', await page.inputValue('#shopping-list-description') === describedAs);
+  await page.fill('#shopping-list-description', '');
+  await page.click('[data-list-form] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('[data-shopping-list-dialog]').open);
+  check('4 emptied, the description goes', await page.locator('[data-shopping-list-description]').isHidden()
+    && /ingen beskrivning längre/.test(await text(page, '[data-shopping-list-notice]'))
+    && await until(bo, () => document.querySelector('[data-shopping-list-description]').hidden), await text(page, '[data-shopping-list-notice]'));
   await page.click('[data-shopping-page-list] [data-shopping-share]');
   await page.waitForSelector('.shopping-share-dialog[open]');
   check('4 a copy of the list starts with its name', await page.inputValue('.shopping-share-dialog [name="title"]') === 'Stugan', await page.inputValue('.shopping-share-dialog [name="title"]'));

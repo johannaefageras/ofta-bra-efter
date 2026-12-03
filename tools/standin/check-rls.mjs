@@ -606,6 +606,58 @@ r = await attempt(A, `update public.shopping_lists set icon = 'house' where id =
 check('the icon can\'t be set directly', /permission denied/.test(r.error?.message ?? ''), r);
 r = await db.query(`update public.shopping_lists set icon = 'rocket' where id = $1`, [cakeList]).catch(error => error);
 check('nor, even by the server, to something that isn\'t one of the 25', /shopping_lists_icon/.test(r?.message ?? ''), r?.message);
+
+// Descriptions (…_shopping_list_descriptions.sql): the owner writes one for each list, and everyone
+// on the list sees it. The functions without one keep working.
+const describe = (uid, list, title, icon, description) => attempt(uid, 'select public.edit_shopping_list($1::uuid, $2, $3, $4) as r', [list, title, icon, description]);
+const newDescribed = (uid, title, icon, description) => attempt(uid, 'select public.create_shopping_list($1, $2, $3) as r', [title, icon, description]);
+r = await describe(null, null, 'Utan konto', 'house', 'Nej');
+check('describing a list needs a sign-in', /permission denied/.test(r.error?.message ?? ''), r);
+r = await myLists(A);
+check('a list made before descriptions has none', 'description' in (r.value?.own ?? {}) && r.value.own.description === null, r.value?.own);
+r = await newDescribed(A, 'Midsommar', 'leaf', '  Till   stugan.\r\n\r\n\r\n  Glöm inte  grillkol!  \n');
+const describedList = r.value?.id;
+check('a list is made with its description, its white space tidied and its lines kept', Boolean(describedList)
+  && r.value.description === 'Till stugan.\n\nGlöm inte grillkol!' && r.value.icon === 'leaf', r);
+r = await newDescribed(A, 'Tom', 'leaf', ' \n \t ');
+check('an empty description is none', r.value?.description === null, r);
+await dropList(A, r.value?.id);
+r = await newDescribed(A, 'Lång', 'leaf', 'x'.repeat(301));
+check('a description is at most 300 characters', r.error?.hint === 'description_long', r);
+r = await newIconList(A, 'Gammal', 'leaf');
+check('made the old way, without a description, a list has none', r.value?.description === null, r);
+await dropList(A, r.value?.id);
+await accept(E, (await inviteTo(A, describedList, 'viewer')).value);
+r = await describe(A, describedList, 'Midsommar', 'leaf', 'Fredag på landet.');
+check('the owner changes the description', r.value?.description === 'Fredag på landet.', r);
+r = await myLists(E);
+check('people on the list see it in their index', r.value?.shared?.find(list => list.id === describedList)?.description === 'Fredag på landet.', r.value?.shared);
+r = await sharedShop(E, describedList);
+check('and with every sync', r.value?.description === 'Fredag på landet.', r);
+r = await describe(E, describedList, 'Midsommar', 'leaf', 'Mitt');
+check('only the owner describes a list', refused(r, 'no_access'), r);
+r = await editList(E, describedList, 'Mitt', 'leaf');
+check('also the old way', refused(r, 'no_access') && (await sharedShop(E, describedList)).value?.description === 'Fredag på landet.', r);
+r = await editList(A, describedList, 'Midsommarafton', 'cake');
+check('edited the old way, the description stays', r.value?.title === 'Midsommarafton' && r.value.description === 'Fredag på landet.'
+  && (await myLists(A)).value?.extra?.find(list => list.id === describedList)?.description === 'Fredag på landet.', r);
+r = await describe(A, describedList, 'Midsommar', 'leaf', 'x'.repeat(301));
+check('and edited, it is still at most 300 characters', r.error?.hint === 'description_long', r);
+r = await describe(A, describedList, 'Midsommar', 'leaf', '');
+check('the owner can take it away', r.value?.description === null && (await sharedShop(E, describedList)).value?.description === null, r);
+r = await describe(A, null, 'Hemma', 'house', 'Det vi alltid köper.');
+check('without a list, the main list is described', r.value?.description === 'Det vi alltid köper.'
+  && (await myLists(A)).value?.own?.description === 'Det vi alltid köper.', r);
+r = await editList(A, null, 'Hemma', 'house');
+check('and the old way keeps the main list\'s description', r.value?.description === 'Det vi alltid köper.', r);
+await describe(A, null, '', 'house', null);
+r = await attempt(A, `update public.shopping_lists set description = 'x' where id = '${describedList}' returning description as r`);
+check('the description can\'t be set directly', /permission denied/.test(r.error?.message ?? ''), r);
+r = await db.query(`update public.shopping_lists set description = $2 where id = $1`, [describedList, 'x'.repeat(301)]).catch(error => error);
+check('nor, even by the server, over 300 characters', /shopping_lists_description/.test(r?.message ?? ''), r?.message);
+r = await attempt(A, 'select public.shopping_list_description($1) as r', ['x']);
+check('the helpers aren\'t callable', /permission denied/.test(r.error?.message ?? ''), r);
+await dropList(A, describedList);
 await nameList(A, 'Stugan');
 await dropList(A, plain);
 await dropList(A, cakeList);

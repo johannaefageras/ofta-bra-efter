@@ -1,6 +1,7 @@
 // A signed-in visitor's shopping lists on inkopslista.html (supabase/migrations/…_shared_shopping_lists.sql,
-// …_several_shopping_lists.sql and …_shopping_list_icons.sql): which list is open, whose it is and what
-// the visitor may do with it; making, naming, picking an icon for and deleting lists of their own; and
+// …_several_shopping_lists.sql, …_shopping_list_icons.sql and …_shopping_list_descriptions.sql): which
+// list is open, what its owner wrote about it, whose it is and what the visitor may do with it; making,
+// naming, describing, picking an icon for and deleting lists of their own; and
 // for each of those, who is on it and the invitation links. Opening, syncing and losing a list is
 // js/shopping-account.js; the list itself is app.js's. Nothing here without accounts or signed out: the
 // guest list is the only one then.
@@ -13,6 +14,7 @@ const picker = $('[data-shopping-list-picker]');
 const notice = $('[data-shopping-list-notice]');
 const about = $('[data-shopping-list-about]');
 const title = $('#shopping-panel-title');
+const description = $('[data-shopping-list-description]');
 const members = $('[data-shopping-sharing]');
 const confirmer = $('[data-shopping-confirm]');
 const editor = $('[data-shopping-list-dialog]');
@@ -28,6 +30,7 @@ const problems = {
   main_list: 'Din första lista kan inte tas bort.',
   no_access: 'Listan finns inte längre.',
   icon_unknown: 'Välj en av ikonerna.',
+  description_long: 'Beskrivningen får vara högst 300 tecken.',
 };
 // A shared list by the name its owner gave it, else by its owner: "Stugan", "Annas lista".
 const listName = shared => shared?.title || (shared?.owner ? `${shared.owner}s lista` : 'Delad lista');
@@ -66,9 +69,10 @@ function showNotice(message) {
 
 // The open list when it is the visitor's own: the main list (id null) or another they made.
 function ownedOpen(lists) {
-  if (!lists.open) return { id: null, title: lists.own?.title ?? null, icon: listIcon(lists.own?.icon), members: Number(lists.own?.members ?? 0) };
-  if (lists.open.role !== 'owner') return null;
-  return { id: lists.open.id, title: lists.open.title ?? null, icon: listIcon(lists.open.icon), members: Number(lists.open.members ?? 0) };
+  const owned = lists.open ?? lists.own;
+  if (lists.open && lists.open.role !== 'owner') return null;
+  return { id: lists.open?.id ?? null, title: owned?.title ?? null, icon: listIcon(owned?.icon),
+    description: owned?.description ?? null, members: Number(owned?.members ?? 0) };
 }
 // A list of the visitor's own by name, in messages and headings.
 const ownName = owned => owned.title || (owned.id ? 'listan' : 'din lista');
@@ -157,9 +161,20 @@ function renderTitle(lists) {
   title.replaceChildren(fresh, name);
 }
 
+// Under the title, what the list's owner wrote about it, for everyone signed in on the list. Kept as
+// they wrote it: its lines break where theirs did (account.css).
+function renderDescription(lists) {
+  if (!description) return;
+  const written = signedIn() ? (lists.open ? lists.open.description : lists.own?.description) : null;
+  const text = typeof written === 'string' ? written : '';
+  if (description.textContent !== text) description.textContent = text;
+  description.hidden = !text;
+}
+
 function render() {
   const lists = shopping?.lists?.() ?? { own: null, extra: [], shared: [], open: null };
   renderTitle(lists);
+  renderDescription(lists);
   renderPicker(lists);
   renderAbout(lists);
   const message = shopping?.takeNotice?.();
@@ -378,9 +393,9 @@ const sharing = members && (() => {
   };
 })();
 
-// The dialog for a list of the visitor's own: a new one, or the open one to change. It has the name and
-// the 25 icons, which are made, and fetched, the first time it opens. A list other than the main one
-// needs a name.
+// The dialog for a list of the visitor's own: a new one, or the open one to change. It has the name, a
+// description and the 25 icons, which are made, and fetched, the first time it opens. A list other than
+// the main one needs a name; the description may be left empty.
 const listDialog = editor && (() => {
   const form = editor.querySelector('[data-list-form]');
   const heading = editor.querySelector('[data-list-dialog-title]');
@@ -401,7 +416,8 @@ const listDialog = editor && (() => {
     event.preventDefault();
     submit.disabled = true;
     error.hidden = true;
-    const look = { title: form.elements.title.value, icon: form.elements.icon.value || defaultListIcon };
+    const look = { title: form.elements.title.value, icon: form.elements.icon.value || defaultListIcon,
+      description: form.elements.description.value };
     const target = changing;
     try {
       if (!target) {
@@ -417,8 +433,11 @@ const listDialog = editor && (() => {
       shopping.edited(target.id, saved);
       editor.close();
       render();
-      showNotice(saved.title === target.title ? (saved.icon === target.icon ? '' : 'Listan har fått en ny ikon.')
-        : saved.title ? `Listan heter nu ${saved.title}.` : 'Listan har inget namn längre.');
+      const described = saved.description ?? null;
+      showNotice(saved.title !== target.title ? (saved.title ? `Listan heter nu ${saved.title}.` : 'Listan har inget namn längre.')
+        : saved.icon !== target.icon ? 'Listan har fått en ny ikon.'
+          : described !== target.description ? (described ? 'Beskrivningen är sparad.' : 'Listan har ingen beskrivning längre.')
+            : '');
       about?.querySelector('[data-shopping-edit]')?.focus();
     } catch (problem) {
       error.textContent = problem.message;
@@ -437,9 +456,10 @@ const listDialog = editor && (() => {
       error.hidden = true;
       heading.textContent = owned ? 'Ändra listan' : 'Ny lista';
       intro.textContent = !owned ? 'Till exempel en för stugan, en för en fest eller en per butik. Du kan dela den med andra när den är skapad.'
-        : owned.id ? 'Alla som är med i listan ser namnet och ikonen.'
-          : 'Alla som är med i listan ser namnet och ikonen. Lämna namnet tomt för att ta bort det.';
+        : owned.id ? 'Alla som är med i listan ser namnet, beskrivningen och ikonen.'
+          : 'Alla som är med i listan ser namnet, beskrivningen och ikonen. Lämna namnet tomt för att ta bort det.';
       form.elements.title.value = owned?.title ?? '';
+      form.elements.description.value = owned?.description ?? '';
       form.elements.title.required = !owned || Boolean(owned.id);
       form.elements.icon.value = owned?.icon ?? defaultListIcon;
       submit.textContent = owned ? 'Spara' : 'Skapa listan';

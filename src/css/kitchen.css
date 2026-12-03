@@ -738,6 +738,7 @@ body:has(#shopping-dialog[open]) {
   flex: 1;
 }
 .shopping-field input,
+.shopping-field textarea,
 .ingredients .shopping-field input {
   width: 100%;
   min-width: 0;
@@ -750,6 +751,9 @@ body:has(#shopping-dialog[open]) {
   color: var(--ink);
   font: inherit;
   line-height: 1.5;
+}
+.shopping-field textarea {
+  resize: vertical;
 }
 .shopping-add-row > .button {
   flex: none;

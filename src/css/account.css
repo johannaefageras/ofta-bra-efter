@@ -412,12 +412,25 @@
   font-size: var(--text-ui);
   line-height: 1.5;
 }
+/* What the list's owner wrote about it, in their own lines, close under its name. */
+.shopping-panel-description {
+  max-width: 60ch;
+  margin: -14px 0 24px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .shopping-list-about {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 14px;
   margin: -14px 0 20px;
+}
+/* Under a description, the line about the list keeps closer to it than to the title. */
+.shopping-panel-description:not([hidden]) + .shopping-list-about {
+  margin-top: -16px;
 }
 .shopping-list-about .meta {
   margin: 0;

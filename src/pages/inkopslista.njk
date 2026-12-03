@@ -103,13 +103,15 @@ const permalink = 'inkopslista.html';
       </div>
     </dialog>
 
-    {#- A list of the visitor's own, new or the open one to change (js/shopping-lists.js): its name and its
-        icon. The icons are added when it first opens, so the offline worker doesn't keep all 25. #}
+    {#- A list of the visitor's own, new or the open one to change (js/shopping-lists.js): its name, its
+        description and its icon. The icons are added when it first opens, so the offline worker doesn't
+        keep all 25. #}
     <dialog class="account-dialog" data-shopping-list-dialog aria-labelledby="shopping-list-dialog-title">
       <form class="dialog-main shopping-list-form" data-list-form>
         <h2 id="shopping-list-dialog-title" data-list-dialog-title>Ny lista</h2>
         <p data-list-dialog-intro></p>
         <label class="shopping-field" for="shopping-list-name"><span>Listans namn</span><input id="shopping-list-name" name="title" type="text" maxlength="80" required autocomplete="off" placeholder="T.ex. Stugan"></label>
+        <label class="shopping-field" for="shopping-list-description"><span>Beskrivning <span class="shopping-optional">(valfritt)</span></span><textarea id="shopping-list-description" name="description" rows="3" maxlength="300" placeholder="T.ex. Det vi behöver till midsommar"></textarea></label>
         <fieldset class="list-icon-picker" data-list-icons>
           <legend>Ikon</legend>
         </fieldset>
