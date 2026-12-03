@@ -12,7 +12,8 @@ document
   .querySelectorAll('link[rel~="icon"]')
   .forEach((link) => link.setAttribute("href", link.href));
 const assetUrl = (path) => siteBase + path;
-const recipeUrl = (id) => `${siteBase}recept/${id}.html`;
+// A recipe page's address, without .html like every page's (lib/clean-urls.js).
+const recipeUrl = (id) => `${siteBase}recept/${id}`;
 // The WebP copies of the recipe photos (tools/photos.mjs), at the same addresses as the `webp`
 // filters in eleventy.config.js: keep the widths the same in all three. photoAttributes() gives an
 // <img> its src, srcset and sizes; anything that isn't a PNG keeps its own address and no srcset.
@@ -1080,7 +1081,7 @@ function renderArchive() {
   const hint = $("#archive-elsewhere");
   hint.hidden = !elsewhere;
   hint.innerHTML = elsewhere
-    ? `${elsewhere === 1 ? "1 träff" : `${elsewhere} träffar`} finns under <a href="mer-an-mat.html">Mer än mat</a>.`
+    ? `${elsewhere === 1 ? "1 träff" : `${elsewhere} träffar`} finns under <a href="mer-an-mat">Mer än mat</a>.`
     : "";
   $("#saved-filter").setAttribute("aria-pressed", String(savedOnly));
   $("#quick-filter").setAttribute("aria-pressed", String(quickOnly));

@@ -47,6 +47,7 @@ import {taxonomy} from './lib/taxonomy.js';
 import ai from './src/_data/ai.js';
 import {shoppingDepartmentNames} from './lib/shopping-departments.js';
 import {pageStructuredData} from './lib/metadata.js';
+import {cleanLinks, cleanPath} from './lib/clean-urls.js';
 import {makePhotos} from './tools/photos.mjs';
 import {sharePhoto} from './lib/share-photo.js';
 import {makeScrollstoppImages} from './tools/scrollstopp-images.mjs';
@@ -213,6 +214,15 @@ export default function (eleventyConfig) {
   // The 1200 × 675 JPEG copy a recipe page shares when it has no card of its own (lib/share-photo.js),
   // as {path, width, height, type, alt} like site.socialImage. `recipe.image | sharePhoto(recipe.alt)`.
   eleventyConfig.addFilter('sharePhoto', sharePhoto);
+
+  // Pages are published without .html (lib/clean-urls.js): every link in a built page goes to the
+  // address without it, the same one as the canonical link and the sitemap, so search engines find
+  // one address per page. The files keep their names; Netlify serves recept/51-pesto.html at
+  // recept/51-pesto, and so does the local server. `cleanPath` is for src/pages/redirects.njk.
+  eleventyConfig.addFilter('cleanPath', cleanPath);
+  eleventyConfig.addTransform('clean-links', function (content) {
+    return this.page.outputPath?.endsWith('.html') ? cleanLinks(content) : content;
+  });
 
   // After every build: offline-worker.js, with the files it keeps from the start found in the built
   // pages (tools/offline-worker.mjs). Then a build minifies the scripts and stylesheets it wrote

@@ -23,16 +23,19 @@ const version = "dev";
 const scope = self.registration.scope;
 const shellCache = `ofta-bra-efter-shell-${version}`;
 const visitedCache = "ofta-bra-efter-visited";
-const shellUrls = new Set(shell.map((file) => new URL(file, scope).href));
-const offlinePage = new URL("offline.html", scope).href;
+// A page is kept under its address without .html, the one the site's links use (lib/clean-urls.js):
+// recept/x.html and recept/x are the same page, kept once.
+const pageKey = (path) =>
+  kindOf(path) === "page"
+    ? path.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")
+    : path;
+const shellUrls = new Set(
+  shell.map((file) => new URL(pageKey(file), scope).href),
+);
+const offlinePage = new URL("offline", scope).href;
 const limits = { page: 100, photo: 200, file: 200 };
 // Signing in and account settings: always from the network, and never kept.
-const neverKept = new Set([
-  "logga-in.html",
-  "nytt-losenord.html",
-  "konto.html",
-  "profil.html",
-]);
+const neverKept = new Set(["logga-in", "nytt-losenord", "konto", "profil"]);
 // How long to wait for the network before a kept copy is used instead. Without a kept copy the
 // worker waits as long as the browser does: a slow answer is better than none.
 const patience = 5000;
@@ -41,8 +44,15 @@ const patience = 5000;
 const blank = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 
 // A path below the site's address: a page, a photo, another file, or nothing this worker handles.
+// A page's address ends in /, in .html or in a name without an extension (recept/51-pesto).
 function kindOf(path) {
-  if (path === "" || path.endsWith("/") || path.endsWith(".html")) return "page";
+  if (
+    path === "" ||
+    path.endsWith("/") ||
+    path.endsWith(".html") ||
+    /(?:^|\/)[^/.]+$/.test(path)
+  )
+    return "page";
   if (/^assets\/(?!icons\/)[^?#]+\.(?:png|jpe?g|webp|avif|gif)$/i.test(path))
     return "photo";
   if (/^(?:css|js|data|assets)\//.test(path) || path === "manifest.webmanifest")
@@ -60,14 +70,28 @@ function route(request) {
   url.search = "";
   url.hash = "";
   if (!url.href.startsWith(scope)) return null;
-  const path = url.href.slice(scope.length);
+  const path = pageKey(url.href.slice(scope.length));
   const kind = kindOf(path);
-  return kind && { key: url.href, path, kind, keep: !neverKept.has(path) };
+  return (
+    kind && {
+      key: new URL(path, scope).href,
+      path,
+      kind,
+      keep: !neverKept.has(path),
+    }
+  );
 }
 
 const cacheFor = (key) =>
   caches.open(shellUrls.has(key) ? shellCache : visitedCache);
-const kept = async (key) => (await cacheFor(key)).match(key);
+// A page kept before the addresses lost .html is under its old key.
+const kept = async (key) => {
+  const cache = await cacheFor(key);
+  return (
+    (await cache.match(key)) ??
+    (/\/[^/.]+$/.test(key) ? await cache.match(`${key}.html`) : undefined)
+  );
+};
 
 // Keeps a good answer, the newest last, and trims the visited cache to its limits.
 async function keep(key, response) {

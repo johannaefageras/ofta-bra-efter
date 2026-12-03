@@ -23,7 +23,7 @@
   (async () => {
     const keys = await (await caches.open(visitedCache)).keys();
     const ids = [...new Set(keys
-      .map((request) => request.url.startsWith(siteBase) && request.url.slice(siteBase.length).match(/^recept\/([a-z0-9-]+)\.html$/)?.[1])
+      .map((request) => request.url.startsWith(siteBase) && request.url.slice(siteBase.length).match(/^recept\/([a-z0-9-]+)(?:\.html)?$/)?.[1])
       .filter((id) => titles.has(id))
       .reverse())];
     list.innerHTML = ids.map((id) => `<li><a href="${recipeUrl(id)}">${escapeHtml(titles.get(id))}</a></li>`).join("");

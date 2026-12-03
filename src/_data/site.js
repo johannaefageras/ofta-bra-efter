@@ -1,3 +1,5 @@
+import { cleanPath } from "../../lib/clean-urls.js";
+
 // SITE SETTINGS
 // Edit the values below, keeping the quotes around text values.
 // After editing: run `npm run build`, then upload the contents of _site/.
@@ -47,7 +49,8 @@ export default {
   socialImage,
   contact,
   socialLinks,
-  // A full URL for a path in the site, or null while `url` is empty.
+  // A full URL for a path in the site, or null while `url` is empty. A page gets its address
+  // without .html (lib/clean-urls.js): recept/51-pesto, not recept/51-pesto.html.
   absolute: (path) =>
-    url ? new URL(path, url.replace(/\/?$/, "/")).href : null,
+    url ? new URL(cleanPath(path), url.replace(/\/?$/, "/")).href : null,
 };

@@ -165,12 +165,12 @@ test("with a publishable key every page gets the account button and the account 
       `${page} loads account.js`,
     );
     assert.ok(
-      html.includes(`href="${base}logga-in.html"`),
+      html.includes(`href="${base}logga-in"`),
       `${page} links to the sign-in page`,
     );
     assert.match(
       html,
-      new RegExp(`<a id="shopping-nav"[^>]*href="${base}inkopslista.html"`),
+      new RegExp(`<a id="shopping-nav"[^>]*href="${base}inkopslista"`),
       `${page} links to the shopping page`,
     );
     assert.ok(
@@ -245,13 +245,13 @@ test("with a publishable key every page gets the account button and the account 
   );
   assert.match(
     book,
-    /<a href="receptbok\.html" aria-current="page">/,
+    /<a href="receptbok" aria-current="page">/,
     "the account menu marks the recipe book as the current page",
   );
   for (const link of [
-    'href="inkopslista.html"',
-    'href="profil.html"',
-    'href="konto.html"',
+    'href="inkopslista"',
+    'href="profil"',
+    'href="konto"',
     "data-sign-out",
   ])
     assert.ok(book.includes(link), `the account menu has ${link}`);
@@ -270,7 +270,7 @@ test("with a publishable key every page gets the account button and the account 
       `${page} loads profile.js`,
     );
     assert.ok(
-      html.includes(`<a href="${page}" aria-current="page">${name}</a>`),
+      html.includes(`<a href="${page.replace(/\.html$/, "")}" aria-current="page">${name}</a>`),
       `${page} is marked in the account menu`,
     );
   }
@@ -283,7 +283,7 @@ test("with a publishable key every page gets the account button and the account 
   );
   assert.match(
     shopping,
-    /<a href="inkopslista\.html" aria-current="page">Inköpslista<\/a>/,
+    /<a href="inkopslista" aria-current="page">Inköpslista<\/a>/,
   );
   assert.match(shopping, /class="shopping-panel" data-shopping-list/);
   assert.equal(
@@ -363,7 +363,7 @@ test("with a publishable key every page gets the account button and the account 
     assert.ok(
       site
         .read(page)
-        .includes(`<a class="nav-link" href="${base}integritet.html"`),
+        .includes(`<a class="nav-link" href="${base}integritet"`),
       `${page} links to the privacy page in the footer`,
     );
   assert.ok(site.has("js/account.js"));

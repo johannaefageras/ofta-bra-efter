@@ -36,9 +36,9 @@ const slug = (text) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const categoryPath = (key) => `kategori/${slug(mealTypes[key].label)}.html`;
+const categoryPath = (key) => `kategori/${slug(mealTypes[key].label)}`;
 const tagLabel = (tag) => recipeTagLabels[tag] ?? tag;
-const tagPath = (tag) => `tagg/${slug(tagLabel(tag))}.html`;
+const tagPath = (tag) => `tagg/${slug(tagLabel(tag))}`;
 
 const factIcons = {
   Förberedelse: "cutting-board",
@@ -133,7 +133,7 @@ function recipeHtml(recipe, data) {
     year: "numeric",
   });
   const promoted = data.promotedAs
-    ? ` Det finns nu också <a href="${escapeHtml(assetUrl(`recept/${data.promotedAs}.html`))}">i receptarkivet</a>.`
+    ? ` Det finns nu också <a href="${escapeHtml(assetUrl(`recept/${data.promotedAs}`))}">i receptarkivet</a>.`
     : "";
   return `<article class="recipe-view" data-recipe="${recipeId}" data-shopping-source="generated:${escapeHtml(data.id)}">
     <div class="dialog-top cook-art has-photo" data-recipe-photo>${photoHtml(recipe, data.image)}</div>

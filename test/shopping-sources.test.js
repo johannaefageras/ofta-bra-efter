@@ -12,7 +12,7 @@ test('recipes with identical titles stay distinct, and manual items remain indep
   const items = [line('01-soppa', 'a', '200 g potatis'), line('02-gratang', 'b', '500 g potatis'), { id: 'manual:1', text: '300 g potatis', recipe: '', checked: false }];
   const sources = shoppingRecipeSources(items);
   assert.deepEqual(sources.map(source => [source.key, source.path]), [
-    ['archive:01-soppa', 'recept/01-soppa.html'], ['archive:02-gratang', 'recept/02-gratang.html'],
+    ['archive:01-soppa', 'recept/01-soppa'], ['archive:02-gratang', 'recept/02-gratang'],
   ]);
   const { changes, removed } = removeShoppingRecipe(items, sources[0].items.map(item => item.id));
   const left = applyShoppingChanges(items, changes);

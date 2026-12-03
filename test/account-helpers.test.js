@@ -15,7 +15,7 @@ test('safeReturnPath keeps paths within the site', () => {
 
 test('safeReturnPath refuses everything else', () => {
   for (const bad of [null, '', 'receptbok.html', '//evil.example', '/\\evil.example', '/\t/evil.example',
-    'https://evil.example/', 'javascript:alert(1)', '/logga-in.html', '/logga-in.html?till=/x'])
+    'https://evil.example/', 'javascript:alert(1)', '/logga-in.html', '/logga-in.html?till=/x', '/logga-in', '/nytt-losenord'])
     assert.equal(safeReturnPath(bad, origin), null, String(bad));
 });
 

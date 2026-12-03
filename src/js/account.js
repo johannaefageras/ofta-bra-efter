@@ -75,7 +75,7 @@ function signedIn() {
 function loginUrl(returnPath = location.pathname + location.search) {
   const path = safeReturnPath(returnPath, location.origin);
   return (
-    assetUrl("logga-in.html") + (path ? `?till=${encodeURIComponent(path)}` : "")
+    assetUrl("logga-in") + (path ? `?till=${encodeURIComponent(path)}` : "")
   );
 }
 
@@ -90,15 +90,18 @@ function showState() {
   const savedLink = document.querySelector("[data-saved-link]");
   if (savedLink) {
     savedLink.href = assetUrl(
-      inside ? "receptbok.html" : "receptarkiv.html?vy=sparade",
+      inside ? "receptbok" : "receptarkiv?vy=sparade",
     );
     savedLink.setAttribute(
       "aria-label",
       inside ? "Visa din receptsamling" : "Visa sparade recept",
     );
   }
+  // Signed out, the link is the sign-in page without the way back (?till=), which is added when
+  // the link is clicked (below): a search engine that runs this script then finds one sign-in
+  // address, not one for every page.
   document.querySelectorAll("[data-account-link]").forEach((link) => {
-    link.href = inside ? assetUrl("profil.html") : loginUrl();
+    link.href = assetUrl(inside ? "profil" : "logga-in");
     if (link.hasAttribute("aria-label"))
       link.setAttribute("aria-label", inside ? "Ditt konto" : "Logga in");
   });
@@ -109,6 +112,16 @@ function showState() {
     element.hidden = !name;
   });
 }
+
+// The way back goes on the sign-in link as it is clicked, before the browser follows it.
+document.addEventListener(
+  "click",
+  (event) => {
+    const link = event.target.closest?.("[data-account-link]");
+    if (link && !signedIn()) link.href = loginUrl();
+  },
+  true,
+);
 
 function setName(name) {
   if (!signedIn()) return;
@@ -274,7 +287,7 @@ async function signOut(notice) {
 // site's front page because the page that asked isn't in Supabase's list of allowed addresses
 // (README.md, "Set up the backend", step 8). Pass it on to the page that can, instead of leaving it unused.
 const arrival = meta && !signedIn() ? signInPage(location.hash) : null;
-if (arrival && !/\/(logga-in|nytt-losenord)\.html$/.test(location.pathname)) {
+if (arrival && !/\/(logga-in|nytt-losenord)(\.html)?$/.test(location.pathname)) {
   location.replace(assetUrl(arrival) + location.hash);
 } else if (meta) {
   window.restfestAccount = {

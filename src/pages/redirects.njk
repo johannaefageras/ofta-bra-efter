@@ -1,0 +1,15 @@
+---js
+// Netlify's redirects: every page in the sitemap (src/pages/sitemap.njk) from its old .html address
+// to the one without .html, for good (301), so links and search results that still have .html end
+// up at the address the site publishes (lib/clean-urls.js). The ! is needed because the .html file is
+// there: without it Netlify would serve the file and skip the rule. The sign-in and account pages
+// aren't in the sitemap and keep answering at both addresses, as Supabase's redirects use .html.
+// Written only when the site's address is set in _data/site.js, like the sitemap.
+const permalink = data => data.site.url ? '_redirects' : false;
+const eleventyExcludeFromCollections = true;
+---
+{%- for item in collections.all %}
+{%- if item.url and not item.data.noindex and item.url.endsWith('.html') %}
+{{ item.url }}  {{ item.url | cleanPath }}  301!
+{%- endif %}
+{%- endfor %}
