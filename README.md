@@ -324,6 +324,8 @@ The project is already set up; these steps are for a new Supabase project. Run t
 13. Before real visitors arrive, connect a mail service under Authentication → Emails → SMTP Settings. Supabase's built-in sender only delivers to the project's own team, a few mails an hour.
 14. Set monthly spending limits in the Anthropic Console and on OpenAI's platform. The daily caps limit the volume; the spending limits are the hard stop.
 
+**Gender and age.** `profil.html` asks for Kön and Ålder, both optional. The age is stored as a birth year ([the migration](supabase/migrations/20261203140000_profile_gender_age.sql)). Only the age reaches Claude, and only for visitors under 20 or 65 and older ([preferences.ts](supabase/functions/_shared/preferences.ts)); gender is never sent. The counts are three views in the schema `stats`, which visitors can't reach: open them in the dashboard's Table Editor (schema `stats`), or in the SQL editor with `select * from stats.users_by_gender_and_age;`. Deploy in this order: `npx supabase db push --remote`, then `npx supabase functions deploy generate-recipe`, then publish the site. Before the migration, `profil.html` can't load anyone's profile, and the new `generate-recipe` leaves out everyone's preferences.
+
 Optional secrets change how the functions behave without a new deploy. They are explained where they are read, in `supabase/functions/_shared/`:
 
 | Secrets | Read in | Used for |

@@ -2,7 +2,8 @@
 // after account.js, using its window.restfestAccount and the plain scripts' globals ($, assetUrl,
 // dietTags, impliedTags, recipeTagLabels, faIcon, escapeHtml, showToast).
 //
-// profil.html: the name and the preferences in the visitor's row of the profiles table. The database
+// profil.html: the name, gender, age and preferences in the visitor's row of the profiles table. The
+// age is stored as a birth year (ageFromBirthYear in lib/account-helpers.js). The database
 // decides what can be stored (supabase/migrations/…_accounts.sql); the form keeps to the same limits.
 // konto.html: the sign-in itself, which is Supabase Auth: the email address, the mobile number and the
 // password, and deleting the account (the delete-account function).
@@ -10,7 +11,9 @@
 import { busy, checked, emailValue, problem, show } from "./account-forms.js";
 import {
   addFood,
+  ageFromBirthYear,
   authErrorText,
+  birthYearFromAge,
   loginMethods,
   loginMethodsText,
   passwordProblem,
@@ -35,6 +38,9 @@ async function profilePage(db, user) {
   const avoidError = $("[data-avoid-error]");
   const savedText = $("[data-profile-saved]");
   const servingsInput = form.elements.namedItem("servings");
+  const genderInput = form.elements.namedItem("gender");
+  const ageInput = form.elements.namedItem("age");
+  const ageError = $("[data-age-error]");
   const servingsDown = $('[data-servings-step="down"]', form);
   const servingsUp = $('[data-servings-step="up"]', form);
   let avoid = [];
@@ -86,7 +92,9 @@ async function profilePage(db, user) {
     row = checked(
       await db
         .from("profiles")
-        .select("display_name, diets, avoid, servings, max_cooking_minutes")
+        .select(
+          "display_name, gender, birth_year, diets, avoid, servings, max_cooking_minutes",
+        )
         .eq("id", user.id)
         .maybeSingle(),
     );
@@ -95,6 +103,8 @@ async function profilePage(db, user) {
     return;
   }
   form.elements.namedItem("display_name").value = row?.display_name ?? "";
+  genderInput.value = row?.gender ?? "";
+  ageInput.value = ageFromBirthYear(row?.birth_year) ?? "";
   for (const input of dietInputs)
     input.checked = (row?.diets ?? []).includes(input.value);
   followDiets();
@@ -159,6 +169,18 @@ async function profilePage(db, user) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     show(savedText, "");
+    // An age the form doesn't take is shown beside the field, where the keyboard goes, rather than in
+    // the box by the save button, which is out of sight on a phone.
+    if (!ageInput.validity.valid) {
+      show(
+        ageError,
+        `Skriv en ålder mellan ${ageInput.min} och ${ageInput.max} år, eller lämna fältet tomt.`,
+        ageInput,
+      );
+      ageInput.focus();
+      return;
+    }
+    show(ageError, "");
     busy(form, $("[data-profile-error]"), async () => {
       if (!servingsInput.validity.valid)
         throw problem(
@@ -184,6 +206,10 @@ async function profilePage(db, user) {
           .from("profiles")
           .update({
             display_name: name || null,
+            gender: genderInput.value || null,
+            birth_year: ageInput.value
+              ? birthYearFromAge(Number(ageInput.value))
+              : null,
             diets: dietInputs
               .filter((input) => input.checked)
               .map((input) => input.value),

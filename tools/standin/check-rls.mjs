@@ -89,6 +89,39 @@ for (const [name, sql] of [
   check(`the profile refuses ${name}`, typeof r === 'string' && /check constraint/.test(r), r);
 }
 
+// Gender and age (…_profile_gender_age.sql): the visitor's own to set, counted in schema stats, which
+// only the owner reads (the dashboard).
+r = await as('authenticated', A, `update profiles set gender = 'woman', birth_year = 1990 where id = '${A}' returning gender, birth_year`);
+check('A can save gender and birth year', Array.isArray(r) && r.length === 1 && r[0].gender === 'woman' && r[0].birth_year === 1990, r);
+r = await as('authenticated', A, `update profiles set gender = null, birth_year = null where id = '${A}' returning gender, birth_year`);
+check('A can clear gender and birth year', Array.isArray(r) && r.length === 1 && r[0].gender === null && r[0].birth_year === null, r);
+for (const [name, sql] of [
+  ['an unknown gender', `update profiles set gender = 'female' where id = '${A}'`],
+  ['birth year 1800', `update profiles set birth_year = 1800 where id = '${A}'`]
+]) {
+  r = await as('authenticated', A, sql);
+  check(`the database refuses ${name}`, typeof r === 'string' && /check constraint/.test(r), r);
+}
+r = await as('authenticated', A, `update profiles set gender = 'man' where id = '${B}' returning id`);
+check("A cannot change B's gender", Array.isArray(r) && r.length === 0, r);
+for (const [role, uid] of [['anon', null], ['authenticated', A]]) {
+  r = await as(role, uid, `select * from stats.users_by_gender`);
+  check(`${role} cannot read the statistics`, denied(r), r);
+}
+{
+  const year = new Date().getFullYear();
+  await db.exec(`update profiles set gender = 'woman', birth_year = ${year - 36} where id = '${A}';
+    update profiles set gender = null, birth_year = null where id = '${B}';`);
+  r = (await db.query(`select gender, age_group, users::int from stats.users_by_gender_and_age`)).rows;
+  check('the statistics count gender and age group together',
+    JSON.stringify(r) === JSON.stringify([{ gender: 'Kvinna', age_group: '30–39', users: 1 }, { gender: 'Ej angivet', age_group: 'Ej angivet', users: 1 }]), r);
+  r = (await db.query(`select age_group from stats.users_by_age`)).rows.map(row => row.age_group);
+  check('the age groups come youngest first, unknown last', JSON.stringify(r) === '["30–39","Ej angivet"]', r);
+  r = (await db.query(`select gender, users::int from stats.users_by_gender`)).rows;
+  check('the genders come in the form\'s order, unknown last', JSON.stringify(r) === JSON.stringify([{ gender: 'Kvinna', users: 1 }, { gender: 'Ej angivet', users: 1 }]), r);
+  await db.exec(`update profiles set gender = null, birth_year = null`);
+}
+
 r = await as('authenticated', A, `insert into saved_recipes (recipe_id) values ('01-rodbetspytt'), ('29-shakshuka') returning user_id`);
 check('A hearts archive recipes; user_id defaults to A', Array.isArray(r) && r.length === 2 && r.every(row => row.user_id === A), r);
 r = await as('authenticated', A, `insert into saved_recipes (user_id, recipe_id) values ('${B}', '01-rodbetspytt')`);

@@ -1,6 +1,7 @@
 ---js
-// profil.html: a signed-in visitor's name and preferences (diets, foods they don't eat, portions, time),
-// which Claude follows when it writes them a new recipe. Built only when the site has accounts
+// profil.html: a signed-in visitor's name, gender and age, and preferences (diets, foods they don't eat,
+// portions, time), which Claude follows when it writes them a new recipe. Gender and age are counted in
+// the dashboard (schema stats); of the two, only age reaches Claude. Built only when the site has accounts
 // (accountPages in eleventy.config.js). src/js/profile.js; README.md, "Supabase and AI features".
 const layout = 'layouts/base.njk';
 const title = 'Profil';
@@ -27,12 +28,38 @@ const permalink = 'profil.html';
 
       <form class="account-form profile-layout" data-profile-form novalidate hidden>
         <div class="profile-main">
-          <section class="account-panel add-card" aria-labelledby="profile-about-title">
+          <section class="account-panel add-card profile-about-panel" aria-labelledby="profile-about-title">
             <h2 id="profile-about-title">Lite om dig</h2>
-            <div class="account-field">
-              <label for="profile-name">Namn <span class="account-optional">(valfritt)</span></label>
-              <input id="profile-name" name="display_name" type="text" autocomplete="name" maxlength="80" placeholder="Vad heter du?">
+            <p class="account-panel-intro">Allt här är valfritt. Kön och ålder hjälper oss att se vilka som använder sidan, och åldern påverkar nya recept lite grann.</p>
+            {#- Kön's keys and labels are the database's too (supabase/migrations/…_profile_gender_age.sql,
+                test/profile-fields.test.js). The age is stored as a birth year (lib/account-helpers.js). #}
+            <div class="profile-about-fields">
+              <div class="account-field profile-name">
+                <label for="profile-name">Namn</label>
+                <input id="profile-name" name="display_name" type="text" autocomplete="name" maxlength="80" placeholder="Vad heter du?">
+              </div>
+              <div class="account-field">
+                <label for="profile-gender">Kön</label>
+                <span class="account-select">
+                  <select id="profile-gender" name="gender" autocomplete="sex">
+                    <option value="">Välj</option>
+                    <option value="woman">Kvinna</option>
+                    <option value="man">Man</option>
+                    <option value="other">Annat</option>
+                    <option value="undisclosed">Vill ej uppge</option>
+                  </select>
+                  <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </span>
+              </div>
+              <div class="account-field">
+                <label for="profile-age">Ålder</label>
+                <span class="account-unit">
+                  <input id="profile-age" name="age" type="number" min="13" max="110" step="1" inputmode="numeric" placeholder="–">
+                  <span class="account-unit-label" aria-hidden="true">år</span>
+                </span>
+              </div>
             </div>
+            <p class="account-error" role="alert" data-age-error hidden></p>
           </section>
 
           <section class="account-panel pantry-panel">

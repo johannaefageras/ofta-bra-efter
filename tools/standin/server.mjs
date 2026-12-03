@@ -28,7 +28,7 @@ function reset() {
     // phone, pendingPhone}. Numbers are kept as "+46…".
     users: new Map(),
     tokens: new Map(),       // access token → the user's key in `users`
-    profiles: new Map(),     // user id → {display_name, diets, avoid, servings, max_cooking_minutes}
+    profiles: new Map(),     // user id → {display_name, diets, avoid, servings, max_cooking_minutes, gender, birth_year}
     saved: [],               // {user_id, recipe_id, created_at}
     savedGenerated: [],      // {user_id, recipe_id, created_at}
     shopping: new Map(),     // list id → items, receipts and tombstones
@@ -56,7 +56,7 @@ const now = () => new Date(clock += 1000).toISOString();
 function addUser(email, password, { confirmed = true, name = '', providers = ['email'], phone = '' } = {}) {
   const user = { id: randomUUID(), email, password, confirmed, data: { display_name: name }, providers, phone, pendingPhone: '' };
   state.users.set(userKey(user), user);
-  state.profiles.set(user.id, { display_name: name || null, diets: [], avoid: [], servings: null, max_cooking_minutes: null });
+  state.profiles.set(user.id, { display_name: name || null, diets: [], avoid: [], servings: null, max_cooking_minutes: null, gender: null, birth_year: null });
   return user;
 }
 const userKey = user => user.email || user.phone;

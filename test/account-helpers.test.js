@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  addFood, applyQueue, authErrorText, heartsToQueue, intendedSave, loginMethods, loginMethodsText, passwordProblem,
+  addFood, ageFromBirthYear, applyQueue, authErrorText, birthYearFromAge, heartsToQueue, intendedSave, loginMethods, loginMethodsText, passwordProblem,
   phoneDisplay, phoneNumber, queueChange, refusedForGood, resumeQueue, safeReturnPath, saveIntent, sendQueue,
   signedInAs, signInPage, stashQueue, withoutSent
 } from '../lib/account-helpers.js';
@@ -201,6 +201,18 @@ test('addFood ignores empty names and ones already in the list', () => {
 test('addFood refuses the 31st food', () => {
   const full = Array.from({length: 30}, (_, i) => `mat ${i}`);
   assert.deepEqual(addFood(full, 'en till'), {list: full, problem: 'Listan rymmer 30 råvaror. Ta bort någon för att lägga till en ny.'});
+});
+
+// Ålder on profil.html: the age typed is stored as a birth year.
+const dec = new Date(2026, 11, 3), jan = new Date(2027, 0, 1);
+test('a birth year is shown as an age that grows by itself', () => {
+  assert.equal(ageFromBirthYear(1990, dec), 36);
+  assert.equal(ageFromBirthYear(1990, jan), 37);
+  for (const bad of [null, undefined, '1990', 1990.5]) assert.equal(ageFromBirthYear(bad, dec), null, String(bad));
+});
+
+test('an age typed and shown again is the same age', () => {
+  for (const age of [13, 36, 110]) assert.equal(ageFromBirthYear(birthYearFromAge(age, dec), dec), age);
 });
 
 test('authErrorText explains when a fresh sign-in is needed', () => {

@@ -60,6 +60,52 @@
   color: var(--muted);
   opacity: 1;
 }
+/* A dropdown drawn like the text fields, with the site's chevron in place of the browser's arrow, and
+   a number field with its unit inside on the right ("år"), without the browser's spin buttons. */
+.account-select,
+.account-unit {
+  position: relative;
+  display: block;
+}
+.account-select > select {
+  appearance: none;
+  padding-right: 42px;
+  color: inherit;
+  cursor: pointer;
+}
+/* "Välj" reads as a placeholder. The answers in the open list keep the text colour, which some
+   browsers would otherwise take from the select. */
+.account-select > select:has(option[value=""]:checked) {
+  color: var(--muted);
+}
+.account-select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+.account-select > .fa-chevron-down,
+.account-unit-label {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.account-select > .fa-chevron-down {
+  font-size: 14px;
+}
+.account-unit-label {
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+.account-unit > input {
+  padding-right: 40px;
+  appearance: textfield;
+}
+.account-unit > input::-webkit-inner-spin-button,
+.account-unit > input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
 .account-hint {
   margin-top: 8px;
   color: var(--muted);
@@ -828,6 +874,36 @@ body:has(> :is(.book-page, .shopping-page)) > :is(.site-header, .site-footer) {
 }
 .profile-servings-stepper {
   margin: 0;
+}
+/* Namn, Kön and Ålder: one row when the panel has room, Namn above the other two when it has less, and
+   one field per row on the narrowest phones. Measured on the panel, which sits in the narrower left
+   column from 800px up. Ålder keeps its short width, so Kön has room for "Vill ej uppge" beside it on
+   a 375px phone. */
+.profile-about-panel {
+  container-type: inline-size;
+}
+.profile-about-fields {
+  display: grid;
+  gap: 14px 12px;
+}
+.profile-about-panel > .account-error {
+  margin-top: 12px;
+}
+@container (min-width: 290px) {
+  .profile-about-fields {
+    grid-template-columns: minmax(0, 1fr) 7rem;
+  }
+  .profile-about-fields > .profile-name {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 540px) {
+  .profile-about-fields {
+    grid-template-columns: minmax(0, 1fr) 10.5rem 7rem;
+  }
+  .profile-about-fields > .profile-name {
+    grid-column: auto;
+  }
 }
 .profile-time-card {
   display: flex;

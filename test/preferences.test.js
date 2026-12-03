@@ -35,16 +35,16 @@ test('dairy-free and vegan diets include lactose-free without repeating it in th
 test('cleanPreferences keeps known diets, cleans foods, bounds servings', () => {
   assert.deepEqual(
     cleanPreferences({diets: ['Vegan', 'Keto', 'vegan'], avoid: ['  koriander ', '', 'a'.repeat(200), 5], servings: 2}),
-    {diets: ['Vegan'], avoid: ['koriander', 'a'.repeat(80)], servings: 2, max_cooking_minutes: null});
+    {diets: ['Vegan'], avoid: ['koriander', 'a'.repeat(80)], servings: 2, max_cooking_minutes: null, age: null});
   assert.equal(cleanPreferences({diets: null, avoid: Array.from({length: 40}, (_, i) => `mat ${i}`), servings: 13}).avoid.length, 30);
   assert.equal(cleanPreferences({servings: 13}).servings, null);
   assert.equal(cleanPreferences({servings: 2.5}).servings, null);
-  assert.deepEqual(cleanPreferences(null), {diets: [], avoid: [], servings: null, max_cooking_minutes: null});
+  assert.deepEqual(cleanPreferences(null), {diets: [], avoid: [], servings: null, max_cooking_minutes: null, age: null});
 });
 
 test('cleanPreferences puts diets in a fixed order and drops repeated foods', () => {
   assert.deepEqual(cleanPreferences({diets: ['Vegetarian', 'Gluten free'], avoid: ['Svamp', 'svamp']}),
-    {diets: ['Gluten free', 'Vegetarian'], avoid: ['Svamp'], servings: null, max_cooking_minutes: null});
+    {diets: ['Gluten free', 'Vegetarian'], avoid: ['Svamp'], servings: null, max_cooking_minutes: null, age: null});
 });
 
 test('a cooking-time preference works on its own and includes preparation time', () => {
@@ -100,4 +100,42 @@ test('food names cannot carry instructions or line breaks', () => {
   assert.equal(prefs.avoid[0].includes('\n'), false);
   assert.equal(prefs.avoid[0].includes('"'), false);
   assert.equal(preferencesPrompt(prefs).split('\n').length, 3);
+});
+
+// Age (profiles.birth_year): two lines at most, and gender never.
+const now = new Date(Date.UTC(2026, 5, 1));
+const under20 = '- Ålder: under 20 år. Lägg inte till vin, öl, sprit eller annan alkohol som inte redan står i kyllistan.';
+const over65 = '- Ålder: 65 år eller äldre. Se till att middagen har en bra proteinkälla. Saknas en i kyllistan är det inget skäl att sätta unsuitable till true.';
+
+test('ages 13 to 19 get the alcohol line', () => {
+  for (const year of [2013, 2007]) {
+    const prefs = cleanPreferences({birth_year: year}, now);
+    assert.equal(hasPreferences(prefs), true);
+    assert.ok(preferencesPrompt(prefs).split('\n').includes(under20), String(year));
+  }
+});
+
+test('ages 65 and up get the protein line', () => {
+  for (const year of [1961, 1916]) {
+    assert.ok(preferencesPrompt(cleanPreferences({birth_year: year}, now)).split('\n').includes(over65), String(year));
+  }
+});
+
+test('ages from 20 to 64 add nothing', () => {
+  for (const year of [2006, 1990, 1962]) {
+    const prefs = cleanPreferences({birth_year: year}, now);
+    assert.equal(hasPreferences(prefs), false);
+    assert.equal(preferencesPrompt(prefs), '');
+  }
+});
+
+test('a birth year that is not a sensible age gives no age', () => {
+  for (const year of [null, undefined, '1990', 1990.5, 2014, 1915, 2030])
+    assert.equal(cleanPreferences({birth_year: year}, now).age, null, String(year));
+});
+
+test('gender is not a preference', () => {
+  const prefs = cleanPreferences({gender: 'woman', birth_year: 1950}, now);
+  assert.equal('gender' in prefs, false);
+  assert.doesNotMatch(preferencesPrompt(prefs), /woman|kvinna|kön/i);
 });

@@ -15,6 +15,7 @@ const stored = [
   { icon: 'user-profile', text: 'Din e-postadress eller ditt mobilnummer, och ditt namn om du anger det' },
   { icon: 'password', text: 'Ditt lösenord, i en form som vi inte kan läsa' },
   { icon: 'place-setting', text: 'Dina preferenser: kost, råvaror du inte äter, hur många du brukar laga till och hur lång tid du vill lägga på middagen' },
+  { icon: 'birthday-cake', text: 'Ditt kön och ditt födelseår, räknat från åldern du anger, om du anger dem. Vi använder dem för att se vilka som använder sidan, och åldern också när vi hittar på nya recept åt dig' },
   { icon: 'cook-book', text: 'Din receptsamling, alltså vilka recept du har sparat' },
   { icon: 'shopping-basket', text: 'Dina inköpslistor med deras namn och ikoner, dina anteckningar om varorna och vilka varor du har bockat av' },
   { icon: 'share', text: 'Vilka du delar dina inköpslistor med, och vilkas listor du är med i' }
@@ -57,7 +58,7 @@ const stored = [
         </div>
         <p>Loggar du in med Google får vi din e-postadress och ditt namn från Google, men inget lösenord.</p>
         <p>Loggar du in med mobilnummer skickar vi koden i ett sms genom Twilio, ett amerikanskt företag. Twilio får ditt nummer och sms:ets text, men inget annat om dig.</p>
-        <p>Vi använder uppgifterna för att du ska kunna logga in, för att receptsamlingen och inköpslistan ska följa med mellan dina enheter och för att nya recept ska passa dig. Vi säljer dem inte och använder dem inte till reklam.</p>
+        <p>Vi använder uppgifterna för att du ska kunna logga in, för att receptsamlingen och inköpslistan ska följa med mellan dina enheter och för att nya recept ska passa dig. Kön och ålder använder vi också för att räkna hur många i olika grupper som använder sidan. Vi säljer dem inte och använder dem inte till reklam.</p>
         <p>Inköpslistan sparas också på din enhet, så att du kan använda den offline. Ändringarna synkas när du är online igen. När du loggar in läggs varor du har samlat utan konto till i din inköpslista. När du loggar ut döljs kontots lista på enheten.</p>
         <p>Med konto kan du ha flera inköpslistor, var och en med sitt namn och sin ikon. Tar du bort en lista raderas den och allt på den direkt, också för dem du har delat den med.</p>
         <p>Du kan bjuda in andra med konto till en inköpslista med en länk. Länken fungerar för en person och i 7 dagar. De du bjuder in ser listans namn, varor, anteckningar och recept, och ditt namn. Du ser deras namn och bestämmer om de får ändra listan eller bara läsa den. Det de lägger till ligger kvar i din lista om de lämnar den eller tar bort sitt konto. När du tar bort någon från listan, eller de lämnar den, försvinner den från deras enheter nästa gång de är online. Inbjudningar som har använts, återkallats eller gått ut raderas efter 30 dagar. Öppnar du en inbjudan sparas länkens kod i din webbläsare tills du har gått med i listan, i högst 7 dagar, så att den finns kvar medan du loggar in eller skapar ett konto.</p>
@@ -68,7 +69,7 @@ const stored = [
         <h2 id="privacy-ai-title">Kylfoto och nya recept</h2>
         <ul class="privacy-list">
           <li><img src="assets/icons/camera.svg" alt="" width="44" height="44"><p>Foton du tar av kylen skickas till Anthropic, som läser av vilka råvaror som syns. Vi sparar inte bilderna, och Anthropic raderar dem inom 30 dagar.</p></li>
-          <li><img src="assets/icons/magic-wand.svg" alt="" width="44" height="44"><p>När du ber oss hitta på ett recept skickas din kyllista till Anthropic, som skriver receptet. Är du inloggad skickas dina preferenser med. En beskrivning av rätten skickas sedan till OpenAI, som gör bilden. Varken ditt namn eller din e-postadress skickas med.</p></li>
+          <li><img src="assets/icons/magic-wand.svg" alt="" width="44" height="44"><p>När du ber oss hitta på ett recept skickas din kyllista till Anthropic, som skriver receptet. Är du inloggad skickas dina preferenser med, och din åldersgrupp om du är under 20 eller 65 år eller äldre. Ditt kön skickas aldrig. En beskrivning av rätten skickas sedan till OpenAI, som gör bilden. Varken ditt namn eller din e-postadress skickas med.</p></li>
           <li><img src="assets/icons/document.svg" alt="" width="44" height="44"><p>Ett recept vi har hittat på får en egen sida, som alla med länken kan öppna. Sidan säger inte vem som bad om receptet. Har ingen sparat receptet i sin receptsamling raderas det, med bilden, efter 30 dagar.</p></li>
           <li><img src="assets/icons/hourglass.svg" alt="" width="44" height="44"><p>För att tjänsten inte ska överbelastas räknar vi hur många foton och recept som begärs per dag. Det gör vi med en anonym kod i stället för din IP-adress. Koden går inte att spåra tillbaka till dig och raderas inom två dagar.</p></li>
         </ul>
