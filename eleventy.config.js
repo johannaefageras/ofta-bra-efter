@@ -66,7 +66,7 @@ const recipes = api => api.getFilteredByGlob('src/recept/*.md')
   .sort((a, b) => parseInt(a.fileSlug, 10) - parseInt(b.fileSlug, 10));
 
 // Sign-in, the recipe book and the pages around them (README.md, "Supabase and AI features").
-const accountPages = ['logga-in', 'nytt-losenord', 'receptbok', 'profil', 'konto', 'integritet', 'inbjudan'];
+const accountPages = ['logga-in', 'nytt-losenord', 'receptbok', 'profil', 'intervju', 'konto', 'integritet', 'inbjudan'];
 
 export default function (eleventyConfig) {
   // The account pages are built only when the site has accounts (src/_data/ai.js): without a

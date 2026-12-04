@@ -46,6 +46,7 @@ const accountPages = [
   "nytt-losenord.html",
   "receptbok.html",
   "profil.html",
+  "intervju.html",
   "konto.html",
   "integritet.html",
   "inbjudan/index.html",
@@ -274,6 +275,13 @@ test("with a publishable key every page gets the account button and the account 
       `${page} is marked in the account menu`,
     );
   }
+  const interview = site.read("intervju.html");
+  assert.match(interview, /<meta name="robots" content="noindex">/, "intervju.html is kept out of search engines");
+  assert.ok(
+    interview.includes('<script type="module" src="js/interview.js"></script>'),
+    "intervju.html loads interview.js",
+  );
+  assert.ok(interview.includes('href="css/interview.css"'), "intervju.html links interview.css");
   const shopping = site.read("inkopslista.html");
   assert.match(shopping, /<meta name="robots" content="noindex">/);
   assert.ok(
@@ -441,4 +449,12 @@ test("recipe headings mark where a loanword compound may break, and nothing else
   // The page title, the sharing preview, the structured data and the search index.
   assert.ok(!recipe.replace(/<h1[\s\S]*?<\/h1>/, "").includes(shy));
   assert.ok(!site.read("data/recipe-index.js").includes(shy));
+});
+
+// Review Focus 4 in the interview plan: a sign-in that ran out mid-interview shows the signed-out view
+// rather than an error. Page scripts are checked by their source here, as elsewhere without a browser.
+test("the interview page treats 401 as signed out", () => {
+  const source = readFileSync(join(root, "src/js/interview.js"), "utf8");
+  assert.match(source, /status === 401/, "interview.js looks for a 401");
+  assert.match(source, /showSignedOut\(\)/, "and shows the signed-out view");
 });

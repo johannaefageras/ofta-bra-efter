@@ -34,8 +34,9 @@ const shellUrls = new Set(
 );
 const offlinePage = new URL("offline", scope).href;
 const limits = { page: 100, photo: 200, file: 200 };
-// Signing in and account settings: always from the network, and never kept.
-const neverKept = new Set(["logga-in", "nytt-losenord", "konto", "profil"]);
+// Signing in, account settings and Restreportern's interview (which needs the network for every
+// answer): always from the network, and never kept.
+const neverKept = new Set(["logga-in", "nytt-losenord", "konto", "profil", "intervju"]);
 // How long to wait for the network before a kept copy is used instead. Without a kept copy the
 // worker waits as long as the browser does: a slow answer is better than none.
 const patience = 5000;

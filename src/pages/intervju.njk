@@ -1,0 +1,87 @@
+---js
+// intervju.html: Restreportern, the site's interviewer, asks a signed-in visitor what they have at home
+// and what they feel like, one question at a time, then writes them a recipe (the interview Edge
+// Function). Three states, which src/js/interview.js picks between: signed out, the intro, and the
+// interview itself (layout C in docs/superpowers/specs/2026-12-04-recipe-interview-layout.png). Built
+// only when the site has accounts (accountPages in eleventy.config.js). README.md, "Restreportern".
+const layout = 'layouts/base.njk';
+const title = 'Restreportern';
+const description = 'Berätta för Restreportern vad du har hemma och vad du är sugen på, så skriver den ett recept åt dig.';
+const noindex = true;
+const modules = ['interview.js'];
+const stylesheets = ['account.css', 'interview.css'];
+const permalink = 'intervju.html';
+---
+  <main id="main" class="wrap account-page interview-page">
+    <header class="greeting interview-greeting" data-interview-greeting>
+      <div>
+        <h1 id="interview-title"><span class="marker">Restreportern.</span></h1>
+        <p class="greeting-intro">En reporter på resterbeatet. Den frågar vad du har hemma och vad du är sugen på, och skriver sedan ett recept åt dig.</p>
+      </div>
+      <div class="greeting-aside" aria-hidden="true">
+        <div class="doodle-lineup"><img src="assets/icons/notes.svg" alt="" width="64" height="64"></div>
+      </div>
+    </header>
+
+    <p class="account-status" role="status" data-interview-wait>Hämtar intervjun …</p>
+
+    <section class="interview-intro" data-interview-signed-out hidden aria-labelledby="interview-title">
+      <p>Intervjun sparas med ditt konto, och receptet hamnar i din receptbok. Logga in för att börja.</p>
+      <a class="button primary" href="logga-in" data-interview-login>Logga in</a>
+    </section>
+
+    <section class="interview-intro" data-interview-intro hidden aria-labelledby="interview-title">
+      <div class="interview-card">
+        <div class="interview-byline">
+          <img src="assets/icons/notes.svg" alt="" width="44" height="44">
+          <p class="interview-label">Restreportern</p>
+        </div>
+        <p class="interview-question">Hej! Jag samlar på middagar som ingen har lagat än. Berätta vad som finns hemma och vad du är sugen på, så skriver jag ett recept åt dig.</p>
+      </div>
+      <p class="interview-small">Det tar ett par minuter och räknas som ett av dagens nya recept. Jag börjar med det som står i din kyllista.</p>
+      <button type="button" class="button primary" data-interview-start>Börja intervjun</button>
+      <p class="account-status" role="status" data-interview-intro-status></p>
+    </section>
+
+    <section class="interview" data-interview hidden aria-label="Intervjun">
+      <section class="interview-so-far" data-so-far hidden aria-labelledby="interview-so-far-title">
+        <h2 id="interview-so-far-title" class="interview-label">Hittills</h2>
+        <ol data-so-far-list></ol>
+      </section>
+
+      <article class="interview-card" data-interview-card aria-labelledby="interview-question">
+        <div class="interview-byline">
+          <img src="assets/icons/notes.svg" alt="" width="44" height="44">
+          <p><span class="interview-label">Restreportern</span> <span class="interview-number" data-question-number></span></p>
+        </div>
+        <p class="interview-question" id="interview-question" data-question></p>
+        <p class="interview-status" role="status" data-interview-status></p>
+      </article>
+
+      <div class="interview-suggestions" data-suggestions></div>
+
+      <form class="interview-write" data-answer-form>
+        <label class="sr-only" for="interview-answer">Ditt svar</label>
+        <textarea id="interview-answer" name="message" rows="2" maxlength="500" placeholder="Eller skriv själv …" autocomplete="off"></textarea>
+        <div class="interview-actions">
+          <button type="button" class="text-button" data-finish disabled>Skriv receptet nu <span aria-hidden="true">→</span></button>
+          <button type="submit" class="button primary" data-say>Svara</button>
+        </div>
+      </form>
+
+      <div class="interview-dead-end" data-dead-end hidden>
+        <p>Restreportern har fått alla svar den kan ta emot, men vet inte vad du har hemma. Börja om och berätta vad som finns i kylen.</p>
+        <button type="button" class="button primary" data-restart>Börja om</button>
+      </div>
+
+      <aside class="interview-notes" data-notes hidden aria-labelledby="interview-notes-title">
+        <span class="interview-label" id="interview-notes-title">Anteckningar</span>
+        <span data-notes-text></span>
+      </aside>
+
+      <p class="interview-restart" data-restart-line>
+        <button type="button" class="text-button" data-restart>Börja om</button>
+        <span>Räknas som en ny intervju.</span>
+      </p>
+    </section>
+  </main>

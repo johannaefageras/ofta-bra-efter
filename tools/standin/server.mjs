@@ -13,11 +13,16 @@
 // kept in `sms`, which GET /__state shows. Shopping lists, several per account and shared, work as the
 // database's functions do (supabase/migrations/…_shared_shopping_lists.sql, …_several_shopping_lists.sql,
 // …_shopping_list_icons.sql and …_shopping_list_descriptions.sql), with the limit on lists but not the others.
+// Restreportern's interview (supabase/functions/interview) follows a fixed script of four turns, the
+// last of them ready; POST /__control {interviewDelay: ms} makes each answer wait, so the waiting can be
+// seen, and {stuckInterview: email} gives that account an interview with every answer used and nothing
+// from home to cook with.
 import { createServer } from 'node:http';
 import { randomInt, randomUUID, randomBytes } from 'node:crypto';
 import { applyShoppingChanges } from '../../lib/shopping-sync.js';
 import { validateShoppingCopy } from '../../lib/shopping-copy.js';
 import { listIcons } from '../../src/js/list-icons.js';
+import { canFinish, publicInterview } from '../../supabase/functions/_shared/interview.ts';
 
 const port = Number(process.argv[2] ?? 54399);
 const b64 = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -46,6 +51,8 @@ function reset() {
     mails: [],               // [{type, email}]
     sms: [],                 // [{type: 'sms' | 'phone_change', phone, code, used}]
     smsFail: false,          // true → sending a code fails, as when Twilio refuses
+    interviews: new Map(),   // id → {id, user_id, status, messages, visitor_turns, brief, recipe_id}
+    interviewDelay: 0,       // ms each interview answer waits
     deleted: []
   };
 }
@@ -99,6 +106,60 @@ function recipeDoc(title) {
     pantryKeys: ['potatis'], ingredients: [{ items: [{ name: '800 g potatis', key: 'potatis' }, { name: '1 tsk salt', basic: true }] }],
     steps: ['Koka potatisen.', 'Servera.'], tips: [], sections: [], imagePrompt: 'Potatoes.'
   };
+}
+
+// Restreportern's lines, one per turn: the opening question, two more, and the wrap-up.
+const interviewScript = [
+  { reply: 'Hej, jag är Restreportern, och jag samlar på middagar som ingen har lagat än. Finns det något mer hemma som borde tas om hand?', short: 'Något mer att ta hand om?', suggestions: ['Nej, det är allt', 'Lite ris från igår'], wishes: '' },
+  { reply: 'Gårdagens ris är guld. Får det kosta en tur till affären, eller lagar vi med det som finns?', short: 'Affären eller det som finns?', suggestions: ['Bara det som finns', 'En tur till affären går bra'], wishes: '' },
+  { reply: 'Då håller vi oss hemma. Värmande eller med lite sting?', short: 'Värmande eller sting?', suggestions: ['Värmande', 'Sting'], wishes: 'Bara det som finns hemma.' },
+  { reply: 'Då skriver jag ihop ett hett stekt ris med chorizo och purjolök.', short: '', suggestions: [], wishes: 'Bara det som finns hemma, gärna med sting.', ready: true },
+];
+const interviewTurns = 12;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function interview(user, body) {
+  if (!user) return [401, { error: 'Logga in för att prata med Restreportern.' }];
+  const mine = [...state.interviews.values()].filter(row => row.user_id === user.id);
+  const shown = row => publicInterview(row, interviewTurns);
+  if (body.action === 'load') {
+    const row = mine.findLast(row => row.status !== 'done');
+    return [200, { interview: row ? shown(row) : null }];
+  }
+  await wait(state.interviewDelay);
+  if (body.action === 'start') {
+    for (const row of mine) row.status = 'done';
+    const turn = interviewScript[0];
+    const pantry = (body.pantry ?? []).map(name => name[0].toUpperCase() + name.slice(1));
+    const row = { id: randomUUID(), user_id: user.id, status: 'open', visitor_turns: 0, recipe_id: null,
+      messages: [{ from: 'writer', text: turn.reply, short: turn.short, suggestions: turn.suggestions }], brief: { pantry, wishes: '' } };
+    state.interviews.set(row.id, row);
+    return [200, { interview: shown(row) }];
+  }
+  const row = state.interviews.get(body.id);
+  if (!row || row.user_id !== user.id) return [404, { error: 'Intervjun finns inte.' }];
+  if (row.status === 'done') return [409, { error: 'Intervjun är redan klar.' }];
+  if (body.action === 'say') {
+    const message = String(body.message ?? '').trim();
+    if (!message) return [400, { error: 'Skriv något först.' }];
+    if (row.visitor_turns >= interviewTurns) return [409, { error: 'Restreportern har fått alla svar den kan ta emot. Tryck på Skriv receptet nu.' }];
+    const turn = interviewScript[Math.min(row.visitor_turns + 1, interviewScript.length - 1)];
+    row.messages.push({ from: 'visitor', text: message }, { from: 'writer', text: turn.reply, short: turn.short, suggestions: turn.suggestions });
+    row.visitor_turns++;
+    row.brief = { pantry: [...new Set([...row.brief.pantry, 'Kokt ris'])], wishes: turn.wishes };
+    return [200, { interview: shown(row), ready: Boolean(turn.ready) }];
+  }
+  if (body.action === 'finish') {
+    if (!canFinish(row.brief)) return [400, { error: 'Berätta först om något du har hemma, så att receptet har något att utgå från.' }];
+    await wait(state.interviewDelay * 2);
+    const id = randomUUID();
+    const recipe = recipeDoc('Het risfräs');
+    state.generated.set(id, { recipe, image_status: 'pending', image_path: null, hidden: false, created_at: now() });
+    state.savedGenerated.push({ user_id: user.id, recipe_id: id, created_at: now() });
+    Object.assign(row, { status: 'done', recipe_id: id });
+    return [200, { id, recipe, saved: true, saveFor: user.id }];
+  }
+  return [400, { error: 'Fel sorts anrop.' }];
 }
 
 async function handle(req, url, body) {
@@ -280,6 +341,7 @@ async function handle(req, url, body) {
     const copy = state.shoppingCopies.get(q.get('code'));
     return copy ? [200, copy] : [404, { error: 'Listan finns inte. Be om en ny länk.' }];
   }
+  if (path === '/functions/v1/interview') return interview(user, body);
   if (path === '/functions/v1/generate-recipe') {
     if (state.unsuitable) return [422, { error: 'Det som finns i kyllistan passar inte dina preferenser. Lägg till fler råvaror, eller ändra preferenserna på din profil.' }];
     const id = randomUUID();
@@ -479,7 +541,16 @@ const sharingCalls = {
 
 function control(body) {
   if (body.reset) reset();
-  for (const key of ['fail', 'unsuitable', 'smsFail']) if (key in body) state[key] = body[key];
+  for (const key of ['fail', 'unsuitable', 'smsFail', 'interviewDelay']) if (key in body) state[key] = body[key];
+  if (body.stuckInterview) {
+    const id = randomUUID();
+    const messages = [];
+    for (let turn = 0; turn < interviewTurns; turn++) {
+      messages.push({ from: 'writer', text: 'Vad finns hemma i kväll?', short: 'Vad finns hemma?', suggestions: [] }, { from: 'visitor', text: 'Vet inte riktigt.' });
+    }
+    messages.push({ from: 'writer', text: 'Utan något hemifrån kan jag tyvärr inte skriva ett recept. Börja gärna en ny intervju när du har kollat i kylen.', short: '', suggestions: [] });
+    state.interviews.set(id, { id, user_id: state.users.get(body.stuckInterview).id, status: 'open', messages, visitor_turns: interviewTurns, brief: { pantry: [], wishes: '' }, recipe_id: null });
+  }
   for (const user of body.users ?? []) addUser(user.email, user.password, user);
   if (body.confirm) state.users.get(body.confirm).confirmed = true;
   for (const [email, ids] of Object.entries(body.saved ?? {})) for (const id of ids) state.saved.push({ user_id: state.users.get(email).id, recipe_id: id, created_at: now() });

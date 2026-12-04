@@ -172,9 +172,9 @@ test('the worker leaves other sites, the API, other methods and other files alon
   assert.equal(sw.fetch('assets/recipes/01-rodbetspytt-600.webp', { headers: { range: 'bytes=0-99' } }), undefined);
 });
 
-test('signing in and account settings always come from the network and are never kept', async () => {
+test('signing in, account settings and the interview always come from the network and are never kept', async () => {
   const sw = await started();
-  for (const path of ['logga-in', 'logga-in.html', 'nytt-losenord.html', 'konto', 'profil.html'])
+  for (const path of ['logga-in', 'logga-in.html', 'nytt-losenord.html', 'konto', 'profil.html', 'intervju', 'intervju.html'])
     assert.match(await (await sw.fetch(path, { navigate: true })).text(), /^network /);
   await sw.settle();
   assert.deepEqual(sw.kept(visitedCache), []);

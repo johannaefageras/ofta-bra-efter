@@ -7,6 +7,7 @@
                    tag pages, Mer än mat, the collections (Pasta, Örter, Tårtor, Scrollstopp) and
                    their pages, the recipe book and the guides
      account.css   sign-in, Profil and Konto, the recipe book, the shopping-list pages and Integritet
+     interview.css Restreportern's interview (intervju.html), after account.css
      guides.css    the guides
    A rule that pages of more than one family use stays here, and so does anything a recipe page
    uses, recipes being most of the site. A rule moved out of here comes after these, so check that

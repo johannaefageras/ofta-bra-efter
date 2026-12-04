@@ -1,0 +1,219 @@
+/* intervju.html (src/pages/intervju.njk), after account.css: Restreportern's interview, one question
+   at a time (layout C in docs/superpowers/specs/2026-12-04-recipe-interview-layout.png). Only the
+   site's variables, so dark.css covers it; the notes' butter ground is on its list of light grounds. */
+
+/* During the interview the question is the page: the title stays for screen readers only. */
+.interview-page.is-interviewing .interview-greeting {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.interview-greeting .doodle-lineup img {
+  width: 64px;
+  height: 64px;
+}
+
+.interview-label {
+  margin: 0;
+  font: var(--font-weight-medium) var(--text-label)/1.3 var(--font-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  font-feature-settings: var(--caps-features);
+}
+
+.interview-intro {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.interview-intro > p {
+  margin: 0;
+}
+.interview-small {
+  font-size: var(--text-ui);
+  color: var(--ink-soft);
+}
+
+.interview {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.interview-so-far {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.interview-so-far ol {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-ui);
+  line-height: 1.4;
+}
+.interview-so-far strong {
+  font-weight: var(--font-weight-bold);
+}
+
+.interview-card {
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--lavender-pale);
+}
+.interview-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.interview-byline img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.interview-byline p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.interview-number {
+  font: var(--font-weight-medium) var(--text-label)/1.3 var(--font-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  font-feature-settings: var(--caps-features);
+  color: var(--muted);
+}
+.interview-question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: clamp(22px, 5.8vw, 28px);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+  font-feature-settings: var(--display-features);
+  overflow-wrap: break-word;
+}
+.interview-status {
+  margin: 12px 0 0;
+  font-size: var(--text-ui);
+  color: var(--ink-soft);
+}
+.interview-status:empty {
+  display: none;
+}
+/* While Restreportern writes, the status breathes so the wait is visibly a wait. */
+.interview-card[aria-busy="true"] .interview-status {
+  animation: interview-waiting 1.4s ease-in-out infinite alternate;
+}
+@keyframes interview-waiting {
+  to { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interview-card[aria-busy="true"] .interview-status {
+    animation: none;
+  }
+}
+
+.interview-suggestions {
+  display: grid;
+  gap: 10px;
+}
+.interview-suggestions:empty {
+  display: none;
+}
+.interview-suggestion {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+.interview-write {
+  display: grid;
+  gap: 12px;
+}
+.interview-write textarea {
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  resize: vertical;
+}
+.interview-write textarea::placeholder {
+  color: var(--muted);
+}
+.interview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.interview-actions .text-button:disabled {
+  color: var(--muted);
+  text-decoration-color: var(--line);
+}
+.interview-actions .button {
+  margin-left: auto;
+  min-width: 96px;
+}
+
+.interview-dead-end {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.interview-dead-end p {
+  margin: 0;
+}
+
+.interview-notes {
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--butter);
+  font-size: var(--text-ui);
+  line-height: 1.45;
+}
+.interview-notes .interview-label {
+  margin-right: 6px;
+}
+
+.interview-restart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  margin: 0;
+  font-size: var(--text-ui);
+  color: var(--muted);
+}
+.interview-restart .text-button {
+  color: var(--ink);
+}
+
+/* On a phone the answer stays in reach above the keyboard while the conversation scrolls. */
+@media (max-width: 599px) {
+  .interview-write {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-block: 10px;
+    background: var(--paper);
+  }
+}

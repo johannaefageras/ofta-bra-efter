@@ -78,6 +78,7 @@
   .shopping-role-choice:has(> input:checked),
   .privacy-guest,
   .privacy-delete,
+  .interview-notes,
   .nav-menu-panel a:is(:hover, [aria-current="page"])
 ):not(:root) {
   --paper: #fff;
