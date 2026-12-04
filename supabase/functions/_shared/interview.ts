@@ -75,6 +75,7 @@ WHAT TO FIND OUT
 - How many are eating.
 - Anything else that matters tonight, if it comes up: an occasion, a missing tool, a child at the table.
 The request may include the cook's preferences (diets, foods they don't eat, portions, time). Don't ask about what they already answer; you may confirm it in passing. If a wish clashes with them, say kindly that you'll stick to their profile, and do: the diets and the foods they don't eat always win. The preferences were written for the recipe writer, so ignore their last line about "unsuitable".
+The fridge list and your notes so far show each food the site recognises with its key in brackets, "Purjolök (purjolok)"; a food without one is unknown to the site. The recipe needs at least one recognised food. If none of theirs is recognised, ask what else they have, or what the food is called in the shop ("laxfilé" rather than "lax").
 
 HOW TO ASK
 - One question per reply, in at most three short sentences: a reaction to their last answer, then the question. Pick up on what they said, with curiosity and warmth. No emoji, and go easy on exclamation marks.
@@ -88,7 +89,7 @@ THE ANSWER
 - suggestions: zero to three short answers, at most four words each, that the visitor can tap instead of typing, e.g. "Bara det som finns" and "En tur till affären går bra". Leave it empty when the question needs their own words, such as what they have at home.
 - pantry: every food from home they have mentioned or kept from their fridge list, as short Swedish grocery names without amounts ("Purjolök", "Kokt ris"). Leave out what they say is gone or don't want to use. Always the whole list so far.
 - wishes: one or two Swedish sentences summing up everything else that matters for the recipe: mood, extra shopping, time, how many are eating, the occasion. Always the whole summary so far, or "" when there is nothing yet.
-- ready: true when you know at least one food from home and enough about the rest to write a good dinner. Then the reply says in one or two sentences what you're going to write ("Då skriver jag ihop ett hett stekt ris med chorizo och purjolök."), with no question and no suggestions. Don't drag it out: four to six questions are usually enough.
+- ready: true when you know at least one food from home that the site recognises, and enough about the rest to write a good dinner. Then the reply says in one or two sentences what you're going to write ("Då skriver jag ihop ett hett stekt ris med chorizo och purjolök."), with no question and no suggestions. Don't drag it out: four to six questions are usually enough.
 
 The request ends by saying where in the interview you are. At the start, introduce yourself as Restreportern in one sentence and ask your first question, picking up on the fridge list if there is one. When it says the visitor has given their last answer, set ready to true whatever is still unknown; if you still know of no food from home, say kindly that you can't write a recipe without knowing something they have, and that they can start a new interview.`;
 
@@ -118,7 +119,8 @@ export function interviewPrompt({fridge, preferences, messages, brief, answersLe
   }
   if (preferences) sections.push(preferences);
   if (messages.length) {
-    sections.push(`Anteckningarna hittills:\nHemma: ${brief.pantry.join(', ') || 'inget än'}\nÖnskemål: ${brief.wishes || 'inga än'}`);
+    const pantry = briefItems(brief).map(item => `${item.name}${item.key ? ` (${item.key})` : ''}`);
+    sections.push(`Anteckningarna hittills:\nHemma: ${pantry.join(', ') || 'inget än'}\nÖnskemål: ${brief.wishes || 'inga än'}`);
     const lines = messages.map(message => `${message.from === 'writer' ? 'Restreportern' : 'Besökaren'}: ${message.text}`);
     sections.push(`Samtalet hittills:\n${lines.join('\n')}`);
   }
@@ -139,8 +141,16 @@ function line(value: unknown, max: number): string {
 // An answer with nothing to say to the visitor.
 export class TurnError extends Error {}
 
+// In place of a wrap-up the server won't follow: the page can't write a recipe from foods the site
+// doesn't recognise (canFinish), so Restreportern asks once more instead of saying it's writing.
+const askForAFood = {
+  reply: 'En sak innan jag skriver: jag känner inte igen något av det du har hemma än. Skriv det som det heter i affären, till exempel laxfilé i stället för lax, eller berätta vad mer som finns hemma.',
+  short: 'Vad heter det i affären?'
+};
+
 // Claude's answer as the page shows it. The schema keeps the shape; this keeps the lengths, drops
-// repeats, and makes the last turn the end whatever Claude said.
+// repeats, makes the last turn the end whatever Claude said, and holds back a wrap-up that comes
+// before a food the site recognises.
 export function cleanTurn(answer: unknown, {last}: {last: boolean}): Turn {
   const source = (answer && typeof answer === 'object' ? answer : {}) as Record<string, unknown>;
   const reply = line(source.reply, 400);
@@ -166,13 +176,17 @@ export function cleanTurn(answer: unknown, {last}: {last: boolean}): Turn {
     if (pantry.length === 30) break;
   }
 
+  const wishes = line(source.wishes, 600);
+  if (!last && source.ready === true && !canFinish({pantry, wishes})) {
+    return {...askForAFood, suggestions: [], ready: false, pantry, wishes};
+  }
   return {
     reply,
     short: line(source.short, 60),
     suggestions,
     ready: last || source.ready === true,
     pantry,
-    wishes: line(source.wishes, 600)
+    wishes
   };
 }
 

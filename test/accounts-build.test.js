@@ -293,6 +293,7 @@ test("with a publishable key every page gets the account button and the account 
     "intervju.html loads interview.js",
   );
   assert.ok(interview.includes('href="css/interview.css"'), "intervju.html links interview.css");
+  assert.match(interview, /id="interview-question"[^>]*aria-live="polite"/, "a new question is read out by screen readers");
   const shopping = site.read("inkopslista.html");
   assert.match(shopping, /<meta name="robots" content="noindex">/);
   assert.ok(

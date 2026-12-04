@@ -15,7 +15,10 @@
 // _shared/write-recipe.ts, like the button's on the home page.
 //
 // Starting takes one of the account's interviews for the day and one of the address's recipes
-// (_shared/limits.ts). The answers and the recipe at the end come with it.
+// (_shared/limits.ts). The answers and the recipe at the end come with it. Whatever Claude answered
+// was paid for, so it counts even when it can't be used: an answer Restreportern couldn't reply to
+// uses one of the interview's answers, and a recipe that failed makes the next try take a recipe.
+// Only "Claude didn't answer" (ClaudeUnavailable) is free to try again.
 import {type Caller, userFor} from '../_shared/auth.ts';
 import {askClaude, ClaudeUnavailable, efforts, models} from '../_shared/claude.ts';
 import {db} from '../_shared/db.ts';
@@ -31,6 +34,7 @@ import {preferencesFor, writeRecipe} from '../_shared/write-recipe.ts';
 
 interface Row extends InterviewRow {
   busy_until: string | null;
+  failed_recipes: number;
 }
 
 const columns = 'id, status, messages, visitor_turns, brief, recipe_id, busy_until';
@@ -79,10 +83,10 @@ async function claim(id: string, user: Caller, finish: boolean): Promise<Row> {
   throw new VisitorError(409, busy);
 }
 
-// Lets go of a claim without storing anything, so the visitor can try again at once. If that fails,
-// the claim runs out by itself within two minutes.
-async function release(id: string, user: Caller): Promise<void> {
-  const {error} = await db.from('recipe_interviews').update({status: 'open', busy_until: null}).eq('id', id).eq('user_id', user.id);
+// Lets go of a claim, with what the failed try counted, so the visitor can try again at once. If that
+// fails, the claim runs out by itself within two minutes.
+async function release(id: string, user: Caller, counted: Record<string, unknown> = {}): Promise<void> {
+  const {error} = await db.from('recipe_interviews').update({status: 'open', busy_until: null, ...counted}).eq('id', id).eq('user_id', user.id);
   if (error) console.error('Could not release the interview:', error.message);
 }
 
@@ -150,11 +154,16 @@ async function say(user: Caller, body: Record<string, unknown>) {
     const preferences = await preferencesFor(user.id);
     turn = await ask(interviewPrompt({fridge: [], preferences, messages, brief: row.brief, answersLeft}), answersLeft === 0);
   } catch (error) {
-    // Nothing is stored, so the answer isn't counted and the page can send it again.
-    await release(id, user);
-    if (!(error instanceof ClaudeUnavailable)) throw error;
     console.error(error);
-    throw noAnswer('Svaret räknas inte.');
+    // Claude didn't answer: nothing is stored or counted, and the page can send the answer again.
+    if (error instanceof ClaudeUnavailable) {
+      await release(id, user);
+      throw noAnswer('Svaret räknas inte.');
+    }
+    // Claude answered, but not with a turn the page can use (TurnError, a refusal, a cut-off answer).
+    // The visitor's words aren't stored, but the answer counts, so this can't be repeated without end.
+    await release(id, user, {visitor_turns: row.visitor_turns + 1, updated_at: new Date().toISOString()});
+    throw new VisitorError(502, 'Restreportern tappade tråden. Prova att svara med andra ord. Svaret räknas ändå.');
   }
 
   const {data, error} = await db.from('recipe_interviews').update({
@@ -168,14 +177,24 @@ async function say(user: Caller, body: Record<string, unknown>) {
   return {interview: forPage(data as Row), ready: turn.ready};
 }
 
-// The tries were taken when the interview started, so none is given back here: a failed recipe
-// leaves the interview open, and the visitor can try again without spending another.
-async function finish(user: Caller, body: Record<string, unknown>) {
+// The first try came with the start, and isn't given back. A failed recipe leaves the interview open;
+// once Claude has written one that couldn't be used, each further try takes one of the address's
+// recipes, like pressing the home page's button again, and is given back if Claude doesn't answer.
+async function finish(req: Request, user: Caller, body: Record<string, unknown>) {
   const id = interviewId(body.id);
   const row = await claim(id, user, true);
   if (!canFinish(row.brief)) {
     await release(id, user);
     throw new VisitorError(400, 'Berätta först om något du har hemma, så att receptet har något att utgå från.');
+  }
+  const extraTry = row.failed_recipes > 0;
+  if (extraTry) {
+    try {
+      await checkCap(req, 'recipe');
+    } catch (error) {
+      await release(id, user);
+      throw error;
+    }
   }
 
   let written;
@@ -183,13 +202,17 @@ async function finish(user: Caller, body: Record<string, unknown>) {
     const preferences = await preferencesFor(user.id);
     written = await writeRecipe({items: briefItems(row.brief), preferences, wishes: row.brief.wishes, saveFor: user.id});
   } catch (error) {
-    await release(id, user);
+    if (error instanceof ClaudeUnavailable) {
+      console.error(error);
+      await release(id, user);
+      if (extraTry) await refundCap(req, 'recipe');
+      throw noAnswer('Försöket räknas inte.');
+    }
+    await release(id, user, {failed_recipes: row.failed_recipes + 1});
     if (error instanceof UnsuitableError) {
       throw new VisitorError(422, 'Det du har hemma passar inte dina preferenser. Berätta om något mer, eller ändra preferenserna på din profil.');
     }
-    if (!(error instanceof ClaudeUnavailable)) throw error;
-    console.error(error);
-    throw noAnswer('Försöket räknas inte.');
+    throw error;
   }
 
   // The recipe is in the visitor's book whatever happens here, so a failure is only logged: the claim
@@ -210,7 +233,7 @@ serve(['POST'], async req => {
     case 'load': return await load(user);
     case 'start': return await start(req, user, body);
     case 'say': return await say(user, body);
-    case 'finish': return await finish(user, body);
+    case 'finish': return await finish(req, user, body);
     default: throw new VisitorError(400, 'Fel sorts anrop.');
   }
 });

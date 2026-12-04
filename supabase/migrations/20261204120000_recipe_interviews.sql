@@ -16,6 +16,10 @@ create table public.recipe_interviews (
   -- {pantry: [names], wishes: text}, rewritten whole on every turn.
   brief jsonb not null default '{"pantry": [], "wishes": ""}',
   recipe_id uuid references public.generated_recipes (id) on delete set null,
+  -- Recipes Claude wrote for this interview that couldn't be used (unsuitable for the profile, for
+  -- instance). The first try came with the start; after one of these, each try takes another of the
+  -- day's recipes, so a recipe that keeps failing can't be asked for without end.
+  failed_recipes int not null default 0,
   -- Set while a request is working on the interview (claim_interview), so a double tap or a second tab
   -- can't send the same turn twice.
   busy_until timestamptz

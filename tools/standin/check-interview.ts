@@ -1,7 +1,8 @@
 // Runs the interview function (Restreportern, intervju.html) with Claude, Supabase Auth and the
 // database replaced by an in-memory fetch, and checks what it answers and what it stores: signing in,
-// the day's caps and giving tries back, one request at a time per interview, Claude being busy, the
-// last answer, writing the recipe at the end, and finding an unfinished interview again.
+// the day's caps and giving tries back, one request at a time per interview, Claude being busy, what
+// Claude answered but couldn't be used still counting, the last answer, writing the recipe at the end,
+// and finding an unfinished interview again.
 // recipe_interviews and claim_interview follow supabase/migrations/…_recipe_interviews.sql; the real
 // ones are checked by check-rls.mjs. Deno.serve is replaced too, which hands us the handler.
 //
@@ -27,7 +28,7 @@ const users: Record<string, string> = {'token-a': A, 'token-b': B};
 interface Row {
   id: string; user_id: string; created_at: string; updated_at: string; status: string;
   messages: Array<Record<string, unknown>>; visitor_turns: number; brief: {pantry: string[]; wishes: string};
-  recipe_id: string | null; busy_until: string | null;
+  recipe_id: string | null; busy_until: string | null; failed_recipes: number;
 }
 type Answer = number | Record<string, unknown>;
 
@@ -61,7 +62,7 @@ function seed(over: Partial<Row> = {}): Row {
   const row: Row = {
     id: `f0000000-0000-4000-8000-${String(++nextRow).padStart(12, '0')}`, user_id: A, created_at: now, updated_at: now,
     status: 'open', messages: [{from: 'writer', text: 'Hej! Vad finns hemma?', short: 'Vad finns hemma?', suggestions: []}],
-    visitor_turns: 0, brief: {pantry: [], wishes: ''}, recipe_id: null, busy_until: null, ...over
+    visitor_turns: 0, brief: {pantry: [], wishes: ''}, recipe_id: null, busy_until: null, failed_recipes: 0, ...over
   };
   state.rows.set(row.id, row);
   return row;
@@ -287,6 +288,25 @@ check('say: Claude busy → 503, nothing counted, the interview can be answered 
   r.status === 200 && row.visitor_turns === 1 && state.allows.length === 0 && state.refunds.length === 0, {failed, r});
 
 reset();
+row = seed();
+state.answers = [turn({reply: ''}), turn({reply: ''})];
+r = await call({action: 'say', id: row.id, message: 'Ris'});
+const unusable = r;
+r = await call({action: 'say', id: row.id, message: 'Ris'});
+check("say: a reply Claude gave but the page can't use counts as an answer, so it can't be asked for without end",
+  unusable.status === 502 && unusable.body.error === 'Restreportern tappade tråden. Prova att svara med andra ord. Svaret räknas ändå.' &&
+  r.status === 502 && row.visitor_turns === 2 && row.messages.length === 1 && row.busy_until === null && row.status === 'open' &&
+  state.claude.length === 2 && state.refunds.length === 0, {unusable, r, row});
+
+reset();
+row = seed({visitor_turns: 3});
+state.answers = [turn({ready: true, reply: 'Då skriver jag ihop en laxpasta.', suggestions: [], pantry: ['Lax'], wishes: 'Pasta.'})];
+r = await call({action: 'say', id: row.id, message: 'Lax och pasta'});
+check("say: ready without a food the site recognises isn't ready, and asks for one",
+  r.status === 200 && r.body.ready === false && r.body.interview.canFinish === false && r.body.interview.answersLeft === 8 &&
+  !/skriver jag/.test(String(row.messages.at(-1)?.text)) && /affären/.test(String(row.messages.at(-1)?.text)), {r, row});
+
+reset();
 row = seed({visitor_turns: 11, brief: {pantry: ['Purjolök'], wishes: ''}});
 state.answers = [turn({ready: false, suggestions: ['Ja']})];
 r = await call({action: 'say', id: row.id, message: 'Inget mer'});
@@ -347,7 +367,8 @@ state.answers = [{...goodDraft, unsuitable: true}];
 r = await call({action: 'finish', id: row.id});
 check('finish: unsuitable → 422, the interview open again, nothing refunded',
   r.status === 422 && r.body.error === 'Det du har hemma passar inte dina preferenser. Berätta om något mer, eller ändra preferenserna på din profil.' &&
-  row.status === 'open' && row.busy_until === null && state.refunds.length === 0 && /- Kost: veganskt/.test(state.claude[0]?.prompt), {r, row});
+  row.status === 'open' && row.busy_until === null && state.refunds.length === 0 && /- Kost: veganskt/.test(state.claude[0]?.prompt) &&
+  state.allows.length === 0 && row.failed_recipes === 1, {r, row});
 
 reset();
 row = seed({brief: {pantry: ['Purjolök'], wishes: ''}});
@@ -355,7 +376,33 @@ state.answers = [529, 529];
 r = await call({action: 'finish', id: row.id});
 check('finish: Claude busy → 503, the interview open again, nothing refunded',
   r.status === 503 && r.body.error === `${busyText} Försöket räknas inte.` && row.status === 'open' && row.busy_until === null &&
-  state.refunds.length === 0 && state.stored.length === 0, {r, row});
+  state.refunds.length === 0 && state.stored.length === 0 && state.allows.length === 0 && row.failed_recipes === 0, {r, row});
+
+reset();
+row = seed({brief: {pantry: ['Purjolök'], wishes: ''}});
+state.profile = {diets: ['Vegan'], avoid: [], servings: null, max_cooking_minutes: null, birth_year: null};
+state.answers = [{...goodDraft, unsuitable: true}];
+const paid = await call({action: 'finish', id: row.id});
+const afterPaid = {allows: state.allows.length, failed: row.failed_recipes};
+state.allow.recipe = false;
+const refused = await call({action: 'finish', id: row.id});
+const afterRefused = {claude: state.claude.length, status: row.status, busy: row.busy_until};
+state.allow.recipe = true;
+r = await call({action: 'finish', id: row.id});
+check("finish: after a recipe Claude wrote but couldn't be used, each try takes one of the address's recipes",
+  paid.status === 422 && afterPaid.allows === 0 && afterPaid.failed === 1 &&
+  refused.status === 429 && /recept/.test(refused.body.error) && afterRefused.claude === 1 && afterRefused.status === 'open' && afterRefused.busy === null &&
+  r.status === 200 && state.allows.map(allow => allow.p_kind).join() === 'recipe,recipe' && row.status === 'done',
+  {paid, afterPaid, refused, afterRefused, r, allows: state.allows});
+
+reset();
+row = seed({brief: {pantry: ['Purjolök'], wishes: ''}, failed_recipes: 1});
+state.answers = [529, 529];
+r = await call({action: 'finish', id: row.id});
+check("finish: a later try Claude doesn't answer gives its recipe back",
+  r.status === 503 && r.body.error === `${busyText} Försöket räknas inte.` && state.allows.map(allow => allow.p_kind).join() === 'recipe' &&
+  state.refunds.map(refund => refund.p_kind).join() === 'recipe' && row.failed_recipes === 1 && row.status === 'open' && row.busy_until === null,
+  {r, allows: state.allows, refunds: state.refunds, row});
 
 reset();
 row = seed({status: 'writing', busy_until: new Date(Date.now() + 60 * 1000).toISOString(), brief: {pantry: ['Purjolök'], wishes: ''}});

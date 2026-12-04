@@ -36,7 +36,7 @@ test('the prompt marks the visitor\'s words and carries the brief and preference
   const text = interviewPrompt({fridge: [], preferences: '- Kost: vegetariskt.', messages, brief, answersLeft: 5});
   assert.match(text, /Besökaren: Ris från igår\./);
   assert.match(text, /Restreportern: Finns det något mer/);
-  assert.match(text, /Purjolök, Chorizo/);
+  assert.match(text, /Hemma: Purjolök \(purjolok\), Chorizo \(chorizo\)\n/);
   assert.match(text, /Något med sting\./);
   assert.match(text, /- Kost: vegetariskt\./);
 });
@@ -72,6 +72,28 @@ test('the last turn is always ready and has nothing to tap', () => {
 
 test('a turn without a reply is refused', () => {
   assert.throws(() => cleanTurn({reply: '  ', short: '', ready: false, suggestions: [], pantry: [], wishes: ''}, {last: false}), TurnError);
+});
+
+test('the notes say which foods the site recognises, as the fridge list does', () => {
+  const text = interviewPrompt({fridge: [], preferences: '', messages, brief: {pantry: ['Purjolök', 'Lax'], wishes: ''}, answersLeft: 5});
+  assert.match(text, /Hemma: Purjolök \(purjolok\), Lax\n/);
+  assert.match(interviewSystem, /ready[^\n]*recognises/);
+});
+
+test('a ready turn without a food the site recognises asks for one instead', () => {
+  const wrapUp = {reply: 'Då skriver jag ihop en laxpasta.', short: '', ready: true, suggestions: [], wishes: 'Pasta.'};
+  const turn = cleanTurn({...wrapUp, pantry: ['Lax']}, {last: false});
+  assert.equal(turn.ready, false);
+  assert.doesNotMatch(turn.reply, /skriver jag/);
+  assert.match(turn.reply, /affären/);
+  assert.ok(turn.short);
+  assert.deepEqual(turn.pantry, ['Lax']);
+  assert.equal(turn.wishes, 'Pasta.');
+  const known = cleanTurn({...wrapUp, pantry: ['Laxfilé']}, {last: false});
+  assert.equal(known.ready, true);
+  assert.equal(known.reply, 'Då skriver jag ihop en laxpasta.');
+  // The last answer ends the interview whatever is known: the page offers Börja om.
+  assert.equal(cleanTurn({...wrapUp, pantry: ['Lax']}, {last: true}).ready, true);
 });
 
 test('canFinish needs at least one recognised food', () => {
