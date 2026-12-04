@@ -745,6 +745,7 @@ check('account deletion clears book receipts, removals and pending auto-saves', 
 const C = '33333333-3333-4333-8333-333333333333';
 const gen = n => `e0000000-0000-4000-8000-00000000000${n}`;
 const code = letter => letter.repeat(22);
+const iv = n => `f0000000-0000-4000-8000-00000000000${n}`;
 await db.exec(`
   insert into auth.users values ('${C}', '{}');
   insert into public.generated_recipes (id, recipe, created_at, image_path, promoted_as) values
@@ -769,6 +770,8 @@ await db.exec(`
     (public.own_shopping_list('${C}'), 'editor', '\\x01', now() - interval '40 days', now() - interval '33 days', now() - interval '31 days', null),
     (public.own_shopping_list('${C}'), 'editor', '\\x02', now() - interval '40 days', now() - interval '33 days', null, now() - interval '29 days'),
     (public.own_shopping_list('${C}'), 'viewer', '\\x03', now() - interval '10 days', now() - interval '3 days', null, null);
+  insert into public.recipe_interviews (id, user_id, updated_at) values
+    ('${iv(4)}', '${C}', now() - interval '31 days'), ('${iv(5)}', '${C}', now() - interval '29 days');
 `);
 for (const role of ['anon', 'authenticated']) {
   for (const sql of [`select public.open_shopping_copy('${code('c')}')`, 'select public.clean_up()',
@@ -786,8 +789,45 @@ check('opening it again the same day writes nothing', r?.getTime() === opened?.g
 r = await as('service_role', null, `select public.open_shopping_copy('${code('z')}') as s`);
 check('an unknown code returns nothing', Array.isArray(r) && r[0].s === null, r);
 
+// Restreportern's interviews (supabase/migrations/…_recipe_interviews.sql): only the server reaches
+// them, one request at a time can hold an interview, and they go with the account and after 30 days.
+await db.exec(`
+  insert into public.recipe_interviews (id, user_id) values ('${iv(1)}', '${C}'), ('${iv(2)}', '${C}');
+  insert into public.recipe_interviews (id, user_id, status) values ('${iv(3)}', '${C}', 'done');
+`);
+for (const role of ['anon', 'authenticated']) {
+  r = await as(role, role === 'authenticated' ? C : null, 'select id from public.recipe_interviews');
+  check(`${role} cannot read recipe_interviews`, denied(r), r);
+  r = await as(role, role === 'authenticated' ? C : null, `insert into public.recipe_interviews (user_id) values ('${C}')`);
+  check(`${role} cannot write recipe_interviews`, denied(r), r);
+}
+r = await as('authenticated', C, `select public.claim_interview('${iv(1)}', '${C}', false)`);
+check('authenticated cannot run claim_interview', denied(r), r);
+const claim = async (id, user, finish) => (await as('service_role', null, 'select public.claim_interview($1, $2, $3) as row', [id, user, finish]))?.[0]?.row;
+let claimed = await claim(iv(1), C, false);
+check('claim_interview claims an open interview for a turn', claimed?.id === iv(1) && claimed.status === 'open' && claimed.busy_until != null, claimed);
+claimed = await claim(iv(1), C, false);
+check('a second claim while the first is busy gets nothing', claimed === null, claimed);
+await db.exec(`update public.recipe_interviews set busy_until = now() - interval '1 second' where id = '${iv(1)}'`);
+claimed = await claim(iv(1), C, true);
+check('once busy_until has passed it can be claimed again, here for writing', claimed?.status === 'writing', claimed);
+await db.exec(`update public.recipe_interviews set busy_until = now() - interval '1 second' where id = '${iv(1)}'`);
+claimed = await claim(iv(1), C, false);
+check('an abandoned writing interview can be claimed again, and is open', claimed?.status === 'open', claimed);
+claimed = await claim(iv(2), A, false);
+check("claim_interview refuses another user's interview", claimed === null, claimed);
+claimed = await claim(iv(3), C, false);
+check('claim_interview refuses a done interview', claimed === null, claimed);
+const leaver = 'abababab-abab-4bab-8bab-abababababab';
+await db.exec(`insert into auth.users values ('${leaver}', '{}'); insert into public.recipe_interviews (user_id) values ('${leaver}');`);
+await db.exec(`delete from auth.users where id = '${leaver}'`);
+r = await db.query(`select count(*) as n from public.recipe_interviews where user_id = '${leaver}'`);
+check('deleting a user deletes their interviews', Number(r.rows[0].n) === 0, r.rows[0]);
+
 r = await as('service_role', null, 'select public.clean_up() as n');
-check('clean_up deletes one list, one recipe and one old invitation here', JSON.stringify(r?.[0]?.n) === '{"shopping_copies":1,"generated_recipes":1,"shopping_invitations":1}', r);
+check('clean_up deletes one list, one recipe, one interview and one old invitation here', JSON.stringify(r?.[0]?.n) === '{"shopping_copies":1,"generated_recipes":1,"recipe_interviews":1,"shopping_invitations":1}', r);
+r = await db.query(`select id from public.recipe_interviews where id::text like 'f0000000%' order by id`);
+check('an interview goes 30 days after it was last used; newer ones stay', JSON.stringify(r.rows.map(row => row.id.slice(-1))) === '["1","2","3","5"]', r.rows);
 r = await db.query(`select code from shopping_copies where code in ('${code('a')}', '${code('b')}', '${code('c')}') order by code`);
 check('a list no one has opened for a year goes; one opened lately, or new, stays', JSON.stringify(r.rows.map(row => row.code[0])) === '["b","c"]', r.rows);
 r = await db.query(`select recipe ->> 'title' as title from generated_recipes where id::text like 'e0000000%' order by id`);
