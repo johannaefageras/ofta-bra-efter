@@ -70,8 +70,9 @@ const stored = [
         <ul class="privacy-list">
           <li><img src="assets/icons/camera.svg" alt="" width="44" height="44"><p>Foton du tar av kylen skickas till Anthropic, som läser av vilka råvaror som syns. Vi sparar inte bilderna, och Anthropic raderar dem inom 30 dagar.</p></li>
           <li><img src="assets/icons/magic-wand.svg" alt="" width="44" height="44"><p>När du ber oss hitta på ett recept skickas din kyllista till Anthropic, som skriver receptet. Är du inloggad skickas dina preferenser med, och din åldersgrupp om du är under 20 eller 65 år eller äldre. Ditt kön skickas aldrig. En beskrivning av rätten skickas sedan till OpenAI, som gör bilden. Varken ditt namn eller din e-postadress skickas med.</p></li>
+          <li><img src="assets/icons/notes.svg" alt="" width="44" height="44"><p>Pratar du med Restreportern skickas samtalet till Anthropic, som skriver frågorna och receptet. Din kyllista, dina preferenser och din åldersgrupp skickas med, som när du ber oss hitta på ett recept. Samtalet sparas med ditt konto medan intervjun pågår och raderas 30 dagar efter att du senast svarade. Tar du bort ditt konto raderas det direkt.</p></li>
           <li><img src="assets/icons/document.svg" alt="" width="44" height="44"><p>Ett recept vi har hittat på får en egen sida, som alla med länken kan öppna. Sidan säger inte vem som bad om receptet. Har ingen sparat receptet i sin receptsamling raderas det, med bilden, efter 30 dagar.</p></li>
-          <li><img src="assets/icons/hourglass.svg" alt="" width="44" height="44"><p>För att tjänsten inte ska överbelastas räknar vi hur många foton och recept som begärs per dag. Det gör vi med en anonym kod i stället för din IP-adress. Koden går inte att spåra tillbaka till dig och raderas inom två dagar.</p></li>
+          <li><img src="assets/icons/hourglass.svg" alt="" width="44" height="44"><p>För att tjänsten inte ska överbelastas räknar vi hur många foton, recept och intervjuer som begärs per dag. Det gör vi med en anonym kod i stället för din IP-adress eller ditt konto. Koden går inte att spåra tillbaka till dig och raderas inom två dagar.</p></li>
         </ul>
       </section>
 
@@ -87,7 +88,7 @@ const stored = [
       <section class="privacy-card privacy-delete" aria-labelledby="privacy-delete-title">
         <h2 id="privacy-delete-title">Ta bort dina uppgifter</h2>
         <div class="privacy-card-text">
-          <p>Under <a href="konto.html">Konto</a> kan du ta bort ditt konto. Då raderas din inloggning, din profil, din receptsamling och dina inköpslistor direkt, också för dem du har delat dem med. Det du har lagt till i andras listor ligger kvar där. Recept du har hittat på ligger kvar på sina sidor, men utan koppling till dig. Har ingen annan sparat dem raderas de 30 dagar efter att de gjordes.</p>
+          <p>Under <a href="konto.html">Konto</a> kan du ta bort ditt konto. Då raderas din inloggning, din profil, din receptsamling, dina inköpslistor och dina intervjuer med Restreportern direkt, också för dem du har delat dem med. Det du har lagt till i andras listor ligger kvar där. Recept du har hittat på ligger kvar på sina sidor, men utan koppling till dig. Har ingen annan sparat dem raderas de 30 dagar efter att de gjordes.</p>
         </div>
       </section>
       {%- if site.contact %}

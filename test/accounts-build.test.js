@@ -72,6 +72,8 @@ test("without a publishable key the pages have no trace of accounts", (t) => {
       "integritet",
       "data-saved-link",
       "data-account-link",
+      "intervju",
+      "Restreportern",
     ])
       assert.equal(html.includes(trace), false, `${page} mentions ${trace}`);
   }
@@ -275,6 +277,15 @@ test("with a publishable key every page gets the account button and the account 
       `${page} is marked in the account menu`,
     );
   }
+  assert.ok(
+    site.read("index.html").includes('href="intervju"'),
+    "the home page leads to Restreportern",
+  );
+  assert.match(
+    site.read("integritet.html"),
+    /Pratar du med Restreportern skickas samtalet till Anthropic/,
+    "the privacy page says where the interview goes",
+  );
   const interview = site.read("intervju.html");
   assert.match(interview, /<meta name="robots" content="noindex">/, "intervju.html is kept out of search engines");
   assert.ok(

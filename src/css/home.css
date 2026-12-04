@@ -261,6 +261,47 @@
   padding-top: 12px;
 }
 
+/* Restreportern's way in (intervju.html), across the row under the two cards. */
+.talk-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 16px;
+  padding: 16px clamp(18px, 3vw, 30px);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--lavender-pale);
+}
+.talk-card-art {
+  width: 52px;
+  height: 52px;
+  padding: 7px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.talk-card h3 {
+  font-size: 22px;
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--track-display-sm);
+}
+.talk-card .card-intro {
+  margin-top: 4px;
+}
+.talk-card .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (min-width: 640px) {
+  .talk-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .talk-card .button {
+    grid-column: auto;
+  }
+}
+
 .pantry-help {
   font-size: var(--text-base);
   line-height: 1.5;

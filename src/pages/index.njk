@@ -116,6 +116,19 @@ carouselRecipes:
               </div>
             </div>
             {%- endif %}
+            {%- if ai.accounts %}
+            {#- Restreportern (intervju.html): the same start as a conversation, for whoever would rather
+                answer questions than add foods or take photos. Shown whatever the list holds; signed out,
+                the page asks for a sign-in first. #}
+            <div class="talk-card">
+              <img class="talk-card-art" src="assets/icons/notes.svg" width="52" height="52" alt="">
+              <div class="talk-card-copy">
+                <h3>Hellre prata?</h3>
+                <p class="card-intro">Restreportern frågar vad du har hemma och vad du är sugen på, och skriver ett recept åt dig.</p>
+              </div>
+              <a class="button" href="intervju">Prata med Restreportern</a>
+            </div>
+            {%- endif %}
           </div>
           <div id="pantry-panel" class="pantry-panel is-empty">
             <div class="pane-heading">
