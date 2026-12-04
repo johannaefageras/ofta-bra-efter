@@ -14,6 +14,23 @@ test('recipePrompt adds the preferences after a blank line', () => {
   assert.equal(recipePrompt(items, 'Den som ska laga …'), `${recipePrompt(items)}\n\nDen som ska laga …`);
 });
 
+test('recipePrompt without wishes is unchanged', () => {
+  assert.equal(recipePrompt(items, '', ''), recipePrompt(items));
+  assert.equal(recipePrompt(items, 'Den som ska laga …', ''), recipePrompt(items, 'Den som ska laga …'));
+});
+
+test('recipePrompt puts the wishes from the interview last', () => {
+  assert.equal(
+    recipePrompt(items, 'Den som ska laga …', 'Något med sting.'),
+    `${recipePrompt(items, 'Den som ska laga …')}\n\nÖnskemål från samtalet med Restreportern:\nNågot med sting.`
+  );
+});
+
+test('the instructions explain the wishes and when they give way', () => {
+  assert.match(recipeSystem, /\nWISHES\n/);
+  assert.match(recipeSystem, /six/);
+});
+
 test('the draft has a required unsuitable flag, and the instructions explain it', () => {
   assert.deepEqual(draftSchema.properties.unsuitable, {type: 'boolean'});
   assert.ok(draftSchema.required.includes('unsuitable'));
