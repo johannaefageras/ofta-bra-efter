@@ -1,4 +1,5 @@
 import {data} from './data.ts';
+import {foldName as folded, foodKeyFor} from './foods.ts';
 
 export const detectionSchema = {
   type: 'object',
@@ -10,7 +11,6 @@ export const detectionSchema = {
 };
 
 const normalize = (name: string) => name.normalize('NFC').replace(/\s+/g, ' ').trim();
-const folded = (name: string) => normalize(name).toLocaleLowerCase('sv-SE');
 const foods: Record<string, {name: string; aliases: readonly string[]}> = data.foods;
 
 // Spelling help: the foods the archive's recipes use (data.commonFoods), each with its other names.
@@ -39,8 +39,6 @@ SWEDISH GROCERY VOCABULARY (spelling help for common foods, not a restriction or
 ${vocabulary}`;
 
 const basics = new Set(['salt', 'flingsalt', 'havssalt', 'peppar', 'svartpeppar', 'vitpeppar', 'vatten']);
-const byName = new Map(Object.entries(foods)
-  .flatMap(([key, food]) => [food.name, ...food.aliases].map(name => [folded(name), key] as const)));
 
 // Keep the observed names even when the recipe catalogue groups several foods under one key.
 // keys/other remain available for cached older clients during deployment.
@@ -59,7 +57,7 @@ export function detectedFoods(answer: {names?: unknown}) {
   const keys = new Set<string>();
   const other: string[] = [];
   for (const name of names) {
-    const key = byName.get(folded(name));
+    const key = foodKeyFor(name);
     if (key) keys.add(key);
     else other.push(name);
   }
