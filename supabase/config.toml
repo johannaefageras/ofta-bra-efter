@@ -24,6 +24,10 @@ verify_jwt = false
 [functions.delete-account]
 verify_jwt = false
 
+# Restreportern's interviews: also needs a sign-in, checked the same way.
+[functions.interview]
+verify_jwt = false
+
 # Called by pg_cron, which sends CLEANUP_SECRET; the function checks it itself.
 [functions.clean-up]
 verify_jwt = false

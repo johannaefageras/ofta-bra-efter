@@ -6,18 +6,23 @@ import {env} from './http.ts';
 // Haiku is cheaper and worth trying for the photos (CLAUDE_DETECT_MODEL).
 export const models = {
   detect: () => Deno.env.get('CLAUDE_DETECT_MODEL') || Deno.env.get('CLAUDE_MODEL') || 'claude-sonnet-5-5',
-  recipe: () => Deno.env.get('CLAUDE_RECIPE_MODEL') || Deno.env.get('CLAUDE_MODEL') || 'claude-sonnet-5-5'
+  recipe: () => Deno.env.get('CLAUDE_RECIPE_MODEL') || Deno.env.get('CLAUDE_MODEL') || 'claude-sonnet-5-5',
+  // Restreportern's questions (interview.ts): many short Swedish replies per interview, so Haiku, about
+  // a cent an interview. Only CLAUDE_INTERVIEW_MODEL changes it: a CLAUDE_MODEL meant for the photos and
+  // recipes can't move every interview to a model twenty times the price.
+  interview: () => Deno.env.get('CLAUDE_INTERVIEW_MODEL') || 'claude-haiku-5-5'
 };
 
 // How much Claude thinks before it answers. Left out, Sonnet 5.5 runs at "high", which is slower and
 // spends more of max_tokens on thinking than a fridge inventory or a dinner recipe needs. Secrets change
 // it without a deploy, like the models above: CLAUDE_DETECT_EFFORT or CLAUDE_RECIPE_EFFORT for one,
-// CLAUDE_EFFORT for both. A value that isn't a level is skipped. The model has to be one that takes an
+// CLAUDE_EFFORT for both. Restreportern has only its own, CLAUDE_INTERVIEW_EFFORT, for the reason its
+// model has. A value that isn't a level is skipped. The model has to be one that takes an
 // effort (the Claude 5 models do; Haiku 4.5 answers 400).
 const effortLevels = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 export type Effort = typeof effortLevels[number];
-function effort(secret: string, fallback: Effort): Effort {
-  for (const name of [secret, 'CLAUDE_EFFORT']) {
+function effort(secret: string, fallback: Effort, shared = true): Effort {
+  for (const name of shared ? [secret, 'CLAUDE_EFFORT'] : [secret]) {
     const value = Deno.env.get(name)?.trim().toLowerCase() as Effort | undefined;
     if (value && effortLevels.includes(value)) return value;
   }
@@ -25,7 +30,8 @@ function effort(secret: string, fallback: Effort): Effort {
 }
 export const efforts = {
   detect: () => effort('CLAUDE_DETECT_EFFORT', 'medium'),
-  recipe: () => effort('CLAUDE_RECIPE_EFFORT', 'medium')
+  recipe: () => effort('CLAUDE_RECIPE_EFFORT', 'medium'),
+  interview: () => effort('CLAUDE_INTERVIEW_EFFORT', 'low', false)
 };
 
 // Thinking counts towards max_tokens, so the limit leaves room for it. It is a ceiling, not a cost:
@@ -37,7 +43,7 @@ type Content =
   | {type: 'image'; source: {type: 'base64'; media_type: 'image/jpeg'; data: string}};
 
 export interface ClaudeRequest {
-  // Names the request in the usage log: 'detect' or 'recipe'.
+  // Names the request in the usage log: 'detect', 'recipe' or 'interview'.
   label: string;
   model: string;
   effort: Effort;

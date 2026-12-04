@@ -56,8 +56,10 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const isUuid = (value: unknown): value is string => typeof value === 'string' && uuid.test(value);
+
 export function recipeId(value: unknown): string {
-  if (typeof value !== 'string' || !uuid.test(value)) throw new VisitorError(404, 'Receptet finns inte.');
+  if (!isUuid(value)) throw new VisitorError(404, 'Receptet finns inte.');
   return value.toLowerCase();
 }
 
