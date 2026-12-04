@@ -3,12 +3,14 @@
 //
 //   supabase/functions/_shared/data.ts               ingredient keys, the ones the recipes use, dinner categories, tags, example recipes
 //   supabase/functions/_shared/style-references.ts   the photos in supabase/style/, as data URLs for the image model
+//   supabase/functions/_shared/prompts.ts            the instructions in supabase/prompts/, such as Restreportern's
 //
 //   npm run supabase-data
 //
 // Run it after changing src/_data/foods.json, the tags or categories in src/js/recipes.js, the recipes in
-// src/recept/ (their ingredient keys, and the examples below) or the photos in supabase/style/, then
-// deploy the functions again (README.md, "Keep generated backend data in sync").
+// src/recept/ (their ingredient keys, and the examples below), the photos in supabase/style/ or the
+// instructions in supabase/prompts/, then deploy the functions again (README.md, "Keep generated backend
+// data in sync").
 
 import fs from 'node:fs';
 import yaml from 'js-yaml';
@@ -106,5 +108,15 @@ fs.writeFileSync(file('supabase/functions/_shared/style-references.ts'),
   `// The image model gets these with every new recipe, to copy the archive's look.\n` +
   `export const styleReferences: string[] = ${JSON.stringify(styleReferences)};\n`);
 
+// Each document in supabase/prompts/ is one set of instructions, sent as it is after its front matter
+// (the note at the top for whoever edits it), under its file name.
+const promptFiles = fs.readdirSync(file('supabase/prompts/')).filter(name => name.endsWith('.md')).sort();
+const prompts = Object.fromEntries(promptFiles.map(name =>
+  [name.replace(/\.md$/, ''), frontMatter(fs.readFileSync(file(`supabase/prompts/${name}`), 'utf8')).body.trim()]));
+fs.writeFileSync(file('supabase/functions/_shared/prompts.ts'),
+  header(`the instructions in supabase/prompts/ (${promptFiles.join(', ')})`) +
+  `export const prompts = ${JSON.stringify(prompts, null, 2)} as const;\n`);
+
 console.log(`supabase/functions/_shared/data.ts: ${Object.keys(data.foods).length} ingredient keys (${data.commonFoods.length} used by recipes), ${data.tags.length} tags, ${data.examples.length} examples`);
 console.log(`supabase/functions/_shared/style-references.ts: ${styleFiles.length} photos`);
+console.log(`supabase/functions/_shared/prompts.ts: ${promptFiles.join(', ')}`);

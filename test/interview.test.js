@@ -1,12 +1,14 @@
 // Restreportern's turns (supabase/functions/_shared/interview.ts): the prompt it gets, the answer it
 // gives, and how that answer is cleaned before the page shows it.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {foodKeyFor} from '../supabase/functions/_shared/foods.ts';
 import {
   briefItems, canFinish, cleanTurn, cleanVisitorMessage, interviewPrompt, interviewSystem,
   publicInterview, TurnError, turnSchema
 } from '../supabase/functions/_shared/interview.ts';
+import {prompts} from '../supabase/functions/_shared/prompts.ts';
 
 const brief = {pantry: ['Purjolök', 'Chorizo'], wishes: 'Något med sting.'};
 const messages = [
@@ -24,6 +26,13 @@ test('the turn schema asks for every field and nothing else', () => {
   assert.deepEqual(turnSchema.required.toSorted(), ['pantry', 'ready', 'reply', 'short', 'suggestions', 'wishes']);
   assert.equal(turnSchema.additionalProperties, false);
   assert.match(interviewSystem, /Restreportern/);
+});
+
+test('Restreportern\'s instructions are the text in supabase/prompts/restreportern.md', () => {
+  const source = readFileSync(new URL('../supabase/prompts/restreportern.md', import.meta.url), 'utf8');
+  const text = source.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+  assert.equal(prompts.restreportern, text, 'Run npm run supabase-data after editing supabase/prompts/');
+  assert.equal(interviewSystem, prompts.restreportern);
 });
 
 test('the opening prompt has the fridge list with keys and says it is the start', () => {
