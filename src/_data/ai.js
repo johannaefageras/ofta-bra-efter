@@ -13,6 +13,15 @@ const supabaseUrl = process.env.RESTFEST_SUPABASE_URL ?? 'https://yatffwoobcsrxc
 // its own purposes can't repoint the site by accident.
 const publishableKey = process.env.RESTFEST_PUBLISHABLE_KEY ?? 'sb_publishable_OIRfXMGxAMwY2TSn72TJ2w_9KpVs5uU';
 
+const accounts = Boolean(supabaseUrl && publishableKey);
+
+// Restreportern, the interview on intervju.html (README.md, "Restreportern"), is paused. While this is
+// false the build leaves out its page, the way in from the home page and its lines on the privacy
+// page, and `enabled = false` in supabase/config.toml keeps the interview function from being
+// deployed. Turn both back on together. RESTFEST_INTERVIEW=1 (or 0) in the environment replaces it
+// for one build, which the tests use. It needs accounts, as the interview is for signed-in visitors.
+const interview = process.env.RESTFEST_INTERVIEW ? process.env.RESTFEST_INTERVIEW === '1' : false;
+
 export default {
   supabaseUrl,
   publishableKey,
@@ -20,5 +29,7 @@ export default {
   functionsUrl: supabaseUrl ? `${supabaseUrl.replace(/\/+$/, '')}/functions/v1` : '',
   // Sign-in, the recipe book and the account pages. The pages get the address and the key in
   // <meta name="restfest-account">.
-  accounts: Boolean(supabaseUrl && publishableKey)
+  accounts,
+  // Restreportern's page and the links to it (above).
+  interview: accounts && interview
 };

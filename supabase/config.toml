@@ -24,8 +24,10 @@ verify_jwt = false
 [functions.delete-account]
 verify_jwt = false
 
-# Restreportern's interviews: also needs a sign-in, checked the same way.
+# Restreportern's interviews: also needs a sign-in, checked the same way. Paused, like its page
+# (src/_data/ai.js, `interview`): `npx supabase functions deploy` skips it until this is true again.
 [functions.interview]
+enabled = false
 verify_jwt = false
 
 # Called by pg_cron, which sends CLEANUP_SECRET; the function checks it itself.

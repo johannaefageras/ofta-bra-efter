@@ -16,14 +16,19 @@ import test from "node:test";
 
 const root = new URL("..", import.meta.url).pathname;
 
-function build(publishableKey) {
+// `interview: true` switches Restreportern on for this build (src/_data/ai.js); it's paused otherwise.
+function build(publishableKey, { interview = false } = {}) {
   const out = mkdtempSync(join(tmpdir(), "restfest-build-"));
   execFileSync(
     join(root, "node_modules/.bin/eleventy"),
     [`--output=${out}`, "--quiet"],
     {
       cwd: root,
-      env: { ...process.env, RESTFEST_PUBLISHABLE_KEY: publishableKey },
+      env: {
+        ...process.env,
+        RESTFEST_PUBLISHABLE_KEY: publishableKey,
+        RESTFEST_INTERVIEW: interview ? "1" : "0",
+      },
       stdio: "pipe",
     },
   );
@@ -277,23 +282,21 @@ test("with a publishable key every page gets the account button and the account 
       `${page} is marked in the account menu`,
     );
   }
-  assert.ok(
-    site.read("index.html").includes('href="intervju"'),
-    "the home page leads to Restreportern",
+  // Restreportern is paused (src/_data/ai.js, `interview`): no page, no way in, nothing on the privacy page.
+  assert.equal(site.has("intervju.html"), false, "intervju.html was built while Restreportern is paused");
+  for (const page of ["index.html", "integritet.html", "recept/01-rodbetspytt.html"])
+    for (const trace of ["intervju", "Restreportern", "interview.css"])
+      assert.equal(site.read(page).includes(trace), false, `${page} mentions ${trace} while Restreportern is paused`);
+  assert.match(
+    site.read("integritet.html"),
+    /räknar vi hur många foton och recept som begärs per dag\. Det gör vi med en anonym kod i stället för din IP-adress\. /,
+    "the privacy page counts photos and recipes only",
   );
   assert.match(
     site.read("integritet.html"),
-    /Pratar du med Restreportern skickas samtalet till Anthropic/,
-    "the privacy page says where the interview goes",
+    /din receptsamling och dina inköpslistor direkt,/,
+    "deleting the account lists what there is without interviews",
   );
-  const interview = site.read("intervju.html");
-  assert.match(interview, /<meta name="robots" content="noindex">/, "intervju.html is kept out of search engines");
-  assert.ok(
-    interview.includes('<script type="module" src="js/interview.js"></script>'),
-    "intervju.html loads interview.js",
-  );
-  assert.ok(interview.includes('href="css/interview.css"'), "intervju.html links interview.css");
-  assert.match(interview, /id="interview-question"[^>]*aria-live="polite"/, "a new question is read out by screen readers");
   const shopping = site.read("inkopslista.html");
   assert.match(shopping, /<meta name="robots" content="noindex">/);
   assert.ok(
@@ -389,6 +392,34 @@ test("with a publishable key every page gets the account button and the account 
   assert.ok(site.has("js/account.js"));
   assert.ok(site.has("js/account-helpers.js"));
   assert.match(site.read("js/vendor/supabase.js"), /createClient/);
+});
+
+// Restreportern is paused, so the builds above leave it out: this one switches it back on, to check it
+// still comes back whole (src/_data/ai.js, `interview`).
+test("with Restreportern switched on the home page leads to intervju.html and the privacy page covers it", (t) => {
+  const site = build("sb_publishable_test", { interview: true });
+  t.after(() => rmSync(site.out, { recursive: true, force: true }));
+  assert.ok(
+    site.read("index.html").includes('href="intervju"'),
+    "the home page leads to Restreportern",
+  );
+  const privacy = site.read("integritet.html");
+  assert.match(
+    privacy,
+    /Pratar du med Restreportern skickas samtalet till Anthropic/,
+    "the privacy page says where the interview goes",
+  );
+  assert.match(privacy, /foton, recept och intervjuer som begärs per dag/);
+  assert.match(privacy, /i stället för din IP-adress eller ditt konto\./);
+  assert.match(privacy, /dina inköpslistor och dina intervjuer med Restreportern direkt,/);
+  const interview = site.read("intervju.html");
+  assert.match(interview, /<meta name="robots" content="noindex">/, "intervju.html is kept out of search engines");
+  assert.ok(
+    interview.includes('<script type="module" src="js/interview.js"></script>'),
+    "intervju.html loads interview.js",
+  );
+  assert.ok(interview.includes('href="css/interview.css"'), "intervju.html links interview.css");
+  assert.match(interview, /id="interview-question"[^>]*aria-live="polite"/, "a new question is read out by screen readers");
 });
 
 // Here as it needs a build too, and builds that run at the same time would write the same copies.

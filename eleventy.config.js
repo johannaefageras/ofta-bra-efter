@@ -74,6 +74,8 @@ export default function (eleventyConfig) {
   if (!ai.accounts) {
     for (const page of accountPages) eleventyConfig.ignores.add(`src/pages/${page}.njk`);
   }
+  // Restreportern is paused (src/_data/ai.js, `interview`): its page isn't built either.
+  if (!ai.interview) eleventyConfig.ignores.add('src/pages/intervju.njk');
   // The templates for a new pasta sort and a new herb, not ones of their own.
   eleventyConfig.ignores.add('src/pasta/_mall.md');
   eleventyConfig.ignores.add('src/orter/_mall.md');
