@@ -65,9 +65,9 @@
 {%- macro collectionsMenu(base, url) %}
         {%- set entries = [
           {path: 'pastasorter.html', key: 'pasta', icon: 'spaghetti', label: 'Pasta', note: 'Sorter, såser och rester', current: url == '/pastasorter.html' or url.startsWith('/pasta/')},
-          {path: 'orter.html', key: 'herbs', icon: 'windowsill-herbs', label: 'Örter', note: 'Knippet som slokar i kylen', current: url == '/orter.html' or url.startsWith('/orter/')},
+          {path: 'orter.html', key: 'herbs', icon: 'herbs', label: 'Örter', note: 'Knippet som slokar i kylen', current: url == '/orter.html' or url.startsWith('/orter/')},
           {path: 'tartor.html', key: 'cakes', icon: 'birthday-cake', label: 'Tårtor', note: 'Världens mest kända tårtor', current: url == '/tartor.html'},
-          {path: 'kryddblandningar.html', key: 'spices', icon: 'spice-blend', label: 'Kryddblandningar', note: 'Gör din egen kryddmix', current: url == '/kryddblandningar.html'},
+          {path: 'kryddblandningar.html', key: 'spices', icon: 'mortar-and-pestle', label: 'Kryddblandningar', note: 'Gör din egen kryddmix', current: url == '/kryddblandningar.html'},
           {path: 'scrollstopp.html', key: 'scrollstopp', icon: 'camera', label: 'Scrollstopp', note: 'Bak att visa upp', current: url == '/scrollstopp.html'}
         ] %}
         <details class="nav-menu">

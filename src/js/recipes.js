@@ -382,7 +382,7 @@ const tagIcons = {
   Indoor: "grow-light",
   "Kitchen garden": "vegetable-bed-3",
   Balcony: "vegetable-bed-2",
-  Herbs: "windowsill-herbs",
+  Herbs: "herbs",
   Seeds: "seed-packet",
   Spring: "seedling-tray",
   Propagation: "cuttings",
@@ -583,7 +583,9 @@ const foods = {
 // order of foods.json (packFoods in lib/foods.js). The rest come in data/foods.js as moreFoods,
 // {group: {key: [name, …other words]}}, which only the pages that match typed or photographed foods
 // load: the home page and the new-recipe page. The build loads all of foods.json as collectionFoods.
-for (const [key, [name, group, ...aliases]] of Object.entries(collectionFoods)) {
+for (const [key, [name, group, ...aliases]] of Object.entries(
+  collectionFoods,
+)) {
   foods[key] = { name, group, aliases };
 }
 if (typeof moreFoods !== "undefined") {

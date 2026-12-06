@@ -654,7 +654,9 @@
 .recipe-grid > [data-paged-out] {
   display: none !important;
 }
-.paged-grids .recipe-grid[data-load-more]:not([data-paging]) > :nth-child(n + 13) {
+.paged-grids
+  .recipe-grid[data-load-more]:not([data-paging])
+  > :nth-child(n + 13) {
   display: none;
 }
 /* The faded row holds up to four copies, for the four-across pasta grid; three-across grids show three.
@@ -906,13 +908,13 @@
   overflow: hidden;
 }
 /* So do the herb shelf and the dog bowl, a little. */
-.recipe-facts dt > img[src$="/windowsill-herbs.svg"],
+.recipe-facts dt > img[src$="/herbs.svg"],
 .recipe-facts dt > img[src$="/dog-food.svg"] {
   width: 56px;
 }
 
 @media (max-width: 699px) {
-  .recipe-facts dt > img[src$="/windowsill-herbs.svg"],
+  .recipe-facts dt > img[src$="/herbs.svg"],
   .recipe-facts dt > img[src$="/dog-food.svg"] {
     width: 46px;
   }
@@ -1170,7 +1172,6 @@
   margin-inline-start: auto;
 }
 
-
 /* Herbs: orter.html (pages/orter.njk) lists them as cards (ort-card.njk), and a card opens its herb
    in a dialog (src/js/orter.js) that shows the herb's page, orter/<slug>.html (layouts/ort.njk). Both
    are built like the pasta sorts' above and share their rules (.pasta-index, .pasta-list, .pasta-grid,
@@ -1377,7 +1378,6 @@
     margin-top: 40px;
   }
 }
-
 
 /* Cakes: tartor.html (pages/tartor.njk) lists the cakes, archive recipes with a `tarta` block
    (lib/cakes.js), as recipe cards with their number, level and origin (cake-card.njk). A card opens
